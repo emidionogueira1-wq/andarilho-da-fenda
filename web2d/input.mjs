@@ -28,7 +28,7 @@ export class InputController {
     this.onPause=null; this.onInteract=null;
     this.keys=new Set(); this.mouse=new Set(); this.edges=new Set();
     this.pointer={x:0,y:0}; this.pointerClient=null; this.pointerActive=false;
-    this.playerPosition=null; this.lastDevice='keyboard';
+    this.playerPosition=null; this.lastDevice='keyboard'; this.touchSource=null;
     this.padIndex=null; this.padButtons=[]; this.padMove={x:0,y:0}; this.padAim={x:0,y:0};
     this._padInhibited=false; this._destroyed=false; this._listeners=[];
     this._menuDirection=''; this._menuRepeat=0; this._lastSurface=null;
@@ -36,7 +36,7 @@ export class InputController {
     this._listen(window,'keyup',event=>this._keyUp(event));
     this._listen(canvas,'pointermove',event=>this._pointerMove(event),{passive:true});
     this._listen(canvas,'pointerdown',event=>this._pointerDown(event));
-    this._listen(window,'pointerup',event=>this.mouse.delete(event.button));
+    this._listen(window,'pointerup',event=>{if(event.pointerType!=='touch')this.mouse.delete(event.button);});
     this._listen(canvas,'pointercancel',()=>this.clear());
     this._listen(canvas,'contextmenu',event=>event.preventDefault());
     this._listen(window,'blur',()=>this.clear());
@@ -93,13 +93,15 @@ export class InputController {
     return {x:(clientX-rect.left)/Math.max(1,rect.width)*1600,y:(clientY-rect.top)/Math.max(1,rect.height)*1000};
   }
   _pointerMove(event) {
-    if(this._surface())return;
+    if(event.pointerType==='touch'||this._surface())return;
     this.pointerClient={x:event.clientX,y:event.clientY};
     this.pointer=this._world(event.clientX,event.clientY);
     this.pointerActive=true; this.lastDevice='mouse';
   }
   _pointerDown(event) {
-    if(this._surface())return;
+    // Touch combat has dedicated controls. A finger on the scene must not
+    // become a mouse target or a second, accidental sword strike.
+    if(event.pointerType==='touch'||this._surface())return;
     if(event.button!==0&&event.button!==2)return;
     event.preventDefault(); this.canvas.focus({preventScroll:true});
     this._pointerMove(event);
@@ -108,6 +110,10 @@ export class InputController {
   }
   setPlayerPosition(position) {
     if(Number.isFinite(position?.x)&&Number.isFinite(position?.y))this.playerPosition={x:position.x,y:position.y,z:position.z||0};
+  }
+  setTouchSource(source) {
+    this.touchSource?.clear?.();
+    this.touchSource=source&&typeof source.read==='function'?source:null;
   }
   _pollGamepad(now) {
     if(document.hidden)return;
@@ -200,10 +206,19 @@ export class InputController {
     if(button)button.click();else this.onPause?.();
   }
   read() {
-    if(this._surface()||document.hidden){this.edges.clear();return {...EMPTY};}
+    if(this._surface()||document.hidden){this.edges.clear();this.touchSource?.clear?.();return {...EMPTY};}
+    const touch=this.touchSource?.read()||EMPTY;
+    const touchActions=['attackPressed','attackHeld','jumpPressed','dashPressed','blockHeld','specialPressed','lightningPressed','ultimatePressed','healPressed','shadowPressed','interactPressed'];
+    const touchMoveX=Number.isFinite(touch.moveX)?clamp(touch.moveX,-1,1):0;
+    const touchMoveY=Number.isFinite(touch.moveY)?clamp(touch.moveY,-1,1):0;
+    const touchAim=touch.aimDirection;
+    const hasTouchAim=!!touch.aimActive&&Number.isFinite(touchAim?.x)&&Number.isFinite(touchAim?.y)&&Math.hypot(touchAim.x,touchAim.y)>.08;
+    if(Math.hypot(touchMoveX,touchMoveY)>.01||hasTouchAim||touchActions.some(key=>touch[key])){
+      this.lastDevice='touch';this.pointerActive=false;
+    }
     const keyX=Number(this.keys.has('KeyD')||this.keys.has('ArrowRight'))-Number(this.keys.has('KeyA')||this.keys.has('ArrowLeft'));
     const keyY=Number(this.keys.has('KeyS')||this.keys.has('ArrowDown'))-Number(this.keys.has('KeyW')||this.keys.has('ArrowUp'));
-    let moveX=keyX+this.padMove.x,moveY=keyY+this.padMove.y;
+    let moveX=keyX+this.padMove.x+touchMoveX,moveY=keyY+this.padMove.y+touchMoveY;
     const length=Math.hypot(moveX,moveY);if(length>1){moveX/=length;moveY/=length;}
     let pointerActive=this.pointerActive&&this.lastDevice!=='gamepad';
     // The screen cursor stays put while the camera follows the character.
@@ -213,6 +228,11 @@ export class InputController {
     if(this.playerPosition&&Math.hypot(this.padAim.x,this.padAim.y)>.1){
       aimX=this.playerPosition.x+this.padAim.x*800;aimY=this.playerPosition.y+this.padAim.y*800;pointerActive=true;
     }
+    if(this.playerPosition&&hasTouchAim){
+      const magnitude=Math.hypot(touchAim.x,touchAim.y);
+      aimX=this.playerPosition.x+touchAim.x/magnitude*800;
+      aimY=this.playerPosition.y+touchAim.y/magnitude*800;pointerActive=true;
+    }
     const padActive=!this._padInhibited;
     const result={moveX,moveY,aimX,aimY,pointerActive,
       attackPressed:this.edges.has('attack'),attackHeld:this.keys.has('KeyJ')||this.mouse.has(0)||(padActive&&!!this.padButtons[2]),
@@ -220,11 +240,13 @@ export class InputController {
       blockHeld:this.keys.has('KeyK')||this.mouse.has(2)||(padActive&&(!!this.padButtons[4]||!!this.padButtons[6])),
       specialPressed:this.edges.has('special'),lightningPressed:this.edges.has('lightning'),ultimatePressed:this.edges.has('ultimate'),healPressed:this.edges.has('heal'),
       shadowPressed:this.edges.has('shadow'),interactPressed:this.edges.has('interact')};
+    for(const key of touchActions)result[key]=!!(result[key]||touch[key]);
     this.edges.clear();return result;
   }
   clear() {
     this.keys.clear();this.mouse.clear();this.edges.clear();this.pointerActive=false;
     this.padMove={x:0,y:0};this.padAim={x:0,y:0};this.padButtons=[];this._padInhibited=true;
+    this.touchSource?.clear?.();
   }
   destroy() {
     this._destroyed=true;cancelAnimationFrame(this._raf);this._listeners.splice(0).forEach(remove=>remove());this.clear();

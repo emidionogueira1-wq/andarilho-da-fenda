@@ -415,3 +415,19 @@ The only required correction is SPRITE PACKING SAFETY. Keep exactly4equal column
 Specific defects to correct: the crowned faceless king at row3,column1 currently reaches through the top of its cell; give the entire crown clear top padding. The statue-architect at row4,column3 has a long compass/caliper instrument crossing the RIGHT cell boundary; make the COMPLETE instrument fit with generous right padding, and remove its stray tip from row4,column4. The smith's raised hammer and every robe/cape must also fit comfortably. Prefer a smaller complete figure to any clipped detail.
 Row1 remains the obsidian master-smith with hammer; row2 the pale female veil-weaver with fine short threads; row3 the empty-faced crowned king; row4 the wise bearded stone architect with measuring instrument. Columns remain idle,windup,strike,hurt. Do not add any animation trail, shadow disk, floor, background, text, labels or grid. TRUE transparent pixels outside the16clean complete sprites. Deliver the corrected usable atlas.
 ```
+
+## Revisão de apresentação do combate — 29/11/2026
+
+Esta rodada **não gerou nem substituiu atlas**. Os dois corpos de vinte poses e seus pontos de mão continuam sendo a fonte raster. A implementação acrescenta amostragem de ação em `animation.mjs` e desenho de equipamento/assinatura em `campaign-renderer.mjs`.
+
+- `sampleHeroAction(actor, {classId, reducedMotion})` usa `attackKind`, `attackElapsed`, `attackDuration`, `attackReleaseAt`, `attackSerial` e a direção do motor. Produz preparação, liberação e recuperação; fornece `campaignIndex` para escolher a pose existente.
+- As seis classes recebem sequências e trajetórias de equipamento distintas. Os três básicos do guerreiro diferem em sentido e extensão. A flecha deixa a mão no instante da emissão; o escudo mantém sua orientação enquanto o martelo gira; o livro fica abaixo do rosto.
+- O corpo usa deslocamento decorativo limitado a 10 unidades em X e 12 em Y, rotação até 0,12 radiano e escala próxima de 1. A colisão não muda. As duas pós-imagens breves do Herdeiro da Brasa são removidas com movimento reduzido.
+- E e R acentuam preparação e liberação. A Suprema é ativação da Fúria: pulso próximo do corpo, seguido por assinatura mais fraca enquanto `furyTimer > 0`. Não há explosão de dano ou teleporte fictício.
+- `drawHeroCastGround` desenha marcas abertas até 30 unidades dos pés, sem área preenchida de dano. A integração deve preservar os avisos inimigos sobre os efeitos do herói.
+- `sampleEnemyPosture` adiciona pequenos sinais de postura para as funções do catálogo. Não cria um avanço visual independente do deslocamento real.
+- O relógio de apresentação usa `state.time`, portanto uma pausa não continua animando o grimório ou o brilho. Ferimento não esconde a liberação de uma ação válida. A opção de movimento reduzido conserva os mesmos tempos de ação.
+
+Validação desta frente: **21/21 testes Node** de animação e renderizador passaram, incluindo onze verificações novas do contrato. A regressão final executa o motor a 60 Hz e confirma que a flecha sai da mão na sexta atualização de R; `attackReleased` prevalece sobre o erro de arredondamento do relógio. Isso verifica estado, tempos e chamadas Canvas, não comprova suavidade visual de uma partida. A integração, capturas e revisão da execução são conduzidas separadamente.
+
+O brief reutilizável, os contrapontos reais entre motor/apresentação/interface, os critérios de aceitação e as fontes oficiais estão em [PROMPT_DIRECAO_DE_COMBATE.md](PROMPT_DIRECAO_DE_COMBATE.md). A limitação continua explícita: transformar quatro poses de ataque não equivale a produzir novos desenhos intermediários de braço, mão e tecido para cada poder.

@@ -21,9 +21,10 @@ const interact=(d,target)=>{place(d.state.player,target.x,target.y,target.z);tic
 const finishSanctuary=()=>{
   const d=active();
   for(let wave=1;wave<=3;wave++){
-    clearWave(d);if(wave<3)d.chooseBlessing(d.state.blessingChoices[0].id);
+    clearWave(d);if(wave<3)advance(d,d.state.waveTransitionTimer+.001);
   }
-  interact(d,MISSION.targets.echo);interact(d,MISSION.targets.seal);d.drainEvents();
+  interact(d,MISSION.targets.echo);interact(d,MISSION.targets.seal);
+  d.chooseBlessing(d.state.blessingChoices[0].id);d.drainEvents();
   return d;
 };
 const secondRoom=()=>{
@@ -157,7 +158,7 @@ test('the hanging brazier warns for .8 seconds then hits both sides once and lea
   const d=active(),p=d.state.player,e=d.state.enemies[0],h=d.state.props.find(q=>q.type==='hanging');
   d.state.enemies.forEach((enemy,i)=>place(enemy,1550+i*60,1110));
   place(p,1000,800);place(e,h.x,h.y);const hp=e.hp;
-  tick(d,{lightningPressed:true,...aim(h.x,h.y)});advance(d,.15);
+  tick(d,{lightningPressed:true,...aim(h.x,h.y)});advance(d,.25);
   assert.equal(h.state,'falling');assert.ok(h.timer>.7);
   assert.equal(e.hp,hp);place(p,h.x,h.y+50);
   const warning=d.drainEvents().find(q=>q.type==='prop_fall');
@@ -175,13 +176,14 @@ test('lightning pays its cost, obeys cooldown and chains to only one visible tar
   const hp=[first.hp,second.hp,third.hp];
   tick(d,{lightningPressed:true,...aim(1000,900)});
   assert.equal(p.energy,76);assert.equal(p.attackKind,'lightning');assert.equal(p.anim,'cast');
+  assert.equal(d.state.projectiles.length,0);advance(d,.1);
   const id=d.state.projectiles[0].id;tick(d,{lightningPressed:true,...aim(1000,900)});
   assert.equal(d.state.projectiles[0].id,id);assert.equal(d.state.projectiles.length,1);
   advance(d,.25);assert.equal(first.hp,hp[0]-34);
   assert.ok(Math.abs(second.hp-(hp[1]-34*.65))<1e-8);assert.equal(third.hp,hp[2]);
   const arcs=d.drainEvents().filter(q=>q.type==='lightning_chain');assert.equal(arcs.length,1);
   assert.equal(arcs[0].enemyId,second.id);assert.ok(arcs[0].from&&arcs[0].to);
-  advance(d,1.4);tick(d,{lightningPressed:true,...aim(1000,900)});
+  advance(d,1.4);tick(d,{lightningPressed:true,...aim(1000,900)});advance(d,.1);
   assert.equal(d.drainEvents().filter(q=>q.type==='lightning').length,1);valid(d);
 });
 
@@ -202,9 +204,9 @@ test('lightning cannot chain or pierce through cover, and cannot hit a different
 test('a falling object and an in-flight lightning save resume deterministically and pause leaks no time or inputs',()=>{
   const d=active(),p=d.state.player,h=d.state.props.find(q=>q.type==='hanging');
   d.state.enemies.forEach((enemy,i)=>place(enemy,1550+i*60,1110));
-  place(p,1000,800);tick(d,{lightningPressed:true,...aim(h.x,h.y)});advance(d,.15);
+  place(p,1000,800);tick(d,{lightningPressed:true,...aim(h.x,h.y)});advance(d,.25);
   assert.equal(h.state,'falling');place(p,450,900);
-  p.cooldowns.lightning=0;tick(d,{lightningPressed:true,...aim(1500,900)});
+  advance(d,.08);p.cooldowns.lightning=0;tick(d,{lightningPressed:true,...aim(1500,900)});advance(d,.1);
   const saved=d.serialize();valid(d);const resumed=new Dungeon({saved});
   assert.equal(resumed.restored,true,resumed.loadError);assert.equal(resumed.state.status,'paused');
   const paused=resumed.serialize();resumed.tick(5,{lightningPressed:true,attackHeld:true});
@@ -247,23 +249,25 @@ test('only player attacks break story wards; their gate and memory enforce the c
   valid(d);
 });
 
-test('the first two rooms preserve 32 foes and four choices before continuing into the Forjas',()=>{
+test('the first two rooms preserve 32 foes and two seal choices before continuing into the Forjas',()=>{
   const d=secondRoom(),room=getRoomDefinition(d.state);
   breakWard(d,'ward_west');breakWard(d,'ward_east');interact(d,room.mission.targets.echo);
   for(const count of [4,5,6]){
     assert.equal(d.state.enemies.filter(e=>!e.dead).length,count);clearWave(d);
     valid(d);
     if(count<6){
-      assert.equal(d.state.blessingChoices.length,3);
-      const saved=d.serialize(),resumed=new Dungeon({saved});assert.equal(resumed.state.status,'blessing');
-      assert.deepEqual(resumed.state.blessingChoices,d.state.blessingChoices);
-      assert.equal(d.chooseBlessing(d.state.blessingChoices[0].id),true);
+      assert.equal(d.state.blessingChoices.length,0);
+      const saved=d.serialize(),resumed=new Dungeon({saved});assert.equal(resumed.state.status,'paused');
+      assert.equal(resumed.state.waveTransitionTimer,d.state.waveTransitionTimer);
+      advance(d,d.state.waveTransitionTimer+.001);
     }
   }
   assert.equal(d.state.kills,32);assert.equal(d.state.roomKills,15);
-  assert.equal(d.state.blessings.length,4);assert.equal(new Set(d.state.blessings).size,4);
+  assert.equal(d.state.blessings.length,1);assert.equal(new Set(d.state.blessings).size,1);
   assert.equal(getMissionView(d.state).step,'seal');assert.equal(d.state.portalActive,false);
   interact(d,room.mission.targets.seal);assert.equal(getMissionView(d.state).progress,'4/4');
+  assert.equal(d.state.status,'blessing');d.chooseBlessing(d.state.blessingChoices[0].id);
+  assert.equal(d.state.blessings.length,2);
   interact(d,WORLD.portal);assert.equal(d.state.status,'playing');assert.equal(d.state.roomIndex,2);valid(d);
   assert.equal(d.drainEvents().filter(e=>e.type==='victory').length,0);
   d.pause();const frozen=d.serialize();advance(d,1,{attackHeld:true,lightningPressed:true});assert.deepEqual(d.serialize(),frozen);
@@ -284,7 +288,7 @@ test('snapshot validation rejects impossible props, gate order, room progress, r
     ()=>{const s=structuredClone(room1);s.state.mission.echoRecovered=true;return s;},
   ];
   for(const make of cases)assert.equal(validateSnapshot(make()).ok,false);
-  const ray=active();tick(ray,{lightningPressed:true});const wrong=ray.serialize();
+  const ray=active();tick(ray,{lightningPressed:true});advance(ray,.1);const wrong=ray.serialize();
   wrong.state.projectiles[0].chainRemaining=4;assert.equal(validateSnapshot(wrong).ok,false);
 });
 

@@ -15,6 +15,7 @@
 
     <section id="title-screen" class="title-screen" data-input-surface aria-labelledby="game-title">
       <div class="title-art" aria-hidden="true"></div>
+      <canvas id="title-character" class="title-character" aria-hidden="true" hidden></canvas>
       <div class="title-shade" aria-hidden="true"></div>
       <div class="title-composition">
         <svg class="title-sigil" viewBox="0 0 74 80" fill="none" aria-hidden="true"><path d="M17 66V28a20 20 0 0 1 40 0v38M10 68h54M37 4v18M25 41l12-13 12 13-12 22-12-22Z"/><path d="M37 28v35M25 41h24"/></svg>
@@ -29,7 +30,7 @@
         </nav>
         <p id="loading-status" class="loading-status" role="status">Preparando o Santuário…</p>
       </div>
-      <footer class="title-footer"><span>O juramento e os nomes perdidos</span><span>1.0.0-campaign · 2D</span></footer>
+      <footer class="title-footer"><span>O juramento e os nomes perdidos</span><span>1.1.0 · 2D</span></footer>
     </section>
 
     <section id="hud" class="hud" aria-label="Estado da incursão" hidden>
@@ -78,7 +79,7 @@
         <header class="blessing-heading">
           <svg class="blessing-heading-mark" viewBox="0 0 160 28" fill="none" aria-hidden="true"><path d="M0 14h53l12-5 15-8 15 8 12 5h53M0 17h43m74 0h43m-80-14 8 11-8 11-8-11Z"/><path d="M80 6v16M75 14h10"/></svg>
           <h2 id="blessing-title">Escolha sua bênção</h2>
-          <p class="section-description">Um poder para o restante desta incursão.</p>
+          <p id="blessing-intro" class="section-description">Um poder para o restante desta incursão.</p>
         </header>
         <div id="blessing-options" class="blessing-options" role="group" aria-label="Escolha uma das três bênçãos"></div>
         <p class="blessing-instructions"><span>Uma escolha. Três caminhos.</span><span><kbd>Enter</kbd> ou <kbd>A</kbd> para receber</span></p>
@@ -96,6 +97,7 @@
       <div class="overlay-veil" aria-hidden="true"></div>
       <div class="utility-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">Encontre seu ritmo</p><h2 id="controls-title">Controles</h2></div><button id="close-controls" class="close-button" type="button" aria-label="Fechar controles" data-gamepad-back>×</button></header>
         <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Ataque da classe</span><span>J / clique esquerdo</span><span>X</span></div><div role="row"><span id="control-special-name">Habilidade principal</span><span>E</span><span>Y</span></div><div role="row"><span id="control-secondary-name">Habilidade secundária</span><span>R</span><span>RT</span></div><div role="row"><span>Suprema · exige Fúria</span><span>T</span><span>R3</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Escutar eco / restaurar selo</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
+        <section class="touch-control-guide" aria-label="Controles no celular"><h3>No celular · horizontal</h3><p>O direcional à esquerda controla a velocidade e a direção. Segure <strong>Ataque</strong> para repetir golpes; arraste esse mesmo botão para mirar enquanto se move. Solte para voltar a mirar na direção do movimento.</p><p>Os dois poderes usam energia. <strong>Defesa</strong> funciona enquanto você segura; <strong>Suprema</strong> exige Fúria completa. Toque duas vezes em <strong>Salto</strong> para saltar de novo no ar. O botão de interação aparece perto de ecos, selos e passagens.</p><p>Girar a tela ou mudar a tela cheia pausa a incursão. Tela cheia é opcional e depende do navegador.</p></section>
         <p class="quiet-note">Direcione o golpe durante sua preparação. Use a pedra como cobertura e ataque a corrente para derrubar a estrutura. Nos menus, direcional e A escolhem; B volta.</p>
       </div>
     </section>
@@ -116,6 +118,24 @@
       </div>
     </section>
 
+    <div id="touch-controls" class="touch-controls" aria-label="Controles de toque" hidden inert>
+      <div id="touch-move" class="touch-move" aria-label="Direcional de movimento"><div class="touch-stick-ring" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="m60 9 5 9H55l5-9Zm51 51-9 5V55l9 5ZM60 111l-5-9h10l-5 9ZM9 60l9-5v10l-9-5Z"/><path d="M36 16a50 50 0 0 1 48 0m20 20a50 50 0 0 1 0 48m-20 20a50 50 0 0 1-48 0M16 84a50 50 0 0 1 0-48"/></svg></div><div id="touch-move-knob" class="touch-move-knob" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="m20 5 9 15-9 15-9-15 9-15Zm0 8v14m-5-7h10"/></svg></div><span class="touch-move-label">Mover</span></div>
+      <div class="touch-actions" aria-label="Ações">
+        <button type="button" class="touch-action touch-heal" data-touch-action="heal" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M13 4h10m-9 0v9C5 22 7 31 18 32c11-1 13-10 4-19V4M11 21h14m-7-3v9m-4-4h8"/></svg><span class="touch-label">Cura</span><span class="touch-detail">3 frascos</span></button>
+        <button type="button" class="touch-action touch-shadow" data-touch-action="shadow" tabindex="-1" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M25 4C11 3 4 13 7 24c4 11 17 10 23 3C16 28 10 15 25 4ZM17 16l4 3m-6 2 4 3"/></svg><span class="touch-label">Sombra</span><span class="touch-detail">100%</span></button>
+        <button type="button" class="touch-action touch-ultimate" data-touch-action="ultimate" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 3c-2 10 9 10 7 19 5-3 6-6 6-9 6 13-2 20-13 20S1 24 7 13c0 6 4 8 5 10-2-10 8-12 6-20Zm0 17c-1 5-6 8 0 11 6-3 2-7 0-11Z"/></svg><span class="touch-label">Suprema</span><span class="touch-detail">0%</span></button>
+        <button type="button" class="touch-action touch-special" data-touch-action="special" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M5 26C17 24 25 15 30 4c-1 14-6 23-17 28m-2-7-5 5m11-13 3-5m8 14 4-5"/></svg><span class="touch-label">Poder</span><span class="touch-detail">35 energia</span></button>
+        <button type="button" class="touch-action touch-lightning" data-touch-action="lightning" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m23 3-12 16 8-3-6 17 14-21-9 4 5-13ZM6 7l4 5m17 15 4 4M4 25l5-1m19-17 4-3"/></svg><span class="touch-label">Rúnico</span><span class="touch-detail">24 energia</span></button>
+        <button type="button" class="touch-action touch-block" data-touch-action="block" tabindex="-1" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m18 3 12 5v10c0 7-6 12-12 16C12 30 6 25 6 18V8l12-5Zm0 5v19m-7-15 7-3 7 3v6c0 4-4 8-7 11"/></svg><span class="touch-label">Defesa</span><span class="touch-detail">Segure</span></button>
+        <button type="button" class="touch-action touch-dash" data-touch-action="dash" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m26 6-9 10 6 6-8 10M8 5l9 3M3 14h9M2 24h8m17-2 6 1M17 16l-7 2"/></svg><span class="touch-label">Esquiva</span><span class="touch-detail">Pronta</span></button>
+        <button type="button" class="touch-action touch-jump" data-touch-action="jump" tabindex="-1"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m7 17 11-12 11 12m-11-9v19M6 29l7 3h10l7-3M8 21l3-1m14 0 3 1"/></svg><span class="touch-label">Salto</span><span class="touch-detail">Duplo</span></button>
+        <button type="button" class="touch-action touch-attack" data-touch-action="attack" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m11 27 17-21 7-2-2 8-18 19m-7-8 11 11M7 32l-4 5m8-7-5 5m9-10L29 9"/></svg><span class="touch-label">Ataque</span><span class="touch-detail">Segure / mire</span><span id="touch-aim-mark" class="touch-aim-mark" aria-hidden="true" hidden><svg viewBox="0 0 26 26" fill="none"><path d="m6 4 14 9L6 22m2-9h12"/></svg></span></button>
+      </div>
+      <button id="touch-interact" type="button" class="touch-interact" data-touch-action="interact" tabindex="-1" hidden><svg viewBox="0 0 30 40" fill="none" aria-hidden="true"><path d="m15 3 9 14-9 20-9-20L15 3Zm0 7v21M8 17h14"/></svg><span class="touch-label">Interagir</span><span class="touch-detail"></span></button>
+      <div id="touch-hint" class="touch-hint" hidden><span>Mova à esquerda. Segure e arraste <strong>Ataque</strong> para mirar.</span><button id="touch-hint-dismiss" type="button" aria-label="Entendi os controles">Entendi</button></div>
+    </div>
+    <div class="viewport-tools" aria-label="Tela e pausa"><button id="touch-pause" type="button" class="viewport-button" aria-label="Pausar e abrir o menu" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pausa</span></button><button id="fullscreen-button" type="button" class="viewport-button" aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span class="fullscreen-label">Tela cheia</span></button></div>
+    <div id="fullscreen-status" class="fullscreen-status" role="status" aria-live="polite" hidden></div>
     <div id="subtitle" class="subtitle" role="status" aria-live="polite" hidden></div>
     <aside id="test-tools" aria-label="Gravação do teste" hidden>
       <details id="record-panel">
@@ -136,6 +156,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <button id="enable-audio" class="enable-audio" type="button" aria-label="Ativar o som"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4V9ZM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></svg><span id="audio-status">Ativar som</span></button>
     <div id="game-loading" class="game-loading" role="status" hidden><span class="loading-rune" aria-hidden="true">◇</span><span>Atravessando a Fenda…</span></div>
+    <section id="portrait-guard" class="portrait-guard" data-input-surface role="dialog" aria-modal="true" aria-labelledby="portrait-title" hidden inert><div class="portrait-content"><svg class="portrait-illustration" viewBox="0 0 132 118" fill="none" aria-hidden="true"><path d="M48 22h38v74H48zM57 29h20M62 87h10M24 66C12 30 38 9 68 8m-6-6 9 6-9 7m46 37c15 35-9 58-43 59m7 5-10-5 9-7"/><path d="M63 48h11m-5-5v11m-9 13h16"/></svg><p class="section-kicker">A Fenda precisa de espaço</p><h2 id="portrait-title">Gire o celular</h2><p>Jogue com a tela na horizontal.<br>A incursão fica pausada durante a rotação.</p><p class="portrait-note">Você pode usar tela cheia, se o navegador permitir.</p></div></section>
     <noscript><div class="noscript-message">Ative JavaScript para entrar no Santuário.</div></noscript>
   </main>
   <script type="module" src="./game.mjs"></script>

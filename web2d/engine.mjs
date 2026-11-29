@@ -1,17 +1,20 @@
-import { CLASSES, PALETTES, AMULETS, UPGRADES, BIOMES, BOSSES, ROOMS, MISSION, CAMPAIGN, JOURNAL, getClassDefinition } from './campaign.mjs';
-export { ROOMS, MISSION, CAMPAIGN, CLASSES, PALETTES, AMULETS, UPGRADES, BIOMES, BOSSES, JOURNAL };
+import { CLASSES, PALETTES, AMULETS, UPGRADES, BIOMES, BOSSES, ROOMS, MISSION, CAMPAIGN, JOURNAL, ENEMY_ROLES, getClassDefinition } from './campaign.mjs';
+export { ROOMS, MISSION, CAMPAIGN, CLASSES, PALETTES, AMULETS, UPGRADES, BIOMES, BOSSES, JOURNAL, ENEMY_ROLES };
+import { BLESSINGS, LEGACY_BLESSINGS, getBlessingContext, selectBlessingChoices } from './blessings.mjs';
+export { BLESSINGS } from './blessings.mjs';
 
 /**
  * Andarilho da Fenda — deterministic, serializable campaign simulation.
  * Content lives in campaign.mjs; this module owns every collision, objective,
  * reward, status and transition. Presentation effects never apply damage.
  * Eleven main rooms / four biomes / 167 foes; optional Architect adds 3 foes.
- * Six classes, 24 unique boons, four boss patterns and a real final ending.
+ * Six classes, 24 unique boons / ten earned seal choices, seven enemy roles,
+ * four boss patterns and a real final ending.
  * WORLD retains the 2000x1250 illustrated footprint; feet are (x,y,z).
  * tick() advances only while playing in steps <=1/120 s. No DOM, storage,
  * network, audio, wall clock, asynchronous timers or renderer dependencies.
- * Snapshot v4 validates full run/action/object/hazard state. Original v1/v2/v3
- * validation runs before migration; an old completed pilot resumes paused at
+ * Snapshot v5 validates full run/action/object/hazard state and reward ledgers.
+ * Original v1/v2/v3/v4 validation runs before migration; an old completed pilot resumes paused at
  * its preserved open portal. Only the new final ending sets campaignComplete.
  */
 
@@ -47,40 +50,13 @@ export const LIGHTNING = freezeDeep({ cost: 24, cooldown: 1.6, damage: 34,
   chainCount: 1, chainRange: 140, chainMultiplier: .65 });
 export const STEERING = freezeDeep({ attackTurnRate: 18, dashTurnRate: 5, dashMaxAngle: Math.PI / 4 });
 
-const LEGACY_BLESSINGS = freezeDeep({
-  cyan_surge: { id: 'cyan_surge', name: 'Maré Rúnica', description: 'Ondas ciano 25% mais fortes e 25% mais largas.' },
-  fleetfoot: { id: 'fleetfoot', name: 'Passo da Andarilha', description: 'Esquiva recarrega mais depressa e movimento ganha 10% de velocidade.' },
-  vigor: { id: 'vigor', name: 'Vigor Ancestral', description: 'Receba 30 de vida máxima e recupere 30 de vida.' },
-  lifesteal: { id: 'lifesteal', name: 'Pacto da Fenda', description: 'Dano causado recupera 8% desse valor como vida.' },
-  shadow_well: { id: 'shadow_well', name: 'Poço de Sombra', description: 'A Sombra recebe 35 de capacidade e recarrega por completo.' },
-  keen_edge: { id: 'keen_edge', name: 'Lâmina Luminosa', description: 'Golpes próximos causam 30% mais dano; o especial custa menos energia.' },
-});
-export const BLESSINGS = freezeDeep({...LEGACY_BLESSINGS,
-  explosive_dash:{id:'explosive_dash',name:'Passo Explosivo',description:'O fim da esquiva causa 24 de dano em um círculo de 95 unidades.'},
-  ricochet:{id:'ricochet',name:'Eco Saltante',description:'Projéteis que atingem um inimigo ricocheteiam uma vez para outro alvo, causando 55% do dano.'},
-  parry_lightning:{id:'parry_lightning',name:'Resposta do Trovão',description:'Uma aparada perfeita atinge até dois adversários próximos com 30 de dano elétrico.'},
-  shadow_bleed:{id:'shadow_bleed',name:'Ferida da Sombra',description:'Ataques em Sombra aplicam sangramento de 6 de dano por segundo durante três segundos.'},
-  double_cast:{id:'double_cast',name:'Dupla Memória',description:'O especial dispara uma segunda vez, com 45% da força e sem custo adicional.'},
-  fury_flow:{id:'fury_flow',name:'Fúria Lembrada',description:'Gere 35% mais Fúria e permaneça dois segundos a mais em Fúria.'},
-  arcane_reach:{id:'arcane_reach',name:'Horizonte Arcano',description:'Projéteis do jogador duram 35% mais tempo.'},
-  shield_echo:{id:'shield_echo',name:'Guarda Ressonante',description:'Bloqueios bem-sucedidos devolvem 18 de dano aos adversários próximos.'},
-  frost_bite:{id:'frost_bite',name:'Geada da Cripta',description:'Poderes desaceleram o inimigo em 30% por dois segundos.'},
-  ember_edge:{id:'ember_edge',name:'Fio de Brasa',description:'Todo golpe direto aplica queimadura de 4 de dano por segundo durante três segundos.'},
-  resilience:{id:'resilience',name:'Pedra que Resiste',description:'Receba 12% menos dano.'},
-  deep_reserve:{id:'deep_reserve',name:'Reserva Astral',description:'Receba 30 de energia máxima e recupere 30 de energia.'},
-  potion_master:{id:'potion_master',name:'Última Gota',description:'Receba um frasco extra; cada cura restaura 60% da vida máxima.'},
-  blood_rush:{id:'blood_rush',name:'Ritmo da Caçada',description:'Cada eliminação cura 4 de vida.'},
-  quicksilver:{id:'quicksilver',name:'Prata Viva',description:'Especiais e habilidades secundárias recarregam 20% mais depressa.'},
-  chain_master:{id:'chain_master',name:'Laço do Relâmpago',description:'Habilidades encadeadas atingem mais um alvo; as demais secundárias ganham 20% de dano.'},
-  executioner:{id:'executioner',name:'Fim do Silêncio',description:'Cause 20% mais dano a inimigos com menos de 35% de vida.'},
-  last_stand:{id:'last_stand',name:'Juramento Final',description:'Com menos de 30% de vida, receba 25% menos dano e cause 15% mais dano.'},
-});
 
 const STATUS = new Set(['ready', 'playing', 'paused', 'blessing', 'won', 'dead']);
 const TYPES = new Set(['sentinel', 'archer', 'brute', 'warden']);
 const ENEMY_STATES = new Set(['approach', 'flank', 'guard', 'windup', 'attack', 'recover', 'stunned', 'dead']);
 const PLAYER_ANIMS = new Set(['idle', 'run', 'jump', 'attack', 'cast', 'dash', 'guard', 'hurt', 'dead']);
-const SNAPSHOT_VERSION = 4;
+const SNAPSHOT_VERSION = 5;
+export const WAVE_BREATHER = .9;
 const GRAVITY = 2000;
 const STEP_HEIGHT = 15;
 const EPS = 1e-7;
@@ -283,6 +259,7 @@ function newPlayer(options={}) {
     attackTimer: 0, dashTimer: 0, invulnerable: 0, cooldowns: { dash: 0, special: 0, lightning: 0 },
     combo: 0, comboWindow: 0, attackElapsed: 0, attackDuration: 0,
     attackReleased: false, attackQueued: false, attackKind: '',
+    attackReleaseAt:0,attackSerial:0,pendingCost:0,pendingFury:0,
     attackFacing: { x: 0, y: -1 }, dashDirection: { x: 0, y: -1 }, dashOrigin: { x: 0, y: -1 },
     jumpsUsed: 0, coyote: .11, jumpBuffer: 0, hurtTimer: 0,
     blocking: false, blockWasHeld: false, parryTimer: 0, lastSafe: { ...WORLD.spawn },
@@ -298,6 +275,7 @@ function newState(options={}) {
     waveCleared: false, portalActive: false, player: newPlayer(config), enemies: [],
     mission: newMission(),
     projectiles: [], effects: [], props: [], hazards:[], blessingChoices: [], blessings: [],
+    blessingContext:null,blessingClaims:[],legacyBlessingCount:0,legacyClaimCount:0,waveTransitionTimer:0,
     message: 'Cumpra o juramento do Vigia e atravesse a Fenda na galeria.' };
 }
 
@@ -488,8 +466,9 @@ function migrateLegacySnapshot(old) {
   return value;
 }
 
-/** v4 validates all persisted gameplay data before it can enter the simulation. */
-function validateV4Snapshot(value) {
+/** Both schemas share entity/resource checks; legacy-only progression/action
+ * rules are kept intact before migration. v5 adds reward/action/role ledgers. */
+function validateCampaignSnapshot(value,{legacy=false}={}) {
   try {
     const s=value?.state,p=s?.player;
     const number=(v,min,max)=>finite(v)&&v>=min&&v<=max;
@@ -499,7 +478,7 @@ function validateV4Snapshot(value) {
     const position=o=>o&&number(o.x,118.75,1893.75)&&number(o.y,531.25,1175)&&number(o.z,-2.5,820);
     const unique=(a,max,check)=>Array.isArray(a)&&a.length<=max&&new Set(a).size===a.length&&a.every(check);
     const assert=(condition,text)=>{if(!condition)throw new Error(text);};
-    assert(value.version===4&&integer(value.seed,0,0xffffffff)&&integer(value.rng,1,0xffffffff)&&integer(value.nextId,1,100000000),'cabeçalho inválido');
+    assert(value.version===(legacy?4:5)&&integer(value.seed,0,0xffffffff)&&integer(value.rng,1,0xffffffff)&&integer(value.nextId,1,100000000),'cabeçalho inválido');
     assert(s&&STATUS.has(s.status)&&number(s.time,0,864000)&&typeof s.message==='string','estado inválido');
     assert(typeof s.runId==='string'&&/^[A-Za-z0-9._:-]{1,120}$/.test(s.runId)&&CLASSES.some(c=>c.id===s.classId)&&['male','female'].includes(s.gender)&&PALETTES.some(c=>c.id===s.paletteId),'identidade inválida');
     assert(integer(s.corruption,0,5)&&s.upgrades&&Object.keys(s.upgrades).length===4&&UPGRADES.every(u=>integer(s.upgrades[u.id],0,u.maxLevel)),'melhorias inválidas');
@@ -522,15 +501,44 @@ function validateV4Snapshot(value) {
     assert(room.optional?(s.architectVisited&&s.optionalKills===s.roomKills&&s.returnRoom):s.returnRoom===null,'retorno opcional inválido');
     assert(!s.architectVisited||room.optional||(s.optionalKills===3&&s.architectArtifact),'oficina incompleta fora da oficina');
     assert(s.architectVisited||s.optionalKills===0,'eliminação opcional sem visita');
-    const expectedBlessings=mainIndex*2+(room.optional?2:Math.max(0,s.wave-1));
-    assert(unique(s.blessings,22,id=>Object.hasOwn(BLESSINGS,id))&&s.blessings.length===expectedBlessings,'progressão de bênçãos inválida');
+    assert(unique(s.blessings,legacy?22:24,id=>Object.hasOwn(BLESSINGS,id)),'bênçãos inválidas');
     assert(Array.isArray(s.blessingChoices)&&s.blessingChoices.length<=3&&new Set(s.blessingChoices.map(c=>c?.id)).size===s.blessingChoices.length&&s.blessingChoices.every(c=>c&&Object.hasOwn(BLESSINGS,c.id)&&c.name===BLESSINGS[c.id].name&&c.description===BLESSINGS[c.id].description&&!s.blessings.includes(c.id)),'escolhas inválidas');
-    assert(s.status==='blessing'?(!room.optional&&s.wave>=1&&s.wave<waveCount&&s.waveCleared&&s.blessingChoices.length===3):s.blessingChoices.length===0,'recompensa inconsistente');
+    if(legacy){
+      const expectedBlessings=mainIndex*2+(room.optional?2:Math.max(0,s.wave-1));
+      assert(s.blessings.length===expectedBlessings,'progressão de bênçãos inválida');
+      assert(s.status==='blessing'?(!room.optional&&s.wave>=1&&s.wave<waveCount&&s.waveCleared&&s.blessingChoices.length===3):s.blessingChoices.length===0,'recompensa inconsistente');
+    }else{
+      assert(integer(s.legacyBlessingCount,0,22)&&integer(s.legacyClaimCount,0,10)&&
+        unique(s.blessingClaims,10,i=>integer(i,0,9))&&s.blessingClaims.every((v,i)=>v===i)&&
+        s.legacyClaimCount<=s.blessingClaims.length&&s.legacyBlessingCount<=s.blessings.length,'registro de bênçãos inválido');
+      assert(s.blessings.length===s.legacyBlessingCount+s.blessingClaims.length-s.legacyClaimCount,'progressão de bênçãos inválida');
+      const currentAllowed=s.mission?.sealRestored||room.optional||s.legacyClaimCount>mainIndex;
+      assert(s.blessingClaims.length>=Math.min(10,mainIndex)&&s.blessingClaims.length<=Math.min(10,mainIndex+Number(currentAllowed)),'selos de bênção inconsistentes');
+      assert(s.legacyClaimCount<=Math.min(10,mainIndex+1),'legado de bênçãos fora da campanha');
+      assert(number(s.waveTransitionTimer,0,WAVE_BREATHER)&&(!s.waveTransitionTimer||(s.waveCleared&&s.wave<waveCount&&!s.blessingContext)),'transição de onda inválida');
+      if(s.status==='blessing'){
+        const c=s.blessingContext;
+        assert(c&&['seal','legacy_wave'].includes(c.kind)&&c.roomIndex===s.roomIndex&&
+          getBlessingContext(c.roomIndex,c.kind)&&Object.entries(getBlessingContext(c.roomIndex,c.kind)).every(([key,value])=>c[key]===value)&&s.blessingChoices.length===3&&s.waveCleared,'contexto da bênção inválido');
+        if(c.kind==='seal')assert(!room.optional&&!room.final&&s.mission.sealRestored&&allWavesCleared(s)&&!s.blessingClaims.includes(s.roomIndex),'selo de recompensa inválido');
+        else assert(!room.optional&&s.wave>=1&&s.wave<waveCount&&s.legacyBlessingCount===mainIndex*2+s.wave-1&&s.legacyClaimCount===Math.min(10,mainIndex+1),'escolha legada inconsistente');
+        assert(s.blessingChoices.every(b=>['id','name','description','group','howToUse','origin','lore','classes'].every(k=>JSON.stringify(b[k])===JSON.stringify(BLESSINGS[b.id][k]))&&
+          (c.kind==='legacy_wave'||b.classes.includes(s.classId))),'contexto das escolhas inválido');
+      }else assert(s.blessingChoices.length===0&&s.blessingContext===null,'recompensa inconsistente');
+    }
     assert(p&&position(p)&&position(p.lastSafe)&&vector(p.facing)&&vector(p.attackFacing)&&vector(p.dashDirection)&&vector(p.dashOrigin)&&PLAYER_ANIMS.has(p.anim),'personagem inválido');
     assert(p.classId===s.classId&&p.weapon===getClassDefinition(s.classId).weapon&&p.radius===22&&p.maxFury===100,'classe do personagem inválida');
     const maxima=expectedMaxima(s);assert(Object.keys(maxima).every(key=>p[key]===maxima[key]),'atributos inválidos');
     assert(number(p.hp,0,p.maxHp)&&number(p.energy,0,p.maxEnergy)&&number(p.shadowEssence,0,p.maxShadowEssence)&&integer(p.potions,0,p.maxPotions)&&number(p.fury,0,100)&&number(p.furyTimer,0,8)&&number(p.wardTimer,0,1.2),'recursos inválidos');
-    assert(number(p.vz,-1800,850)&&integer(p.combo,0,3)&&integer(p.jumpsUsed,0,2)&&bools(p,['onGround','shadow','attackReleased','attackQueued','blocking','blockWasHeld','dashBlastPending'])&&['','sword','special','lightning'].includes(p.attackKind),'ação inválida');
+    assert(number(p.vz,-1800,850)&&integer(p.combo,0,3)&&integer(p.jumpsUsed,0,2)&&bools(p,['onGround','shadow','attackReleased','attackQueued','blocking','blockWasHeld','dashBlastPending'])&&(legacy?['','sword','special','lightning']:['','sword','special','lightning','ultimate']).includes(p.attackKind),'ação inválida');
+    if(!legacy){
+      assert(number(p.attackReleaseAt,0,p.attackDuration)&&integer(p.attackSerial,0,100000000)&&number(p.pendingCost,0,35)&&number(p.pendingFury,0,100),'preparação inválida');
+      const pending=p.attackTimer>0&&!p.attackReleased,cast=['special','lightning'].includes(p.attackKind),cfg=getClassDefinition(s.classId);
+      const cost=p.attackKind==='special'?(s.blessings.includes('keen_edge')?25:cfg.special.cost):cfg.secondary.cost;
+      assert(p.pendingCost===(pending&&cast?cost:0)&&p.pendingFury===(pending&&p.attackKind==='ultimate'?100:0),'reserva de ação inconsistente');
+      assert(!pending||p.attackElapsed<=p.attackReleaseAt+EPS,'liberação atrasada');
+      assert(!(p.pendingFury&&p.furyTimer>0)&&(!p.attackQueued||p.attackKind==='sword'),'ação sobreposta');
+    }
     for(const [key,max] of Object.entries({animTime:10000,attackTimer:2,dashTimer:.2,invulnerable:3,comboWindow:2,attackElapsed:2,attackDuration:2,coyote:.2,jumpBuffer:.2,hurtTimer:2,parryTimer:.3}))assert(number(p[key],0,max),'temporizador inválido');
     assert(number(p.cooldowns?.dash,0,5)&&number(p.cooldowns?.special,0,10)&&number(p.cooldowns?.lightning,0,5),'recarga inválida');
     assert(!(p.attackTimer>0&&!p.attackKind)&&!(p.attackKind==='sword'&&p.combo<1)&&p.attackTimer<=p.attackDuration+EPS&&!(p.shadow&&p.shadowEssence<=0)&&!(p.onGround&&Math.abs(p.vz)>EPS),'ação inconsistente');
@@ -544,10 +552,18 @@ function validateV4Snapshot(value) {
       assert(id(e)&&TYPES.has(e.type)&&ENEMY_STATES.has(e.state)&&position(e)&&position(e.attackTarget)&&vector(e.facing)&&vector(e.attackDirection)&&bools(e,['dead','attackReleased','onGround']),'inimigo inválido');
       const key=`${e.type}:${e.bossId??''}`;assert((expectedTypes.get(key)??0)>0,'inimigo fora do encontro');expectedTypes.set(key,expectedTypes.get(key)-1);
       assert((e.bossId===null||BOSSES.some(b=>b.id===e.bossId))&&e.radius===STATS[e.type].radius&&e.maxHp===enemyMaxHp(e.type,s.wave,room,s.corruption,e.bossId)&&number(e.hp,0,e.maxHp)&&e.maxShield===STATS[e.type].shield&&number(e.shield,0,e.maxShield),'atributos inimigos inválidos');
-      assert(number(e.timer,0,5)&&number(e.animTime,0,10000)&&number(e.hurtTimer,0,2)&&number(e.vz,-1800,850)&&integer(e.phase,1,2)&&integer(e.patternIndex,0,100000)&&[-1,1].includes(e.flankSign)&&['','melee','bolt','fan','radial','forge_marks','veil_marks','veil_cross','void_ring','architect_marks'].includes(e.attackKind),'combate inimigo inválido');
+      assert(number(e.timer,0,5)&&number(e.animTime,0,10000)&&number(e.hurtTimer,0,2)&&number(e.vz,-1800,850)&&integer(e.phase,1,2)&&integer(e.patternIndex,0,100000)&&[-1,1].includes(e.flankSign)&&(legacy?['','melee','bolt','fan','radial','forge_marks','veil_marks','veil_cross','void_ring','architect_marks']:['','melee','bolt','fan','radial','forge_marks','veil_marks','veil_cross','void_ring','architect_marks','charge','hex','ward']).includes(e.attackKind),'combate inimigo inválido');
+      if(!legacy){
+        assert(ENEMY_ROLES[e.role]?.type===e.type&&number(e.attackWindup,0,3)&&number(e.attackRange,0,650)&&number(e.attackRadius,0,650)&&number(e.chargeRemaining,0,280)&&typeof e.chargeHit==='boolean','papel inimigo inválido');
+        assert(number(e.supportShield,0,18)&&number(e.supportTimer,0,4)&&integer(e.supportSourceId,0,value.nextId-1)&&integer(e.wardTargetId,0,value.nextId-1),'proteção inválida');
+        if(e.supportShield>0)assert(!e.dead&&e.supportTimer>0&&s.enemies.some(a=>a.id===e.supportSourceId&&!a.dead&&a.role==='cantor'),'fonte de proteção ausente');
+        else assert(e.supportTimer===0&&e.supportSourceId===0,'proteção expirada inconsistente');
+        for(const [kind,role] of [['charge','charger'],['hex','hexer'],['ward','cantor']])if(e.attackKind===kind)assert(e.role===role,'ação fora do papel');
+      }
       assert(['slowTimer','burnTimer','bleedTimer'].every(k=>number(e[k],0,10))&&e.dead===(e.hp<=0)&&e.dead===(e.state==='dead'),'estado inimigo inconsistente');
     }
     assert(s.enemies.filter(e=>!e.dead).length===s.waveEnemyTotal-s.waveKills,'inimigos vivos inconsistentes');
+    if(!legacy){const sources=s.enemies.filter(e=>e.supportSourceId>0).map(e=>e.supportSourceId);assert(new Set(sources).size===sources.length,'proteção acumulada');}
     for(const a of s.projectiles){
       assert(id(a)&&['wave','bolt','lightning','arrow','orb'].includes(a.type)&&(a.type==='bolt'?a.owner==='enemy':a.owner==='player')&&number(a.x,112.5,1900)&&number(a.y,525,1181.25)&&number(a.z,-62.5,1000)&&number(a.vx,-1500,1500)&&number(a.vy,-1500,1500)&&number(a.vz,-1500,1500)&&number(a.ttl,0,6)&&number(a.damage,0,1500)&&number(a.radius,1,130)&&number(a.heightRadius,1,100)&&typeof a.special==='boolean'&&integer(a.combo,0,3)&&integer(a.sourceId,0,value.nextId-1),'projétil inválido');
       assert(unique(a.hitIds,100,x=>x==='player'||integer(x,1,value.nextId-1))&&unique(a.barrierIds,12,x=>integer(x,1,value.nextId-1)),'impactos inválidos');
@@ -588,12 +604,15 @@ function validateV4Snapshot(value) {
     assert(Array.isArray(s.hazards)&&s.hazards.length<=48,'perigos inválidos');
     const hazardKeys=new Set();
     for(const h of s.hazards){
-      assert(id(h)&&position(h)&&typeof h.key==='string'&&!hazardKeys.has(h.key)&&['floor','boss'].includes(h.type)&&['idle','warning','active'].includes(h.state)&&bools(h,['oneShot','triggered'])&&number(h.radius,1,250)&&number(h.damage,0,200)&&number(h.enemyDamage,0,400)&&typeof h.color==='string'&&number(h.period,0,20)&&number(h.windup,.3,3)&&number(h.activeDuration,.05,2)&&integer(h.sourceId,0,value.nextId-1),'perigo inválido');
+      assert(id(h)&&position(h)&&typeof h.key==='string'&&!hazardKeys.has(h.key)&&(legacy?['floor','boss']:['floor','boss','enemy']).includes(h.type)&&['idle','warning','active'].includes(h.state)&&bools(h,['oneShot','triggered'])&&number(h.radius,1,250)&&number(h.damage,0,200)&&number(h.enemyDamage,0,400)&&typeof h.color==='string'&&number(h.period,0,20)&&number(h.windup,.3,3)&&number(h.activeDuration,.05,2)&&integer(h.sourceId,0,value.nextId-1),'perigo inválido');
       hazardKeys.add(h.key);
       assert(number(h.timer,0,h.state==='idle'?h.period:h.state==='warning'?h.windup:h.activeDuration)&&h.triggered===(h.state==='active'),'temporizador de perigo inválido');
       if(h.type==='floor'){
         const def=room.hazards.find(q=>q.key===h.key);assert(def&&!h.oneShot&&h.sourceId===0&&Object.keys(def).every(k=>h[k]===def[k]),'geometria de perigo inválida');
-      }else assert(h.oneShot&&h.period===0&&h.state!=='idle','marca de chefe inválida');
+      }else {
+        assert(h.oneShot&&h.period===0&&h.state!=='idle','marca de ataque inválida');
+        if(h.type==='enemy')assert(h.role==='hexer'&&h.enemyDamage===0&&h.radius===ENEMY_ROLES.hexer.radius&&h.windup===ENEMY_ROLES.hexer.markWindup,'marca inimiga inválida');
+      }
     }
     assert(s.status==='ready'||room.hazards.every(def=>s.hazards.some(h=>h.key===def.key&&h.type==='floor')),'perigo fixo ausente');
     return {ok:true,snapshot:copy(value)};
@@ -620,13 +639,37 @@ function migrateV3Snapshot(old) {
   value.version=4;return value;
 }
 
+const validateV4Snapshot=value=>validateCampaignSnapshot(value,{legacy:true});
+
+function migrateV4Snapshot(old) {
+  const value=copy(old),s=value.state,p=s.player,room=getRoomDefinition(s);
+  const mainIndex=room.optional?s.returnRoom.roomIndex:s.roomIndex;
+  const currentClaimed=room.optional||s.wave>1||s.status==='blessing'||s.mission.sealRestored;
+  s.legacyBlessingCount=s.blessings.length;s.legacyClaimCount=Math.min(10,mainIndex+Number(currentClaimed));
+  s.blessingClaims=Array.from({length:s.legacyClaimCount},(_,i)=>i);s.waveTransitionTimer=0;
+  s.blessingContext=s.status==='blessing'?getBlessingContext(s.roomIndex,'legacy_wave'):null;
+  s.blessingChoices=s.blessingChoices.map(c=>({...BLESSINGS[c.id],classes:[...BLESSINGS[c.id].classes]}));
+  Object.assign(p,{attackReleaseAt:p.attackKind==='sword'?[0,.09,.11,.15][p.combo]:0,
+    attackSerial:p.attackKind?1:0,pendingCost:0,pendingFury:0});
+  for(const e of s.enemies){
+    const role={sentinel:'duelist',archer:'marksman',brute:'bulwark',warden:'boss'}[e.type],cfg=STATS[e.type];
+    Object.assign(e,{role,attackWindup:cfg.windup*(e.type==='warden'&&e.phase===2?.82:1)*(1-s.corruption*.025),
+      attackRange:cfg.range,attackRadius:cfg.range,chargeRemaining:0,chargeHit:false,
+      supportShield:0,supportTimer:0,supportSourceId:0,wardTargetId:0});
+  }
+  // Old spells had already released at button press. They retain their shots,
+  // cost and remaining recovery; migration never emits a second copy.
+  value.version=5;return value;
+}
+
 export function validateSnapshot(value) {
   try {
     if(typeof value==='string'){if(value.length>500000)throw new Error('arquivo demasiado grande');value=JSON.parse(value);}
     if(!safeJson(value))throw new Error('dados não serializáveis');
     if(value?.version===1||value?.version===2){const legacy=validateLegacySnapshot(value);if(!legacy.ok)return legacy;value=migrateLegacySnapshot(legacy.snapshot);}
     if(value?.version===3){const previous=validateV3Snapshot(value);if(!previous.ok)return previous;value=migrateV3Snapshot(previous.snapshot);}
-    return validateV4Snapshot(value);
+    if(value?.version===4){const previous=validateV4Snapshot(value);if(!previous.ok)return previous;value=migrateV4Snapshot(previous.snapshot);}
+    return validateCampaignSnapshot(value);
   }catch(error){return {ok:false,error:`Salvamento 2D inválido: ${error.message}.`};}
 }
 
@@ -720,19 +763,22 @@ export class Dungeon {
     s.wave = wave; s.waveEnemyTotal = room.enemyCounts[wave - 1];
     s.waveKills = 0; s.waveCleared = false; s.portalActive = false;
     s.enemies = []; s.projectiles = []; s.effects = []; s.blessingChoices = [];
-    for (const [type, spawnX, spawnY, bossId=null] of room.waves[wave - 1]) {
+    s.blessingContext=null;s.waveTransitionTimer=0;
+    const encounter=room.encounters[wave-1];
+    for (const [slot, [type, spawnX, spawnY, bossId=null]] of room.waves[wave - 1].entries()) {
       const cfg = STATS[type], maxHp = enemyMaxHp(type,wave,room,s.corruption,bossId);
       const spot=this._safeSpawn(spawnX,spawnY,cfg.radius),{x,y,z}=spot;
       const id = this._nextId++;
       s.enemies.push({ id, type, x, y, z, vz: 0, onGround: true, radius: cfg.radius,
-        hp: maxHp, maxHp, bossId, patternIndex:0, slowTimer:0,bleedTimer:0,burnTimer:0,facing: direction(s.player.x-x,s.player.y-y),
+        hp: maxHp, maxHp, bossId, role:encounter.roles[slot],attackWindup:0,attackRange:0,attackRadius:0,
+        chargeRemaining:0,chargeHit:false,supportShield:0,supportTimer:0,supportSourceId:0,wardTargetId:0,patternIndex:0, slowTimer:0,bleedTimer:0,burnTimer:0,facing: direction(s.player.x-x,s.player.y-y),
         state: 'approach', timer: 0, animTime: 0, dead: false,
         shield: cfg.shield, maxShield: cfg.shield, phase: 1, attackKind: '',
         attackDirection: { x: 0, y: 1 }, attackTarget: { x: s.player.x, y: s.player.y, z: s.player.z },
         attackReleased: false, hurtTimer: 0, flankSign: id % 2 ? 1 : -1 });
     }
-    s.message = `Onda ${wave}/${room.enemyCounts.length} · ${s.waveEnemyTotal} adversários.`;
-    this._emit('wave_start', s.player, { roomIndex:s.roomIndex, wave, count:s.waveEnemyTotal });
+    s.message = `${encounter.title} · ${s.waveEnemyTotal} adversários.`;
+    this._emit('wave_start', s.player, { roomIndex:s.roomIndex, wave, count:s.waveEnemyTotal, title:encounter.title,intent:encounter.intent });
   }
 
   _safeSpawn(x,y,radius) {
@@ -763,7 +809,7 @@ export class Dungeon {
       facing:{x:0,y:-1},attackFacing:{x:0,y:-1},dashDirection:{x:0,y:-1},dashOrigin:{x:0,y:-1},
       cooldowns:{dash:0,special:0,lightning:0},lastSafe:{...WORLD.spawn}});
     s.roomIndex=index;s.roomName=room.name;s.roomKills=0;s.legacyCompleted=false;
-    s.mission=newMission();s.props=createProps(index,()=>this._nextId++);this._createHazards();
+    s.mission=newMission();s.blessingContext=null;s.waveTransitionTimer=0;s.props=createProps(index,()=>this._nextId++);this._createHazards();
     this._spawnWave(1);
     this._emit('room_enter',p,{roomIndex:index,roomName:room.name,text:room.lore,recovery});
     s.message=getMissionView(s).objective;
@@ -791,27 +837,41 @@ export class Dungeon {
       lastSafe:{x:CAMPAIGN.sidePortal.x+100,y:CAMPAIGN.sidePortal.y,z:0},shadow:false});
     Object.assign(s,{roomIndex:room.index,roomName:room.name,roomKills:roomTotal(room),wave:3,waveKills:room.enemyCounts[2],
       waveEnemyTotal:room.enemyCounts[2],waveCleared:true,portalActive:true,mission:copy(saved.mission),props:copy(saved.props),
-      enemies:[],projectiles:[],effects:[],hazards:[],returnRoom:null});
+      enemies:[],projectiles:[],effects:[],hazards:[],returnRoom:null,blessingContext:null,waveTransitionTimer:0});
     this._emit('room_enter',p,{roomIndex:room.index,roomName:room.name,text:'A Oficina devolve seus passos. O juramento ainda guarda a passagem.',
       recovery:{hp:0,energy:0,shadowEssence:0,potions:0}});this._publishMission(p);return true;
   }
 
   chooseBlessing(id) {
-    const s = this.state;
-    if (s.status !== 'blessing' || !s.blessingChoices.some(c => c.id === id) || s.blessings.includes(id)) return false;
+    const s=this.state,context=s.blessingContext;
+    if(s.status!=='blessing'||!context||!s.blessingChoices.some(c=>c.id===id)||s.blessings.includes(id))return false;
     s.blessings.push(id);
-    const p = s.player;
-    if (id === 'vigor') { p.maxHp += 30; p.hp = Math.min(p.maxHp, p.hp + 30); }
-    if (id === 'shadow_well') { p.maxShadowEssence += 35; p.shadowEssence = p.maxShadowEssence; }
-    if (id === 'deep_reserve') { p.maxEnergy += 30; p.energy = Math.min(p.maxEnergy,p.energy+30); }
-    if (id === 'potion_master') { p.maxPotions++; p.potions++; }
-    p.hp = Math.min(p.maxHp, p.hp + 12);
-    p.energy = Math.min(p.maxEnergy, p.energy + 30);
-    this._cancelActions();
-    s.status = 'playing';
-    this._emit('blessing_chosen', p, { id, name: BLESSINGS[id].name });
-    this._spawnWave(s.wave + 1);
+    const p=s.player;
+    if(id==='vigor'){p.maxHp+=30;p.hp=Math.min(p.maxHp,p.hp+30);}
+    if(id==='shadow_well'){p.maxShadowEssence+=35;p.shadowEssence=p.maxShadowEssence;}
+    if(id==='deep_reserve'){p.maxEnergy+=30;p.energy=Math.min(p.maxEnergy,p.energy+30);}
+    if(id==='potion_master'){p.maxPotions++;p.potions++;}
+    if(context.kind==='legacy_wave'){
+      // Resolve a saved v4 panel exactly once, including its old recovery.
+      s.legacyBlessingCount++;
+      p.hp=Math.min(p.maxHp,p.hp+12);p.energy=Math.min(p.maxEnergy,p.energy+30);
+    }else if(!s.blessingClaims.includes(context.roomIndex))s.blessingClaims.push(context.roomIndex);
+    this._cancelActions();s.blessingChoices=[];s.blessingContext=null;s.status='playing';
+    this._emit('blessing_chosen',p,{id,name:BLESSINGS[id].name,context});
+    if(context.kind==='legacy_wave')this._spawnWave(s.wave+1);
+    else this._publishMission(p);
     return true;
+  }
+
+  _offerSealBlessing() {
+    const s=this.state,room=getRoomDefinition(s);
+    if(room.optional||room.final||s.blessingClaims.includes(room.index))return false;
+    const choices=selectBlessingChoices(s,()=>this._random());
+    if(choices.length!==3)throw new Error('A memória precisa oferecer três bênçãos diferentes.');
+    this._cancelActions();s.player.shadow=false;s.blessingChoices=choices;
+    s.blessingContext=getBlessingContext(room.index);s.status='blessing';
+    s.message=s.blessingContext.title;
+    this._emit('blessing',s.player,{choices:s.blessingChoices,context:s.blessingContext});return true;
   }
 
   _has(id) { return this.state.blessings.includes(id); }
@@ -852,7 +912,7 @@ export class Dungeon {
     if (s.status !== 'playing') return;
     this._updateProjectiles(dt);
     if (s.status !== 'playing') return;
-    this._checkWave();
+    this._checkWave(dt);
     if (input.interactPressed) this._tryMissionInteraction();
     if (s.status === 'playing' && s.portalActive && Math.abs(s.player.z-WORLD.portal.z) < 30 &&
       dist(s.player,WORLD.portal) < 35) {
@@ -895,6 +955,7 @@ export class Dungeon {
       s.mission.sealRestored=true;s.portalActive=true;
       this._emit('seal_restored',target,{roomIndex:s.roomIndex,text:room.sealText});
       this._emit('portal_open',WORLD.portal,{roomIndex:s.roomIndex});
+      this._offerSealBlessing();
     }else return false;
     this._publishMission(target);return true;
   }
@@ -928,13 +989,31 @@ export class Dungeon {
     if (p.anim !== name) { p.anim = name; p.animTime = 0; }
   }
 
+  _cancelAttack() {
+    const p=this.state.player;
+    if(!p.attackReleased){
+      if(p.pendingCost>0){p.energy=Math.min(p.maxEnergy,p.energy+p.pendingCost);p.cooldowns[p.attackKind]=0;}
+      if(p.pendingFury>0)p.fury=Math.min(p.maxFury,p.fury+p.pendingFury);
+    }
+    p.pendingCost=0;p.pendingFury=0;p.attackTimer=0;p.attackQueued=false;p.attackKind='';
+    p.attackElapsed=0;p.attackDuration=0;p.attackReleaseAt=0;p.attackReleased=false;
+  }
+
   _cancelActions() {
-    const p = this.state.player;
-    p.attackTimer = 0; p.attackQueued = false; p.attackKind = '';
-    p.dashTimer = 0; p.jumpBuffer = 0; p.blocking = false; p.blockWasHeld = false;
-    p.dashBlastPending=false;
-    p.parryTimer = 0;
-    this._setAnim(p.hp <= 0 ? 'dead' : 'idle');
+    const p=this.state.player;
+    this._cancelAttack();
+    p.dashTimer=0;p.jumpBuffer=0;p.blocking=false;p.blockWasHeld=false;
+    p.dashBlastPending=false;p.parryTimer=0;
+    this._setAnim(p.hp<=0?'dead':'idle');
+  }
+
+  _beginAction(kind,duration,releaseAt) {
+    const p=this.state.player;
+    p.attackKind=kind;p.attackDuration=duration;p.attackTimer=duration;p.attackElapsed=0;
+    p.attackReleaseAt=releaseAt;p.attackSerial++;p.attackReleased=false;p.attackQueued=false;
+    p.attackFacing={...p.facing};p.blocking=false;p.parryTimer=0;
+    this._setAnim(kind==='sword'?'attack':'cast');
+    this._emit('attack_start',p,{kind,serial:p.attackSerial,releaseAt,duration,classId:this.state.classId});
   }
 
   _updatePlayer(dt, input) {
@@ -954,7 +1033,7 @@ export class Dungeon {
     } else if (Math.hypot(input.moveX,input.moveY)>.08) {
       p.facing = direction(input.moveX,input.moveY,p.facing);
     }
-    if(p.attackTimer>0 && p.attackKind==='sword' && !p.attackReleased)
+    if(p.attackTimer>0 && !p.attackReleased)
       p.attackFacing=turnTowards(p.attackFacing,p.facing,STEERING.attackTurnRate*dt);
     if (input.healPressed && p.potions > 0 && p.hp < p.maxHp) {
       p.potions--; p.hp = Math.min(p.maxHp,p.hp+p.maxHp*(this._has('potion_master')?.6:.45));
@@ -974,7 +1053,7 @@ export class Dungeon {
       p.dashBlastPending=this._has('explosive_dash');
       p.cooldowns.dash = this._has('fleetfoot') ? .44 : .65;
       p.invulnerable = Math.max(p.invulnerable,.18);
-      p.attackTimer = 0; p.attackQueued = false; p.attackKind = '';
+      this._cancelAttack();
       if (!p.onGround) p.vz = 0;
       this._emit('dash'); this._effect('dash',p,38,.23,p.dashDirection);
     }
@@ -985,7 +1064,7 @@ export class Dungeon {
     if (input.lightningPressed && p.dashTimer<=0) this._startLightning();
     if ((input.attackPressed || input.attackHeld) && p.dashTimer<=0 && !p.blocking) {
       if (p.attackTimer<=0) this._startAttack();
-      else if (input.attackPressed || p.attackTimer<.15) p.attackQueued = true;
+      else if (p.attackKind==='sword' && (input.attackPressed || p.attackTimer<.15)) p.attackQueued = true;
     }
     if (p.jumpBuffer>0 && p.dashTimer<=0 && (p.onGround || p.coyote>0 || p.jumpsUsed<2)) {
       const first = p.onGround || p.coyote>0;
@@ -1016,10 +1095,13 @@ export class Dungeon {
     if (p.attackTimer>0) {
       p.attackElapsed += dt;
       p.attackTimer = Math.max(0,p.attackTimer-dt);
-      if (p.attackKind==='sword' && !p.attackReleased && p.attackElapsed >= [0,.09,.11,.15][p.combo]) this._releaseSword();
+      if(!p.attackReleased && p.attackElapsed+EPS>=p.attackReleaseAt){
+        if(p.attackKind==='sword')this._releaseSword();
+        else this._releaseCast();
+      }
       if (p.attackTimer<=0 && p.attackQueued) { p.attackQueued=false; this._startAttack(); }
     }
-    this._setAnim(p.hurtTimer>0 ? 'hurt' : p.dashTimer>0 ? 'dash' : p.attackTimer>0 ? (['special','lightning'].includes(p.attackKind)?'cast':'attack') : !p.onGround ? 'jump' : p.blocking ? 'guard' : Math.hypot(dx,dy)>.02 ? 'run' : 'idle');
+    this._setAnim(p.dashTimer>0 ? 'dash' : p.attackTimer>0 ? (['special','lightning','ultimate'].includes(p.attackKind)?'cast':'attack') : p.hurtTimer>0 ? 'hurt' : !p.onGround ? 'jump' : p.blocking ? 'guard' : Math.hypot(dx,dy)>.02 ? 'run' : 'idle');
   }
 
   _propContact(from,to,radius=0,props=this.state.props,ignoreId=0) {
@@ -1098,14 +1180,14 @@ export class Dungeon {
     s.hazards=s.hazards.filter(h=>!(h.oneShot&&h.state==='active'&&h.timer===0));
   }
 
-  _markHazard(at,radius,damage,sourceId=0,color='#ff9eab',windup=.85) {
+  _markHazard(at,radius,damage,sourceId=0,color='#ff9eab',windup=.85,{type='boss',role=null}={}) {
     const floor=floorAt(at.x,at.y);if(floor===null)return;
     const id=this._nextId++;
-    this.state.hazards.push({id,key:`mark_${id}`,type:'boss',x:at.x,y:at.y,z:floor,radius,damage,
-      enemyDamage:damage*1.7,color,state:'warning',timer:windup,period:0,windup,activeDuration:.2,sourceId,
+    this.state.hazards.push({id,key:`mark_${id}`,type,x:at.x,y:at.y,z:floor,radius,damage,role,
+      enemyDamage:type==='enemy'?0:damage*1.7,color,state:'warning',timer:windup,period:0,windup,activeDuration:.2,sourceId,
       bossId:this.state.enemies.find(e=>e.id===sourceId)?.bossId??null,oneShot:true,triggered:false});
     this.state.hazards=this.state.hazards.slice(-48);
-    this._emit('hazard_warning',at,{radius,duration:windup,color});
+    this._emit('hazard_warning',at,{radius,duration:windup,color,role,sourceId});
   }
 
   _damageMultiplier(power=false) {
@@ -1115,16 +1197,31 @@ export class Dungeon {
   }
 
   _gainFury(amount) {
-    const p=this.state.player;if(p.furyTimer>0)return;
+    const p=this.state.player;if(p.furyTimer>0||p.pendingFury>0)return;
     p.fury=Math.min(p.maxFury,p.fury+amount*(this._has('fury_flow')?1.35:1)*(1+amuletMod(this.state,'fury')));
   }
 
   _startFury() {
     const p=this.state.player;
+    if(p.attackTimer>0||p.dashTimer>0)return false;
     if(p.fury<p.maxFury||p.furyTimer>0){this._emit('denied',p,{message:'A Fúria precisa estar completa.'});return false;}
-    p.fury=0;p.furyTimer=this._has('fury_flow')?8:6;
-    this._emit('fury',p,{duration:p.furyTimer,classId:this.state.classId});
-    this._effect('fury',p,110,.7,p.facing,getClassDefinition(this.state.classId).color);return true;
+    p.pendingFury=p.maxFury;p.fury-=p.maxFury;p.pendingCost=0;
+    this._beginAction('ultimate',.52,.24);return true;
+  }
+
+  _releaseCast() {
+    const p=this.state.player,cfg=getClassDefinition(this.state.classId);
+    if(p.attackReleased||p.attackTimer<0||!['special','lightning','ultimate'].includes(p.attackKind))return;
+    p.attackReleased=true;p.pendingCost=0;p.pendingFury=0;
+    if(p.attackKind==='special'){
+      this._castSpecial(1);if(this._has('double_cast'))this._castSpecial(.45);
+      this._emit('special',p,{facing:p.attackFacing,classId:cfg.id,ability:cfg.special.id,serial:p.attackSerial});
+    }else if(p.attackKind==='lightning')this._castLightning();
+    else {
+      p.furyTimer=this._has('fury_flow')?8:6;
+      this._emit('fury',p,{duration:p.furyTimer,classId:cfg.id,serial:p.attackSerial});
+      this._effect('fury',p,110,.7,p.attackFacing,cfg.color);
+    }
   }
 
   _areaAttack(at,damage,radius,kind,{stun=0,burn=0,drain=false,cone=null,facing=this.state.player.facing,blockers=null}={}) {
@@ -1139,7 +1236,7 @@ export class Dungeon {
     for(const prop of this.state.props)if(prop.state==='intact'&&eligible(prop))this._damageProp(prop,damage,at,kind);
     for(const enemy of this.state.enemies)if(!enemy.dead&&eligible(enemy)){
       const dealt=this._damageEnemy(enemy,damage,at,kind);
-      if(dealt>0){if(stun&&!enemy.dead&&!enemy.bossId)this._enemyState(enemy,'stunned',stun);if(burn)enemy.burnTimer=Math.max(enemy.burnTimer,burn);
+      if(dealt>0){if(this._has('frost_bite'))enemy.slowTimer=Math.max(enemy.slowTimer,2);if(stun&&!enemy.dead&&!enemy.bossId)this._enemyState(enemy,'stunned',stun);if(burn)enemy.burnTimer=Math.max(enemy.burnTimer,burn);
         if(drain)this.state.player.hp=Math.min(this.state.player.maxHp,this.state.player.hp+dealt*.12);}
     }
     this._effect(kind,at,radius,.45,facing,getClassDefinition(this.state.classId).color);
@@ -1208,12 +1305,11 @@ export class Dungeon {
 
   _startAttack() {
     const p=this.state.player;
-    p.combo=p.comboWindow>0?p.combo%3+1:1;
-    p.comboWindow=1.05;
-    p.attackDuration=[0,.32,.36,.45][p.combo];p.attackTimer=p.attackDuration;p.attackElapsed=0;
-    p.attackReleased=false;p.attackQueued=false;p.attackKind='sword';p.attackFacing={...p.facing};
-    p.blocking=false;this._setAnim('attack');
-    this._emit('attack',p,{combo:p.combo,facing:p.attackFacing,classId:this.state.classId,weapon:p.weapon});
+    if(p.attackTimer>0||p.dashTimer>0)return false;
+    p.combo=p.comboWindow>0?p.combo%3+1:1;p.comboWindow=1.05;
+    p.pendingCost=0;p.pendingFury=0;
+    this._beginAction('sword',[0,.32,.36,.45][p.combo],[0,.09,.11,.15][p.combo]);
+    this._emit('attack',p,{combo:p.combo,facing:p.attackFacing,classId:this.state.classId,weapon:p.weapon,serial:p.attackSerial});return true;
   }
 
   _releaseSword() {
@@ -1254,21 +1350,20 @@ export class Dungeon {
 
   _startSpecial() {
     const p=this.state.player,cfg=getClassDefinition(this.state.classId),cost=this._has('keen_edge')?25:cfg.special.cost;
-    if(p.cooldowns.special>0||p.energy<cost){this._emit('denied',p,{message:'O especial precisa de energia e recarga.'});return;}
-    p.energy-=cost;p.cooldowns.special=cfg.special.cooldown*(this._has('quicksilver')?.8:1);p.blocking=false;
-    p.attackTimer=.4;p.attackDuration=.4;p.attackElapsed=0;p.attackReleased=true;p.attackQueued=false;p.attackKind='special';
-    p.attackFacing={...p.facing};
-    this._castSpecial(1);if(this._has('double_cast'))this._castSpecial(.45);
-    this._emit('special',p,{facing:p.facing,classId:cfg.id,ability:cfg.special.id});this._setAnim('cast');
+    if(p.attackTimer>0||p.dashTimer>0)return false;
+    if(p.cooldowns.special>0||p.energy<cost){this._emit('denied',p,{message:'O especial precisa de energia e recarga.'});return false;}
+    p.energy-=cost;p.pendingCost=cost;p.pendingFury=0;
+    p.cooldowns.special=cfg.special.cooldown*(this._has('quicksilver')?.8:1);
+    this._beginAction('special',.44,.16);return true;
   }
 
   _castSpecial(strength) {
     const p=this.state.player,cfg=getClassDefinition(this.state.classId),power=this._damageMultiplier(true)*strength*(p.shadow?1.25:1);
     if(cfg.id==='tank')this._areaAttack(p,64*power,150,'earth_shatter',{stun:.65});
     else if(cfg.id==='demon')this._areaAttack(p,64*power,155,'infernal_burst',{burn:4});
-    else if(cfg.id==='ranger')for(const angle of [-.36,-.18,0,.18,.36])this._playerShot('arrow',24*power,9,this._rotate(p.facing,angle),{speed:950,lifetime:1.1,element:'nature',special:true});
-    else if(cfg.id==='mage')for(let i=0;i<8;i++)this._playerShot('orb',28*power,22,this._rotate(p.facing,i*TAU/8),{speed:520,lifetime:1.3,element:'astral',special:true,piercing:true});
-    else this._wave(cfg.id==='warlock'?50:54,76,p.facing,true,[],[],{strength,drain:cfg.id==='warlock',element:cfg.id==='warlock'?'shadow':'cyan'});
+    else if(cfg.id==='ranger')for(const angle of [-.36,-.18,0,.18,.36])this._playerShot('arrow',24*power,9,this._rotate(p.attackFacing,angle),{speed:950,lifetime:1.1,element:'nature',special:true});
+    else if(cfg.id==='mage')for(let i=0;i<8;i++)this._playerShot('orb',28*power,22,this._rotate(p.attackFacing,i*TAU/8),{speed:520,lifetime:1.3,element:'astral',special:true,piercing:true});
+    else this._wave(cfg.id==='warlock'?50:54,76,p.attackFacing,true,[],[],{strength,drain:cfg.id==='warlock',element:cfg.id==='warlock'?'shadow':'cyan'});
   }
 
   _rotate(facing,angle) {const c=Math.cos(angle),s=Math.sin(angle);return {x:facing.x*c-facing.y*s,y:facing.x*s+facing.y*c};}
@@ -1296,12 +1391,18 @@ export class Dungeon {
   }
 
   _startLightning() {
+    const p=this.state.player,cfg=getClassDefinition(this.state.classId);
+    if(p.attackTimer>0||p.dashTimer>0)return false;
+    if(p.cooldowns.lightning>0||p.energy<cfg.secondary.cost){this._emit('denied',p,{message:'A habilidade precisa de energia e recarga.'});return false;}
+    p.energy-=cfg.secondary.cost;p.pendingCost=cfg.secondary.cost;p.pendingFury=0;
+    p.cooldowns.lightning=cfg.secondary.cooldown*(this._has('quicksilver')?.8:1);
+    this._beginAction('lightning',.32,.10);return true;
+  }
+
+  _castLightning() {
     const p=this.state.player,cfg=getClassDefinition(this.state.classId),power=this._damageMultiplier(true)*(p.shadow?1.25:1);
-    if(p.cooldowns.lightning>0||p.energy<cfg.secondary.cost){this._emit('denied',p,{message:'A habilidade precisa de energia e recarga.'});return;}
-    p.energy-=cfg.secondary.cost;p.cooldowns.lightning=cfg.secondary.cooldown*(this._has('quicksilver')?.8:1);p.blocking=false;
-    p.attackTimer=.28;p.attackDuration=.28;p.attackElapsed=0;p.attackReleased=true;p.attackQueued=false;p.attackKind='lightning';
-    p.attackFacing={...p.facing};const facing=p.attackFacing,boost=this._has('chain_master')?1.2:1;
-    if(cfg.id==='tank'){p.wardTimer=1.2;this._areaAttack(p,42*power*boost,145,'shield_burst',{cone:.1,stun:.5});}
+    const facing=p.attackFacing,boost=this._has('chain_master')?1.2:1;
+    if(cfg.id==='tank'){p.wardTimer=1.2;this._areaAttack(p,42*power*boost,145,'shield_burst',{cone:.1,stun:.5,facing});}
     else if(cfg.id==='ranger')this._playerShot('arrow',58*power*boost,12,facing,{speed:1100,lifetime:1.2,piercing:true,element:'nature',special:true});
     else if(cfg.id==='mage')this._playerShot('orb',48*power*boost,22,facing,{speed:700,lifetime:1.2,slow:3,element:'frost',special:true});
     else if(cfg.id==='demon')this._playerShot('orb',38*power*boost,18,facing,{speed:760,lifetime:1.1,burn:4,explosiveRadius:90,element:'fire',special:true});
@@ -1417,22 +1518,79 @@ export class Dungeon {
     }
   }
 
-  _enemyState(e,state,timer=0) {if(e.state!==state)e.animTime=0;e.state=state;e.timer=timer;}
+  _enemyState(e,state,timer=0) {
+    if(e.state!==state)e.animTime=0;
+    if(e.role==='cantor'&&['stunned','dead'].includes(state))this._clearSupportFrom(e.id);
+    e.state=state;e.timer=timer;
+  }
 
-  _windup(e,kind) {
-    const p=this.state.player,cfg=STATS[e.type];
-    e.attackKind=kind;e.attackTarget={x:p.x,y:p.y,z:p.z};
-    e.attackDirection=direction(p.x-e.x,p.y-e.y,e.facing);e.facing={...e.attackDirection};e.attackReleased=false;
-    const duration=cfg.windup*(e.type==='warden'&&e.phase===2?.82:1)*(1-this.state.corruption*.025);
+  _clearSupportFrom(sourceId) {
+    for(const ally of this.state.enemies)if(ally.supportSourceId===sourceId){
+      ally.supportShield=0;ally.supportTimer=0;ally.supportSourceId=0;
+      this._emit('ward_broken',ally,{enemyId:ally.id,sourceId});
+    }
+  }
+
+  _supportCandidate(e) {
+    const role=ENEMY_ROLES.cantor;
+    if(this.state.enemies.some(a=>!a.dead&&a.supportSourceId===e.id&&a.supportTimer>0))return null;
+    return this.state.enemies.filter(a=>a!==e&&!a.dead&&a.role!=='cantor'&&a.supportShield<=0&&
+      dist(e,a)<=role.range&&Math.abs(e.z-a.z)<=65&&
+      !this._obstruction({x:e.x,y:e.y,z:e.z+42},{x:a.x,y:a.y,z:a.z+42},2))
+      .sort((a,b)=>Number(b.type==='brute')-Number(a.type==='brute')||dist(e,a)-dist(e,b)||a.id-b.id)[0]??null;
+  }
+
+  _windup(e,kind,target=this.state.player) {
+    const cfg=STATS[e.type],role=ENEMY_ROLES[e.role];
+    e.attackKind=kind;e.attackTarget={x:target.x,y:target.y,z:kind==='hex'?(floorAt(target.x,target.y)??target.z):target.z};
+    e.attackDirection=direction(target.x-e.x,target.y-e.y,e.facing);e.facing={...e.attackDirection};e.attackReleased=false;
+    const base=['charge','hex','ward'].includes(kind)?role.windup:cfg.windup;
+    const duration=base*(e.type==='warden'&&e.phase===2?.82:1)*(1-this.state.corruption*.025);
+    e.attackWindup=duration;e.attackRange=kind==='charge'?role.range:kind==='ward'?role.range:cfg.range;
+    e.attackRadius=kind==='hex'?role.radius:kind==='charge'?e.radius+this.state.player.radius:kind==='ward'?0:kind==='bolt'?9:['fan','radial','void_ring','veil_cross'].includes(kind)?14:cfg.range;
+    if(kind==='ward')e.wardTargetId=target.id;
     this._enemyState(e,'windup',duration);
-    this._emit('telegraph',e,{enemyId:e.id,enemyType:e.type,kind,duration,target:e.attackTarget,facing:e.attackDirection,radius:cfg.range});
-    this._effect('telegraph',e,Math.min(cfg.range,160),duration,e.attackDirection,'#ffb57b');
+    this._emit('telegraph',e,{enemyId:e.id,enemyType:e.type,role:e.role,kind,duration,target:e.attackTarget,
+      facing:e.attackDirection,range:e.attackRange,radius:e.attackRadius});
+    this._effect('telegraph',e,Math.min(e.attackRadius||cfg.range,160),duration,e.attackDirection,role.color);
+  }
+
+  _chargeStep(e,dt) {
+    const role=ENEMY_ROLES.charger,p=this.state.player;
+    const distance=Math.min(e.chargeRemaining,role.speed*dt),from={x:e.x,y:e.y,z:e.z};
+    const to={x:e.x+e.attackDirection.x*distance,y:e.y+e.attackDirection.y*distance,z:e.z};
+    // A charge uses a straight swept lane. It cannot slide around a pillar or
+    // follow the hero after its warning. Stop before the first solid contact.
+    let stop=1;
+    for(const prop of this.state.props)if(solidProp(prop)){
+      const t=segmentCylinderHit(from,to,prop,e.radius+prop.radius,prop.z-72,prop.z+prop.height-2);
+      if(t!==null)stop=Math.min(stop,Math.max(0,t-.002));
+    }
+    const checks=Math.max(1,Math.ceil(distance/5));
+    for(let i=1;i<=checks;i++){
+      const t=i/checks,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t,floor=floorAt(x,y);
+      if(x<WORLD.bounds.minX+e.radius||x>WORLD.bounds.maxX-e.radius||y>WORLD.bounds.maxY-e.radius||floor===null||Math.abs(floor-e.z)>STEP_HEIGHT){stop=Math.min(stop,(i-1)/checks);break;}
+    }
+    to.x=from.x+(to.x-from.x)*stop;to.y=from.y+(to.y-from.y)*stop;
+    if(!e.chargeHit){
+      const hit=segmentCylinderHit(from,to,p,e.radius+p.radius,p.z-64,p.z+64);
+      if(hit!==null){e.chargeHit=true;this._damagePlayer(this._enemyDamage(e),e,'charge');}
+    }
+    // A perfect parry can change the state while applying the contact.
+    if(e.state!=='attack')return;
+    e.x=to.x;e.y=to.y;e.chargeRemaining=Math.max(0,e.chargeRemaining-distance*stop);
+    if(stop<1-EPS||e.chargeRemaining<=EPS)e.timer=0;
   }
 
   _updateEnemy(e,dt) {
     e.animTime=(e.animTime+dt)%1000;e.hurtTimer=Math.max(0,e.hurtTimer-dt);
     if(e.dead){e.timer=Math.max(0,e.timer-dt);return;}
     const cfg=STATS[e.type],p=this.state.player;
+    if(e.supportShield>0){
+      const source=this.state.enemies.find(a=>a.id===e.supportSourceId&&!a.dead&&a.role==='cantor');
+      e.supportTimer=Math.max(0,e.supportTimer-dt);
+      if(!source||e.supportTimer<=EPS){e.supportShield=0;e.supportTimer=0;e.supportSourceId=0;}
+    }
     for(const [key,dps] of [['bleedTimer',6],['burnTimer',4]])if(e[key]>0){
       const active=Math.min(dt,e[key]);e[key]=Math.max(0,e[key]-dt);this._damageEnemy(e,dps*active,p,'status');
       if(e.dead)return;
@@ -1446,13 +1604,17 @@ export class Dungeon {
     this._height(e,dt);
     if(e.state==='windup'){
       e.timer=Math.max(0,e.timer-dt);
-      if(e.timer<=0){this._enemyState(e,'attack',.14);this._releaseEnemyAttack(e);}
+      if(e.timer<=EPS){this._enemyState(e,'attack',e.attackKind==='charge'?ENEMY_ROLES.charger.duration:.14);this._releaseEnemyAttack(e);}
       return;
     }
     if(e.state==='attack' || e.state==='recover' || e.state==='stunned'){
+      if(e.state==='attack'&&e.attackKind==='charge'){
+        this._chargeStep(e,Math.min(dt,e.timer));
+        if(e.state!=='attack')return;
+      }
       e.timer=Math.max(0,e.timer-dt);
       if(e.timer<=0){
-        if(e.state==='attack')this._enemyState(e,'recover',cfg.recover*(e.phase===2?.75:1));
+        if(e.state==='attack')this._enemyState(e,'recover',(ENEMY_ROLES[e.role].recovery??cfg.recover)*(e.phase===2?.75:1));
         else this._enemyState(e,'approach');
       }
       return;
@@ -1460,13 +1622,19 @@ export class Dungeon {
     e.shield=Math.min(e.maxShield,e.shield+8*dt);
     const distance=dist(e,p),sameHeight=Math.abs(e.z-p.z)<65;
     e.facing=direction(p.x-e.x,p.y-e.y,e.facing);
+    if(e.role==='cantor'){
+      const ally=this._supportCandidate(e);
+      if(ally){this._windup(e,'ward',ally);return;}
+    }
+    if(e.role==='charger'&&distance>=90&&distance<=360&&sameHeight&&e.onGround&&
+      this._obstruction({x:e.x,y:e.y,z:e.z+40},{x:p.x,y:p.y,z:p.z+40},4)===null){this._windup(e,'charge');return;}
     if(e.type==='archer'){
       if(distance<165 && sameHeight){
         this._enemyState(e,'approach');
         this._steer(e,{x:e.x-e.facing.x*130,y:e.y-e.facing.y*130,z:e.z},speed,dt);return;
       }
       const clear=this._obstruction({x:e.x,y:e.y,z:e.z+45},{x:p.x,y:p.y,z:p.z+38},4)===null;
-      if(distance<cfg.range && clear){this._windup(e,'bolt');return;}
+      if(distance<cfg.range && clear){this._windup(e,e.role==='hexer'?'hex':'bolt');return;}
       this._steer(e,p,speed,dt,e.flankSign*50);return;
     }
     if(e.bossId&&distance<650&&this._obstruction({x:e.x,y:e.y,z:e.z+48},{x:p.x,y:p.y,z:p.z+38},4)===null){
@@ -1484,8 +1652,8 @@ export class Dungeon {
       if(distance<650 && clear){this._windup(e,e.phase===2?'radial':'fan');return;}
     }
     if(distance<cfg.range && sameHeight){this._windup(e,'melee');return;}
-    this._enemyState(e,e.type==='brute' && e.shield>0?'guard':e.type==='sentinel'&&distance>110?'flank':'approach');
-    this._steer(e,p,speed*(e.type==='warden'&&e.phase===2?1.15:1),dt,e.type==='sentinel'&&distance>100?e.flankSign*80:0);
+    this._enemyState(e,e.type==='brute' && e.shield>0?'guard':e.role==='duelist'&&distance>110?'flank':'approach');
+    this._steer(e,p,speed*(e.type==='warden'&&e.phase===2?1.15:1),dt,e.role==='duelist'&&distance>100?e.flankSign*80:0);
   }
 
   _enemyDamage(e) {return STATS[e.type].damage*(1+getRoomDefinition(this.state).biomeIndex*.08+this.state.corruption*.06);}
@@ -1494,6 +1662,23 @@ export class Dungeon {
     if(e.attackReleased || e.dead)return;
     e.attackReleased=true;
     const cfg=STATS[e.type],p=this.state.player;
+    if(e.attackKind==='charge'){
+      e.chargeRemaining=ENEMY_ROLES.charger.range;e.chargeHit=false;
+      this._emit('enemy_attack',e,{enemyId:e.id,role:e.role,kind:'charge',facing:e.attackDirection});return;
+    }
+    if(e.attackKind==='hex'){
+      this._markHazard(e.attackTarget,ENEMY_ROLES.hexer.radius,this._enemyDamage(e),e.id,ENEMY_ROLES.hexer.color,ENEMY_ROLES.hexer.markWindup,{type:'enemy',role:'hexer'});return;
+    }
+    if(e.attackKind==='ward'){
+      const target=this.state.enemies.find(a=>a.id===e.wardTargetId&&!a.dead),role=ENEMY_ROLES.cantor;
+      if(target&&target.supportShield<=0&&dist(e,target)<=role.range&&Math.abs(e.z-target.z)<=65&&
+        !this._obstruction({x:e.x,y:e.y,z:e.z+42},{x:target.x,y:target.y,z:target.z+42},2)){
+        target.supportShield=role.shield;target.supportTimer=role.shieldDuration;target.supportSourceId=e.id;
+        const from={x:e.x,y:e.y,z:e.z+42},to={x:target.x,y:target.y,z:target.z+42};
+        this._effect('ward_link',from,0,.6,e.attackDirection,role.color,{to});
+        this._emit('ward_link',from,{from,to,sourceId:e.id,enemyId:target.id,shield:role.shield,duration:role.shieldDuration});
+      }return;
+    }
     if(['forge_marks','veil_marks','architect_marks'].includes(e.attackKind)){
       const count=e.phase===2?3:1,base=e.attackTarget,radius=e.attackKind==='veil_marks'?115:85;
       for(let i=0;i<count;i++){
@@ -1597,13 +1782,19 @@ export class Dungeon {
   _damageEnemy(e,amount,source,kind) {
     if(e.dead || amount<=0)return 0;
     if(this._has('executioner')&&e.hp<e.maxHp*.35)amount*=1.2;
-    if(e.type==='brute' && kind!=='falling' && e.shield>0 && !['attack','stunned'].includes(e.state)){
+    if(e.type==='brute' && kind!=='falling' && e.shield>0 && !['attack','recover','stunned'].includes(e.state)){
       const toSource=direction(source.x-e.x,source.y-e.y,e.facing);
       if(toSource.x*e.facing.x+toSource.y*e.facing.y>.25){
         e.shield=Math.max(0,e.shield-amount*.9);amount*=.28;
         this._emit('block',e,{enemyId:e.id});this._effect('guard',e,40,.25,e.facing,'#edcb85');
         if(e.shield<=0){this._enemyState(e,'stunned',.85);this._emit('guard_break',e,{enemyId:e.id});}
       }
+    }
+    if(e.supportShield>0){
+      const absorbed=Math.min(e.supportShield,amount);e.supportShield-=absorbed;amount-=absorbed;
+      this._emit('support_block',e,{enemyId:e.id,sourceId:e.supportSourceId,damage:absorbed});
+      if(e.supportShield<=EPS){e.supportShield=0;e.supportTimer=0;e.supportSourceId=0;}
+      if(amount<=EPS)return 0;
     }
     const actual=Math.min(e.hp,amount);e.hp=Math.max(0,e.hp-amount);e.hurtTimer=.13;
     if(!['status','hazard','falling'].includes(kind)){
@@ -1673,22 +1864,25 @@ export class Dungeon {
     return actual;
   }
 
-  _checkWave() {
-    const s=this.state;
-    if(s.waveCleared || s.wave===0 || s.enemies.some(e=>!e.dead))return;
-    s.waveCleared=true;
-    if(s.wave===getRoomDefinition(s).enemyCounts.length){
-      const mission = getMissionView(s);
-      s.message=mission.objective;
-      this._emit('mission_update',mission.target ?? WORLD.portal,{text:mission.objective,step:mission.step,progress:mission.progress});
+  _checkWave(dt=0) {
+    const s=this.state,room=getRoomDefinition(s);
+    if(s.waveCleared){
+      if(s.wave<room.enemyCounts.length&&s.status==='playing'&&!s.blessingContext){
+        s.waveTransitionTimer=Math.max(0,s.waveTransitionTimer-dt);
+        if(s.waveTransitionTimer<=EPS)this._spawnWave(s.wave+1);
+      }
       return;
     }
-    const remaining=Object.keys(BLESSINGS).filter(id=>!s.blessings.includes(id));
-    for(let i=remaining.length-1;i>0;i--){const j=Math.floor(this._random()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]];}
-    s.blessingChoices=remaining.slice(0,3).map(id=>({...BLESSINGS[id]}));
-    this._cancelActions();s.player.shadow=false;
-    s.status='blessing';s.message='Escolha uma bênção para enfrentar a próxima onda.';
-    this._emit('blessing',s.player,{choices:s.blessingChoices});
-    if(s.wave===1 && s.roomIndex===0)this._publishMission(MISSION.targets.echo,'O Eco do Vigia despertou junto à parede oeste.');
+    if(s.wave===0||s.enemies.some(e=>!e.dead))return;
+    s.waveCleared=true;
+    if(s.wave===room.enemyCounts.length){this._publishMission();return;}
+    const p=s.player,before={hp:p.hp,energy:p.energy};
+    p.hp=Math.min(p.maxHp,p.hp+12);p.energy=Math.min(p.maxEnergy,p.energy+30);
+    // Clear outgoing shots once, as the old wave-modal transition did.
+    s.projectiles=[];p.attackQueued=false;s.waveTransitionTimer=WAVE_BREATHER;
+    s.message=`${room.encounters[s.wave].title} se aproxima.`;
+    this._emit('wave_cleared',p,{wave:s.wave,nextWave:s.wave+1,duration:WAVE_BREATHER,
+      recovery:{hp:p.hp-before.hp,energy:p.energy-before.energy}});
+    if(s.wave===1&&s.roomIndex===0)this._publishMission(MISSION.targets.echo,'O Eco do Vigia despertou junto à parede oeste.');
   }
 }

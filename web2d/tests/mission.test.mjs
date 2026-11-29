@@ -24,12 +24,12 @@ const clearWave = d => {
 };
 const waveTwo = () => {
   const d = active(); clearWave(d);
-  d.chooseBlessing(d.state.blessingChoices[0].id); d.drainEvents();
+  advance(d,d.state.waveTransitionTimer+.001); d.drainEvents();
   return d;
 };
 const cleared = () => {
   const d = waveTwo(); clearWave(d);
-  d.chooseBlessing(d.state.blessingChoices[0].id); clearWave(d); d.drainEvents();
+  advance(d,d.state.waveTransitionTimer+.001); clearWave(d); d.drainEvents();
   return d;
 };
 const interact = (d, at) => { place(d, at); tick(d, { interactPressed: true }); };
@@ -38,9 +38,11 @@ const legacySnapshot = (d, version=1) => {
   // Synthetic legacy cases obey the original six-boon schema; the immutable
   // real v0.4 fixture remains covered separately in expansion.test.mjs.
   const original=['cyan_surge','fleetfoot','lifesteal','keen_edge','vigor','shadow_well'];
-  const used=[];
-  old.state.blessings=old.state.blessings.map(id=>{const mapped=original.includes(id)?id:original.find(x=>!used.includes(x)&&!old.state.blessings.includes(x));used.push(mapped);return mapped;});
-  if(old.state.status==='blessing')old.state.blessingChoices=original.filter(id=>!used.includes(id)).slice(0,3).map(id=>({...BLESSINGS[id]}));
+  if(old.state.status==='blessing'&&old.state.wave===3)old.state.status='playing';
+  if(old.state.waveCleared&&old.state.wave<3&&old.state.wave>0)old.state.status='blessing';
+  const used=original.slice(0,Math.max(0,old.state.wave-1));old.state.blessings=[...used];
+  old.state.blessingChoices=old.state.status==='blessing'?original.filter(id=>!used.includes(id)).slice(0,3).map(id=>({...BLESSINGS[id]})):[];
+  for(const enemy of old.state.enemies)if(['charge','hex','ward'].includes(enemy.attackKind))enemy.attackKind=enemy.type==='sentinel'?'melee':'bolt';
   const player=old.state.player;
   player.maxHp=125+(used.includes('vigor')?30:0);player.hp=Math.min(player.hp,player.maxHp);
   player.maxEnergy=100;player.energy=Math.min(player.energy,100);player.maxPotions=3;player.potions=Math.min(player.potions,3);
@@ -79,25 +81,14 @@ test('mission targets and view are immutable presentation data with no state ali
   assert.deepEqual(d.serialize(), before);
 });
 
-test('the echo unlocks after wave one and the next wave starts immediately without an interlude', () => {
-  const d = active();
-  assert.equal(d.state.status, 'playing'); assert.equal(d.state.enemies.length, 4);
-  interact(d, MISSION.targets.echo);
-  assert.equal(d.state.mission.echoRecovered, false);
-  clearWave(d);
-  assert.equal(d.state.status, 'blessing');
-  assert.equal(getMissionView(d.state).step, 'echo');
-  assert.equal(getMissionView(d.state).canInteract, false);
-  tick(d, { interactPressed: true });
-  assert.equal(d.state.mission.echoRecovered, false);
-  assert.equal(d.chooseBlessing(d.state.blessingChoices[0].id), true);
-  assert.equal(d.state.status, 'playing'); assert.equal(d.state.wave, 2);
-  assert.equal(d.state.enemies.filter(e => !e.dead).length, 6);
-  interact(d, MISSION.targets.echo);
-  assert.equal(d.state.mission.echoRecovered, true);
-  assert.equal(d.state.enemies.filter(e => !e.dead).length, 6);
-  assert.equal(getMissionView(d.state).step, 'combat');
-  assert.equal(getMissionView(d.state).progress, '1/2');
+test('the echo unlocks after wave one and the next wave follows a nonmodal breather', () => {
+  const d=active();assert.equal(d.state.status,'playing');assert.equal(d.state.enemies.length,4);
+  interact(d,MISSION.targets.echo);assert.equal(d.state.mission.echoRecovered,false);clearWave(d);
+  assert.equal(d.state.status,'playing');assert.equal(d.state.blessingChoices.length,0);assert.ok(d.state.waveTransitionTimer>0);
+  assert.equal(getMissionView(d.state).step,'echo');
+  interact(d,MISSION.targets.echo);assert.equal(d.state.mission.echoRecovered,true);
+  advance(d,d.state.waveTransitionTimer+.001);assert.equal(d.state.wave,2);assert.equal(d.state.enemies.filter(e=>!e.dead).length,6);
+  assert.equal(getMissionView(d.state).step,'combat');assert.equal(getMissionView(d.state).progress,'1/2');
 });
 
 test('echo interaction rejects excessive XY distance or height and accepts the stated boundaries', () => {
@@ -138,20 +129,15 @@ test('the echo emits lore once and does not alter any combat resources or future
   assert.equal(d.drainEvents().filter(e => ['echo_recovered', 'mission_update'].includes(e.type)).length, 0);
 });
 
-test('pause and blessing screens reject mission input without buffering it into the next wave', () => {
-  const d = waveTwo(); place(d, MISSION.targets.echo); d.pause();
-  const paused = d.serialize();
-  assert.equal(getMissionView(d.state).canInteract, false);
-  tick(d, { interactPressed: true }, .2);
-  assert.deepEqual(d.serialize(), paused);
-  d.resume(); tick(d);
-  assert.equal(d.state.mission.echoRecovered, false);
-  clearWave(d); place(d, MISSION.targets.echo);
-  const reward = d.serialize(); tick(d, { interactPressed: true }, .2);
-  assert.deepEqual(d.serialize(), reward);
-  d.chooseBlessing(d.state.blessingChoices[0].id); tick(d);
-  assert.equal(d.state.wave, 3); assert.equal(d.state.enemies.length, 7);
-  assert.equal(d.state.mission.echoRecovered, false);
+test('pause and seal blessing screens reject mission input without buffering traversal', () => {
+  const d=waveTwo();place(d,MISSION.targets.echo);d.pause();const paused=d.serialize();
+  assert.equal(getMissionView(d.state).canInteract,false);tick(d,{interactPressed:true},.2);assert.deepEqual(d.serialize(),paused);
+  d.resume();tick(d);assert.equal(d.state.mission.echoRecovered,false);
+  const done=cleared();interact(done,MISSION.targets.echo);interact(done,MISSION.targets.seal);
+  place(done,WORLD.portal);const reward=done.serialize();tick(done,{interactPressed:true},.2);assert.deepEqual(done.serialize(),reward);
+  done.chooseBlessing(done.state.blessingChoices[0].id);
+  assert.equal(done.state.roomIndex,0,'selection itself cannot traverse the portal');
+  tick(done);assert.equal(done.state.roomIndex,1);
 });
 
 test('seal requires both the echo and all three waves; the closed portal cannot finish a run', () => {
@@ -189,17 +175,18 @@ test('seal checks distance and height, opens the portal once, and its F press ca
   interact(d, { x: 1520, y: 562.5, z: 137.5 });
   assert.equal(d.state.mission.sealRestored, true);
   assert.equal(d.state.portalActive, true);
-  assert.equal(d.state.status, 'playing');
+  assert.equal(d.state.status, 'blessing');
   assert.equal(getMissionView(d.state).step, 'portal');
   assert.equal(getMissionView(d.state).canInteract, false);
   assert.equal(getMissionView(d.state).progress, '2/2');
   tick(d, { interactPressed: true });
-  assert.equal(d.state.status, 'playing');
+  assert.equal(d.state.status, 'blessing');
   const events = d.drainEvents();
   assert.equal(events.filter(e => e.type === 'seal_restored').length, 1);
   assert.equal(events.filter(e => e.type === 'portal_open').length, 1);
   assert.equal(events.filter(e => e.type === 'mission_update').length, 1);
   assert.equal(validateSnapshot(d.serialize()).ok, true);
+  d.chooseBlessing(d.state.blessingChoices[0].id);
   advance(d, .4, { moveX: 1 });
   assert.equal(d.state.status, 'playing');
   assert.equal(d.state.roomIndex, 1);
@@ -207,10 +194,10 @@ test('seal checks distance and height, opens the portal once, and its F press ca
   assert.equal(d.drainEvents().filter(e => e.type === 'room_enter').length, 1);
 });
 
-test('v4 saves retain a recovered echo and unlocked seal without repeating mission events', () => {
+test('v5 saves retain a recovered echo and unlocked seal without repeating mission events', () => {
   const d = waveTwo(); interact(d, MISSION.targets.echo); d.drainEvents();
   d.state.player.hp = 91; d.state.player.potions = 2;
-  const save = d.serialize(); assert.equal(save.version, 4);
+  const save = d.serialize(); assert.equal(save.version, 5);
   const recovered = new Dungeon({ saved: save });
   assert.equal(recovered.restored, true); assert.equal(recovered.state.status, 'paused');
   assert.equal(recovered.state.mission.echoRecovered, true);
@@ -236,7 +223,7 @@ test('valid v1 and v2 saves migrate without resetting resources, enemies, action
     const old=legacySnapshot(d,version),before=structuredClone(old);
     const result=validateSnapshot(old);
     assert.equal(result.ok,true,result.error);assert.deepEqual(old,before);
-    assert.equal(result.snapshot.version,4);
+    assert.equal(result.snapshot.version,5);
     const loaded=new Dungeon({saved:JSON.stringify(old)});
     assert.equal(loaded.restored,true,loaded.loadError);
     const now=loaded.serialize();
@@ -255,7 +242,7 @@ test('valid v1 and v2 saves migrate without resetting resources, enemies, action
     for(let i=0;i<old.state.projectiles.length;i++)for(const k of ['id','vx','vy','vz','damage','ttl'])
       assert.equal(now.state.projectiles[i][k],old.state.projectiles[i][k]);
     assert.equal(validateSnapshot(now).ok,true);
-    assert.deepEqual(new Dungeon({saved:now}).serialize(),now,'v4 cannot be scaled twice');
+    assert.deepEqual(new Dungeon({saved:now}).serialize(),now,'v5 cannot be scaled twice');
   }
 });
 
@@ -304,6 +291,6 @@ test('mission patch preserves the approved STATS and WAVES quantitative contract
     assert.equal(d.state.status, 'playing');
     assert.equal(d.state.enemies.length, count);
     assert.equal(d.state.waveEnemyTotal, count);
-    if (count < 7) { clearWave(d); d.chooseBlessing(d.state.blessingChoices[0].id); }
+    if (count < 7) { clearWave(d); advance(d,d.state.waveTransitionTimer+.001); }
   }
 });

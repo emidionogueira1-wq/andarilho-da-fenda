@@ -1,10 +1,16 @@
 # Andarilho da Fenda
 
-Aventura de ação **2D ilustrada**, versão **1.0.0-campaign**, feita em JavaScript, Canvas 2D e Web Audio. A campanha tem prólogo, quatro regiões, progressão permanente, encontros com chefes e um desfecho para a história dos nomes roubados.
+Aventura de ação **2D ilustrada**, versão **1.1.0**, feita em JavaScript, Canvas 2D e Web Audio. A campanha tem prólogo, quatro regiões, progressão permanente, encontros com chefes e um desfecho para a história dos nomes roubados. Esta revisão acrescenta controles de toque, coreografia sincronizada com os poderes, papéis inimigos, bênçãos ligadas aos Selos e o protagonista animado na abertura.
 
-**[Jogar no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.0.0)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
+**[Jogar no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.1.0)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-O jogo roda sem conta, instalação ou serviços pagos durante a partida. O progresso fica neste navegador. Consulte o [registro de validação](docs/VALIDACAO_CAMPANHA.md) para distinguir os testes automatizados, a execução no navegador e os limites verificados desta entrega.
+O jogo roda sem conta, instalação ou serviços pagos durante a partida. O progresso fica neste navegador. Consulte o [registro da revisão 1.1](docs/VALIDACAO_1_1.md) para distinguir os testes automatizados, a execução no navegador e os limites verificados desta entrega. A validação da campanha anterior permanece em [VALIDACAO_CAMPANHA.md](docs/VALIDACAO_CAMPANHA.md).
+
+## Abertura animada
+
+O protagonista da tela inicial respira, move as pontas do cabelo e a capa e ajusta discretamente a espada. O fundo e o herói são imagens separadas; rosto e conjunto antebraço–mão–espada recebem movimentos rígidos para preservar o desenho. A animação usa a ilustração aprovada, sem alterar os botões ou apresentar uma ação de combate nova.
+
+O desenho é atualizado a até 24 quadros por segundo e suspenso ao abrir um painel, entrar na partida ou deixar a aba sem foco. A preferência de movimento reduzido mostra a composição estática. Se uma camada não carregar, a abertura original permanece disponível. A [documentação da arte do título](docs/TITULO_ANIMADO_ASSETS.md) registra os recursos, os prompts e os limites desse movimento por malha.
 
 ## A campanha
 
@@ -30,7 +36,7 @@ O Santuário permite escolher entre **Guerreiro Rúnico, Guardião de Ferro, Arq
 
 As Essências conquistadas ficam guardadas ao terminar ou encerrar uma incursão. Elas compram melhorias permanentes de vida, dano, frascos e espaços de amuletos. Seis amuletos são desbloqueados ao avançar; até três podem ser equipados após melhorar os encaixes. Uma partida salva mantém a preparação com que começou; alterações no Santuário valem para a próxima tentativa.
 
-Entre ondas, escolha uma de três **Bênçãos Rúnicas**, de um conjunto de 24 efeitos. Elas incluem ricochete, esquiva explosiva, raio ao aparar, sangramento, queimadura, reserva de energia, cura e modificadores de Fúria. As bênçãos duram a incursão.
+Ao restaurar um **Selo**, escolha uma de três **Bênçãos Rúnicas**, de um conjunto de 24 efeitos. São dez escolhas na campanha nova; não há painel após cada onda, nem bênção extra no encerramento ou na Oficina do Arquiteto. A memória da sala contextualiza a escolha; cada carta explica como usar o poder, e o Diário conserva as bênçãos da incursão. As ofertas consideram a classe e o tema da região. Ricochete, esquiva explosiva, raio ao aparar, sangramento, queimadura, reserva de energia, cura e modificadores de Fúria têm efeitos reais. As bênçãos duram a incursão; entre ondas permanecem as pequenas recuperações de vida e energia.
 
 A Sombra Guia recupera **2 de vida por segundo** enquanto está invocada e tem essência. Recolhê-la permite recompor a reserva. O Arquiteto guarda um artefato que fortalece movimento, vida e alcance da magia, além de reduzir o dano recebido do chefe final. Ao vencer a campanha, níveis de **Corrupção de 1 a 5** são desbloqueados progressivamente para novas tentativas.
 
@@ -39,6 +45,8 @@ A Sombra Guia recupera **2 de vida por segundo** enquanto está invocada e tem e
 - Combo de três golpes, direção ajustável durante a preparação e ondas de espada com bordas que se desfazem em magia.
 - Pulo duplo, ataque aéreo, esquiva curta com invulnerabilidade, bloqueio e aparada.
 - Arco, cajado, grimório, martelo/escudo e garras, com projéteis e poderes diferentes.
+- Preparação, liberação e recuperação específicas por classe, sincronizadas com o dano. A esquiva cancela uma preparação e devolve o recurso reservado antes da liberação; após liberar, o custo permanece.
+- Duelistas que flanqueiam, Rompedores com investida anunciada, Atiradores, Gravadores do Silêncio que marcam o chão, Cantores que protegem aliados e Baluartes com guarda frontal. As funções reutilizam as ilustrações aprovadas, com sinais de postura e cor.
 - Fúria acumulada no combate para ativar a Suprema.
 - Cobertura destrutível que bloqueia corpos, golpes e projéteis.
 - Estruturas suspensas que caem após um aviso, atingindo jogador ou adversários.
@@ -67,11 +75,13 @@ A Sombra Guia recupera **2 de vida por segundo** enquanto está invocada e tem e
 
 J seleciona a direção pelo movimento. Mover ou clicar o mouse devolve a mira ao cursor. Nos menus, Tab/Enter ou o direcional/A permitem escolher; B/Escape voltam. O menu de classes fecha após uma escolha. O ataque secundário está em RT; a Suprema está em R3 para preservar esse mapeamento solicitado nos testes.
 
-O jogo foi preparado para **teclado/mouse ou controle**. Comandos de toque não estão implementados. Um gesto do jogador libera o áudio; use **Ativar som** se o navegador o bloquear.
+No **celular**, jogue na horizontal. O direcional virtual fica à esquerda e as ações à direita. Segure Ataque para repetir o básico; arraste esse botão para mirar independentemente do movimento. Os dois poderes exibem o nome da classe, energia e recarga. Interagir aparece perto de um objetivo disponível. Girar para a vertical pausa a incursão e mostra a orientação para retornar à horizontal.
+
+O botão **Tela cheia** entra e sai desse modo quando o navegador oferece suporte. A tentativa de travar a orientação é opcional: se o aparelho não permitir, gire-o manualmente. Um gesto do jogador libera o áudio; use **Ativar som** se o navegador o bloquear. Teclado/mouse e controle continuam disponíveis.
 
 ## Salvamento e gravação dos testes
 
-O navegador guarda a incursão na chave `andarilho_fenda_2d_v1` e a progressão permanente em `andarilho_campaign_profile_v1`. O snapshot de incursão usa formato v4. Saves válidos v1/v2/v3 passam por verificação e migração antes de serem continuados. O progresso 3D antigo não é importado.
+O navegador guarda a incursão na chave `andarilho_fenda_2d_v1` e a progressão permanente em `andarilho_campaign_profile_v1`. O snapshot de incursão usa formato v5. Saves válidos v1/v2/v3/v4 passam por verificação e migração antes de serem continuados. Bênçãos já conquistadas são preservadas; uma escolha antiga que estava aberta pode ser concluída uma vez. O progresso 3D antigo não é importado.
 
 A migração distingue uma vitória do piloto antigo de uma conclusão da campanha atual. A recompensa permanente é registrada uma única vez por incursão, evitando duplicação ao recarregar. Não há sincronização em nuvem: trocar de navegador ou limpar os dados do site pode remover esse progresso.
 
@@ -103,15 +113,18 @@ A publicação no GitHub Pages é feita por `.github/workflows/pages.yml`: teste
 | `web2d/campaign-renderer.mjs` | Corpos, paletas, armas, objetivos e perigos |
 | `web2d/animation.mjs` | Ciclos sincronizados com deslocamento e fases de ação |
 | `web2d/blessing-ui.mjs` | Cartas, emblemas e navegação das bênçãos |
+| `web2d/blessings.mjs` | Efeitos, contexto, aplicação e ofertas por classe |
 | `web2d/magic-fx.mjs` | Ruptura mágica, espada, raio e encadeamento |
 | `web2d/environment-renderer.mjs` | Cobertura, estruturas, âncoras e portão |
 | `web2d/input.mjs`, `web2d/audio.mjs` | Dispositivos de entrada e som |
+| `web2d/touch-controls.mjs` | Direcional, múltiplos dedos, orientação e tela cheia |
+| `web2d/title-scene.mjs` | Protagonista animado da abertura, camadas e movimento reduzido |
 | `web2d/assets/` | Artes WebP, atlases e pivôs |
 | `web2d/tests/` | Testes automatizados |
 | `web/test-recorder.mjs` | Gravação opcional |
 | `tools/build_web2d.py` | Pacote estático para publicação |
 
-O [contrato de integração](web2d/CONTRACT.md), a [direção visual](docs/DIRECAO_2D.md), a [lore](docs/LORE_2D.md) e as [notas de arte/animação](docs/ANIMACAO_ASSETS.md) documentam o projeto. A validação da versão anterior permanece em [VALIDACAO_2D.md](docs/VALIDACAO_2D.md).
+O [contrato de integração](web2d/CONTRACT.md), a [direção visual](docs/DIRECAO_2D.md), a [lore](docs/LORE_2D.md) e as [notas de arte/animação](docs/ANIMACAO_ASSETS.md) documentam o projeto. O [roteiro de direção de combate](docs/PROMPT_DIRECAO_DE_COMBATE.md) registra a revisão entre agentes, as referências consultadas e os critérios por classe. A validação das versões iniciais permanece em [VALIDACAO_2D.md](docs/VALIDACAO_2D.md).
 
 ## Autoria
 

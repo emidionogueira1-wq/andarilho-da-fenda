@@ -39,6 +39,16 @@ const clearWave = d => {
   d.tick(1 / 120, input({ ...aimRight, attackPressed: true }));
   advance(d, .65, aimRight);
 };
+
+const nextWave=d=>advance(d,d.state.waveTransitionTimer+.001);
+const openSealReward=d=>{
+  for(let wave=1;wave<=3;wave++){clearWave(d);if(wave<3)nextWave(d);}
+  for(const target of [MISSION.targets.echo,MISSION.targets.seal]){
+    Object.assign(d.state.player,{x:target.x,y:target.y,z:target.z,vz:0,onGround:true});
+    d.tick(1/120,{interactPressed:true});
+  }
+};
+
 const walkTo = (d, x, y, maxSeconds = 4) => {
   x*=WORLD.scale;y*=WORLD.scale;
   for (let i = 0; i < maxSeconds * 120 && d.state.status === 'playing'; i++) {
@@ -178,9 +188,11 @@ test('high airborne waves do not damage ground targets and low waves cannot cros
 test('special uses energy, is visibly wider, and cannot retrigger before its cooldown', () => {
   const d = active(); lineup(d);
   d.tick(1 / 120, input({ ...aimRight, specialPressed: true }));
+  assert.equal(d.state.projectiles.length,0);
+  assert.ok(d.state.player.energy >= 65 && d.state.player.energy < 66);
+  advance(d,.16);
   const special = d.state.projectiles.find(a => a.special);
   assert.ok(special.radius > 60 && special.damage > 50);
-  assert.ok(d.state.player.energy >= 65 && d.state.player.energy < 66);
   const id = special.id;
   d.tick(1 / 120, input({ ...aimRight, specialPressed: true }));
   assert.equal(d.state.projectiles.filter(a => a.special).length, 1);
@@ -269,10 +281,10 @@ test('shadow has finite essence and healing consumes a potion only when useful',
   assert.equal(d.drainEvents().filter(e => e.type === 'shadow_empty').length, 1);
 });
 
-test('each cleared wave offers three unique choices, grants exactly one, and restores that screen', () => {
-  const d = active(); clearWave(d);
+test('a restored seal offers three unique choices, grants exactly one, and restores that screen', () => {
+  const d = active(); openSealReward(d);
   assert.equal(d.state.status, 'blessing');
-  assert.equal(d.state.kills, 4);
+  assert.equal(d.state.kills, 17);
   assert.equal(d.state.blessingChoices.length, 3);
   assert.equal(new Set(d.state.blessingChoices.map(a => a.id)).size, 3);
   assert.ok(d.state.blessingChoices.every(c => BLESSINGS[c.id]));
@@ -284,8 +296,9 @@ test('each cleared wave offers three unique choices, grants exactly one, and res
   const id = resumed.state.blessingChoices[0].id;
   assert.equal(resumed.chooseBlessing('not_a_choice'), false);
   assert.equal(resumed.chooseBlessing(id), true);
-  assert.equal(resumed.state.wave, 2);
-  assert.equal(resumed.state.enemies.length, 6);
+  assert.equal(resumed.state.wave, 3);
+  assert.equal(resumed.state.enemies.filter(e=>!e.dead).length, 0);
+  assert.equal(resumed.state.portalActive,true);
   assert.deepEqual(resumed.state.blessings, [id]);
   const after = resumed.serialize();
   assert.equal(resumed.chooseBlessing(id), false);
@@ -295,10 +308,10 @@ test('each cleared wave offers three unique choices, grants exactly one, and res
 
 test('the sanctuary keeps its 17 foes and oath, then leads to the second room instead of early victory', () => {
   const d = active(); clearWave(d);
-  d.chooseBlessing(d.state.blessingChoices[0].id); clearWave(d);
-  assert.equal(d.state.status, 'blessing');
+  nextWave(d); clearWave(d);
+  assert.equal(d.state.status, 'playing');
   assert.equal(d.state.kills, 10);
-  d.chooseBlessing(d.state.blessingChoices[0].id);
+  nextWave(d);
   assert.equal(d.state.enemies.length, 7);
   assert.equal(d.state.enemies.filter(e => e.type === 'warden').length, 1);
   clearWave(d);
@@ -315,6 +328,7 @@ test('the sanctuary keeps its 17 foes and oath, then leads to the second room in
   d.tick(1 / 120, input({ interactPressed: true }));
   assert.equal(d.state.mission.sealRestored, true);
   assert.equal(d.state.portalActive, true);
+  assert.equal(d.state.status,'blessing');d.chooseBlessing(d.state.blessingChoices[0].id);
   walkTo(d, 1300, 445);
   assert.equal(d.state.status, 'playing');
   assert.equal(d.state.roomIndex, 1);
@@ -374,13 +388,13 @@ test('snapshot validation rejects malformed values, duplicate rewards and incons
 });
 
 test('restart resets the run and replay with the same seed has the same choices', () => {
-  const d = active(); clearWave(d);
+  const d = active(); openSealReward(d);
   const choices = d.state.blessingChoices;
   d.restart();
   assert.equal(d.state.wave, 1);
   assert.equal(d.state.kills, 0);
   assert.equal(d.state.player.hp, 125);
   assert.equal(d.state.player.potions, 3);
-  clearWave(d);
+  openSealReward(d);
   assert.deepEqual(d.state.blessingChoices, choices);
 });

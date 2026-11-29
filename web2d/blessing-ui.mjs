@@ -241,9 +241,9 @@ export function renderBlessingChoices(target,choices,onChoose,{owned=[]}={}){
     const ownedChoice=existing.has(choice.id);
     const button=node(doc,'button',`blessing-card blessing-tone-${profile?.tone||'cyan'}`);
     button.type='button';button.dataset.blessingId=choice.id;button.disabled=ownedChoice;
-    button.setAttribute('aria-labelledby',`${prefix}-title`);button.setAttribute('aria-describedby',`${prefix}-description`);
+    button.setAttribute('aria-labelledby',`${prefix}-title`);button.setAttribute('aria-describedby',`${prefix}-description${choice.howToUse?` ${prefix}-use`:''}`);
     const crown=node(doc,'span','blessing-crown');
-    crown.append(node(doc,'span','blessing-school',profile?.school||'Bênção da Fenda'),node(doc,'span','blessing-number',['I','II','III'][index]));
+    crown.append(node(doc,'span','blessing-school',choice.origin||profile?.school||'Bênção da Fenda'),node(doc,'span','blessing-number',['I','II','III'][index]));
     const art=node(doc,'span','blessing-art');art.setAttribute('aria-hidden','true');art.innerHTML=emblem(choice.id,prefix);
     const body=node(doc,'span','blessing-body');
     const title=node(doc,'strong','blessing-name',String(choice.name||choice.id));title.id=`${prefix}-title`;
@@ -254,6 +254,11 @@ export function renderBlessingChoices(target,choices,onChoose,{owned=[]}={}){
       stat.append(node(doc,'span',`blessing-stat-value${/[A-Za-z]/.test(entry.value)?' blessing-stat-word':''}`,entry.value),node(doc,'span','blessing-stat-label',entry.label));stats.append(stat);
     }
     body.append(title,stats,description);
+    if(choice.howToUse){
+      const use=node(doc,'span','blessing-use');use.id=`${prefix}-use`;
+      use.append(node(doc,'strong','','Como usar'),node(doc,'span','',String(choice.howToUse)));
+      body.append(use);
+    }
     const action=node(doc,'span','blessing-accept',ownedChoice?'Já recebida':'Receber bênção');action.setAttribute('aria-hidden','true');
     button.append(crown,art,body,action);
     if(ownedChoice)button.setAttribute('aria-disabled','true');

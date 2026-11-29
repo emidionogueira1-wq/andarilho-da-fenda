@@ -17,14 +17,11 @@ const interact=(d,at)=>{place(d.state.player,at);d.tick(.000001,{interactPressed
 // hit, navigation and boss behaviors have separate tests below and in engine.
 const clearWave=d=>{for(const e of d.state.enemies)d._damageEnemy(e,100000,d.state.player,'fixture');d._checkWave();};
 const finishWaves=d=>{
-  while(!d.state.waveCleared||d.state.status==='blessing'){
-    if(d.state.status==='blessing'){
-      assert.equal(d.state.blessingChoices.length,3);
-      assert.equal(new Set(d.state.blessingChoices.map(c=>c.id)).size,3);
-      assert.ok(d.state.blessingChoices.every(c=>!d.state.blessings.includes(c.id)));
-      d.chooseBlessing(d.state.blessingChoices[0].id);
-    }
-    clearWave(d);valid(d);
+  while(d.state.wave<ROOMS[d.state.roomIndex].enemyCounts.length||!d.state.waveCleared){
+    if(d.state.status==='blessing')d.chooseBlessing(d.state.blessingChoices[0].id);
+    if(d.state.waveCleared)advance(d,d.state.waveTransitionTimer+.001);
+    else clearWave(d);
+    valid(d);
   }
 };
 const finishMission=d=>{
@@ -32,6 +29,10 @@ const finishMission=d=>{
   for(const target of getMissionTargets(d.state).filter(t=>t.interactable&&!['seal','side_portal'].includes(t.type)))interact(d,target);
   const room=ROOMS[d.state.roomIndex];
   if(!room.optional)interact(d,room.mission.targets.seal);
+  if(d.state.status==='blessing'){
+    assert.equal(d.state.blessingChoices.length,3);assert.equal(d.state.blessingContext.kind,'seal');
+    d.chooseBlessing(d.state.blessingChoices[0].id);
+  }
   assert.equal(d.state.portalActive,true,JSON.stringify(getMissionView(d.state)));valid(d);
 };
 const reachRoom=(index,options={})=>{
@@ -40,11 +41,12 @@ const reachRoom=(index,options={})=>{
   return d;
 };
 const withBlessing=id=>{
-  for(let seed=1;seed<160;seed++){
-    const d=create({seed});clearWave(d);
-    if(d.state.blessingChoices.some(c=>c.id===id)){assert.equal(d.chooseBlessing(id),true);valid(d);return d;}
-  }
-  throw new Error(`Could not offer ${id}`);
+  const d=create();finishWaves(d);
+  interact(d,ROOMS[0].mission.targets.echo);interact(d,ROOMS[0].mission.targets.seal);
+  // Isolate each effect using a catalog card at a genuinely earned seal. The
+  // separate reward suite verifies thematic selection and class eligibility.
+  d.state.blessingChoices=[{...BLESSINGS[id]},...Object.values(BLESSINGS).filter(b=>b.id!==id).slice(0,2).map(b=>({...b}))];
+  assert.equal(d.chooseBlessing(id),true);interact(d,ROOMS[0].mission.targets.portal);valid(d);return d;
 };
 const arena=d=>{
   place(d.state.player,{x:400,y:1100,z:0});d.state.player.facing={x:1,y:0};
@@ -77,7 +79,7 @@ test('all six classes have functional distinct basic attacks, specials and secon
     basic.tick(STEP,{attackPressed:true,pointerActive:true,aimX:enemy.x,aimY:enemy.y});advance(basic,.32);
     assert.ok(enemy.hp<hp,`${cfg.id} basic deals damage`);
     const special=create({classId:cfg.id}),se=arena(special),shp=se.hp;
-    special.tick(.001,{specialPressed:true});
+    special.tick(.001,{specialPressed:true});advance(special,.16);
     const signature=[...special.state.projectiles.map(p=>`${p.type}:${p.element}`),...special.state.effects.map(e=>e.type)].join(',');
     advance(special,.4);assert.ok(se.hp<shp,`${cfg.id} special deals damage`);
     const secondary=create({classId:cfg.id}),re=arena(secondary),rhp=re.hp;
@@ -118,7 +120,7 @@ test('Fúria requires charge, boosts damage, reduces incoming damage and cannot 
   const d=create(),enemy=arena(d),p=d.state.player;
   d.tick(STEP,{ultimatePressed:true});assert.equal(p.furyTimer,0);
   p.fury=99;d._damageEnemy(enemy,10,p,'sword');assert.equal(p.fury,100);
-  d.tick(STEP,{ultimatePressed:true});assert.equal(p.fury,0);assert.equal(p.furyTimer,6);
+  d.tick(STEP,{ultimatePressed:true});assert.equal(p.fury,0);assert.equal(p.furyTimer,0);advance(d,.24-STEP);assert.equal(p.furyTimer,6);
   assert.equal(d._damageMultiplier(false),1.45);
   const hp=p.hp;d._damagePlayer(10,{x:p.x+100,y:p.y,z:0},'normal');assert.ok(Math.abs(hp-p.hp-7)<1e-8);
   d._damageEnemy(enemy,10,p,'sword');assert.equal(p.fury,0);valid(d);
@@ -141,7 +143,7 @@ test('the other new blessings change their stated resources, cast counts, status
   for(const [id,field,expected] of [['deep_reserve','maxEnergy',130],['potion_master','maxPotions',4]]){
     const d=withBlessing(id);assert.equal(d.state.player[field],expected);valid(d);
   }
-  const twin=withBlessing('double_cast');arena(twin);twin.tick(.001,{specialPressed:true});assert.equal(twin.state.projectiles.length,2);
+  const twin=withBlessing('double_cast');arena(twin);twin.tick(.001,{specialPressed:true});advance(twin,.16);assert.equal(twin.state.projectiles.length,2);
   assert.ok(Math.abs(twin.state.projectiles[1].damage/twin.state.projectiles[0].damage-.45)<1e-9);valid(twin);
   const reach=withBlessing('arcane_reach');arena(reach);reach._wave(14,25,{x:1,y:0},false,[]);assert.ok(Math.abs(reach.state.projectiles[0].ttl-.88*1.35)<1e-9);
   const quick=withBlessing('quicksilver');arena(quick);quick.tick(.001,{specialPressed:true});assert.equal(quick.state.player.cooldowns.special,3.2*.8);
@@ -151,7 +153,7 @@ test('the other new blessings change their stated resources, cast counts, status
   const resilience=withBlessing('resilience');arena(resilience);const hp=resilience.state.player.hp;resilience._damagePlayer(10,{x:700,y:1100,z:0});assert.ok(Math.abs(hp-resilience.state.player.hp-8.8)<1e-8);
   const rush=withBlessing('blood_rush'),be=arena(rush);rush.state.player.hp=50;rush._damageEnemy(be,1000,rush.state.player,'sword');assert.equal(rush.state.player.hp,54);
   const last=withBlessing('last_stand');arena(last);last.state.player.hp=20;assert.equal(last._damageMultiplier(false),1.15);last._damagePlayer(10,{x:700,y:1100,z:0});assert.equal(last.state.player.hp,12.5);
-  const fury=withBlessing('fury_flow');arena(fury);fury.state.player.fury=0;fury._gainFury(10);assert.equal(fury.state.player.fury,13.5);fury.state.player.fury=100;fury.tick(.001,{ultimatePressed:true});assert.equal(fury.state.player.furyTimer,8);
+  const fury=withBlessing('fury_flow');arena(fury);fury.state.player.fury=0;fury._gainFury(10);assert.equal(fury.state.player.fury,13.5);fury.state.player.fury=100;fury.tick(.001,{ultimatePressed:true});advance(fury,.239);assert.equal(fury.state.player.furyTimer,8);
   for(const d of [reach,quick,shield,frost,ember,resilience,rush,last,fury])valid(d);
 });
 
@@ -189,7 +191,7 @@ test('floor hazards warn, damage both sides only once per pulse, pause exactly a
 test('bosses have different telegraphs and second phases; corruption changes HP and pattern density',()=>{
   const patterns=new Set();
   for(const index of [1,4,7,10]){
-    const d=reachRoom(index);clearWave(d);d.chooseBlessing(d.state.blessingChoices[0].id);clearWave(d);d.chooseBlessing(d.state.blessingChoices[0].id);
+    const d=reachRoom(index);clearWave(d);advance(d,d.state.waveTransitionTimer+.001);clearWave(d);advance(d,d.state.waveTransitionTimer+.001);
     const boss=d.state.enemies.find(e=>e.bossId);assert.ok(boss);place(d.state.player,{x:400,y:1100,z:0});place(boss,{x:800,y:1100,z:0});
     for(const e of d.state.enemies)if(e!==boss)Object.assign(e,{state:'stunned',timer:4});
     d.tick(STEP);assert.equal(boss.state,'windup');patterns.add(boss.attackKind);
@@ -211,7 +213,7 @@ test('optional Architect returns to the conserved room, rewards once and protect
   const afterArtifact=new Dungeon({saved:during.serialize()});assert.equal(afterArtifact.restored,true,afterArtifact.loadError);afterArtifact.resume();
   interact(afterArtifact,ROOMS[11].mission.targets.portal);
   assert.equal(afterArtifact.state.roomIndex,0);assert.deepEqual(afterArtifact.state.props,prior.props);assert.deepEqual(afterArtifact.state.mission,prior.mission);
-  assert.equal(afterArtifact.state.kills,20);assert.equal(afterArtifact.state.optionalKills,3);assert.equal(afterArtifact.state.blessings.length,2);
+  assert.equal(afterArtifact.state.kills,20);assert.equal(afterArtifact.state.optionalKills,3);assert.equal(afterArtifact.state.blessings.length,1);
   assert.equal(getMissionTargets(afterArtifact.state).some(t=>t.type==='side_portal'),false);valid(afterArtifact);
   const p=afterArtifact.state.player;place(p,{x:400,y:1100,z:0});p.hp=p.maxHp;p.invulnerable=0;
   let hp=p.hp;afterArtifact._damagePlayer(10,{x:700,y:1100,z:0,bossId:'forge_keeper'},'boss');assert.ok(Math.abs(hp-p.hp-10)<1e-8);
@@ -232,7 +234,7 @@ test('all eleven rooms and the optional route reach the real ending at corruptio
       interact(d,room.mission.targets.portal);valid(d);
     }
     assert.equal(d.state.status,'won');assert.equal(d.state.campaignComplete,true);assert.equal(d.state.legacyCompleted,false);
-    assert.equal(d.state.kills,170);assert.equal(d.state.totalEnemies,170);assert.equal(d.state.blessings.length,22);assert.equal(new Set(d.state.blessings).size,22);
+    assert.equal(d.state.kills,170);assert.equal(d.state.totalEnemies,170);assert.equal(d.state.blessings.length,10);assert.equal(new Set(d.state.blessings).size,10);
     assert.deepEqual(d.state.clearedRooms,[0,1,2,3,4,5,6,7,8,9,10]);assert.equal(d.state.journalIds.length,12);
     assert.equal(d.state.ending.id,CAMPAIGN.ending.id);assert.ok(d.state.essenceEarned>1000);assert.ok(rooms.includes(11));
     const terminal=new Dungeon({saved:d.serialize()});assert.equal(terminal.state.status,'won');assert.equal(terminal.state.ending.text,CAMPAIGN.ending.text);
@@ -257,10 +259,10 @@ test('real v0.5 saves migrate once, preserve combat/reward data and resume a fin
   assert.equal(fixture.sourceCommit,'dd9b5ef0306860f14b3c55e08185f80d36dd76d4');
   for(const [name,saved] of Object.entries(fixture.cases)){
     const original=clone(saved),d=new Dungeon({saved});assert.equal(d.restored,true,d.loadError);assert.deepEqual(saved,original);
-    assert.equal(d.serialize().version,4);assert.equal(d.state.runId,`migrated-${saved.seed}-${saved.nextId}`);
+    assert.equal(d.serialize().version,5);assert.equal(d.state.runId,`migrated-${saved.seed}-${saved.nextId}`);
     for(const key of ['x','y','z','hp','maxHp','energy','potions','shadowEssence','attackTimer','attackKind'])assert.equal(d.state.player[key],saved.state.player[key],`${name}:${key}`);
     assert.equal(d.state.kills,saved.state.kills);assert.equal(d.state.roomIndex,saved.state.roomIndex);assert.deepEqual(d.state.blessings,saved.state.blessings);
-    assert.deepEqual(d.state.blessingChoices,saved.state.blessingChoices);assert.equal(d.serialize().rng,saved.rng);
+    assert.deepEqual(d.state.blessingChoices.map(({id,name,description})=>({id,name,description})),saved.state.blessingChoices.map(({id,name,description})=>({id,name,description})));assert.equal(d.serialize().rng,saved.rng);
     assert.equal(d.state.enemies.length,saved.state.enemies.length);valid(d);
     assert.deepEqual(new Dungeon({saved:d.serialize()}).serialize(),d.serialize());
     if(name==='won'){
@@ -270,7 +272,7 @@ test('real v0.5 saves migrate once, preserve combat/reward data and resume a fin
   }
 });
 
-test('v4 rejects forged configuration, missing dangers, impossible objectives, premature endings and corrupt side-return data',()=>{
+test('v5 rejects forged configuration, missing dangers, impossible objectives, premature endings and corrupt side-return data',()=>{
   const base=reachRoom(2).serialize(),rune=reachRoom(5).serialize();
   const side=create();finishWaves(side);finishMission(side);interact(side,CAMPAIGN.sidePortal);const optional=side.serialize();
   const mutations=[

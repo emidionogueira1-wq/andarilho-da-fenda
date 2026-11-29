@@ -1,0 +1,3392 @@
+{
+  "sourceCommit": "7af2dd8bebccf71fbfe1da59e6ca61e9c2635f62",
+  "sourceEngineSha256": "6eb754c3b3c0d817189995bacae95626eaa7817fc9c2efc9e55d273a6dff36d1",
+  "note": "Generated from the unchanged published v4 engine via real damage/objective/reward/transition code; accelerated kills are fixture setup, not human playthrough.",
+  "cases": {
+    "open_wave_reward": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 1611412213,
+      "nextId": 17,
+      "state": {
+        "status": "blessing",
+        "time": 0,
+        "roomIndex": 0,
+        "roomName": "Santuário das Marés Rúnicas",
+        "roomKills": 4,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 16,
+        "journalIds": [],
+        "clearedRooms": [],
+        "ending": null,
+        "campaignComplete": false,
+        "architectArtifact": false,
+        "architectVisited": false,
+        "optionalKills": 0,
+        "returnRoom": null,
+        "wave": 1,
+        "kills": 4,
+        "totalEnemies": 167,
+        "waveEnemyTotal": 4,
+        "waveKills": 4,
+        "waveCleared": true,
+        "portalActive": false,
+        "player": {
+          "x": 712.5,
+          "y": 1000,
+          "z": 0,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 125,
+          "maxHp": 125,
+          "energy": 100,
+          "maxEnergy": 100,
+          "potions": 3,
+          "maxPotions": 3,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 68.24,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 0,
+            "y": -1
+          },
+          "anim": "idle",
+          "animTime": 0,
+          "attackTimer": 0,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 0,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0,
+          "attackDuration": 0,
+          "attackReleased": false,
+          "attackQueued": false,
+          "attackKind": "",
+          "attackFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 712.5,
+            "y": 1000,
+            "z": 0
+          }
+        },
+        "enemies": [
+          {
+            "id": 4,
+            "type": "sentinel",
+            "x": 456.25,
+            "y": 800,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 54,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": 0.7883157834850714,
+              "y": 0.6152708554029825
+            },
+            "state": "dead",
+            "timer": 0.7,
+            "animTime": 0,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.13,
+            "flankSign": -1
+          },
+          {
+            "id": 5,
+            "type": "sentinel",
+            "x": 1012.5,
+            "y": 812.5,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 54,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.847998304005088,
+              "y": 0.52999894000318
+            },
+            "state": "dead",
+            "timer": 0.7,
+            "animTime": 0,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.13,
+            "flankSign": 1
+          },
+          {
+            "id": 6,
+            "type": "archer",
+            "x": 1495,
+            "y": 1000,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 46,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -1,
+              "y": 0
+            },
+            "state": "dead",
+            "timer": 0.7,
+            "animTime": 0,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.13,
+            "flankSign": -1
+          },
+          {
+            "id": 7,
+            "type": "brute",
+            "x": 1600,
+            "y": 831.25,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 31,
+            "hp": 0,
+            "maxHp": 114,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9823990690579582,
+              "y": 0.18679418918707655
+            },
+            "state": "dead",
+            "timer": 0.7,
+            "animTime": 0,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 62,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.13,
+            "flankSign": 1
+          }
+        ],
+        "mission": {
+          "echoRecovered": false,
+          "sealRestored": false,
+          "activated": [],
+          "runeIndex": 0
+        },
+        "projectiles": [],
+        "effects": [
+          {
+            "id": 8,
+            "type": "hit",
+            "x": 456.25,
+            "y": 800,
+            "z": 0,
+            "ttl": 0.22,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": 0.7883157834850714,
+              "y": 0.6152708554029825
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 9,
+            "type": "death",
+            "x": 456.25,
+            "y": 800,
+            "z": 0,
+            "ttl": 0.55,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": 0.7883157834850714,
+              "y": 0.6152708554029825
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 10,
+            "type": "hit",
+            "x": 1012.5,
+            "y": 812.5,
+            "z": 0,
+            "ttl": 0.22,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.847998304005088,
+              "y": 0.52999894000318
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 11,
+            "type": "death",
+            "x": 1012.5,
+            "y": 812.5,
+            "z": 0,
+            "ttl": 0.55,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.847998304005088,
+              "y": 0.52999894000318
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 12,
+            "type": "hit",
+            "x": 1495,
+            "y": 1000,
+            "z": 0,
+            "ttl": 0.22,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -1,
+              "y": 0
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 13,
+            "type": "death",
+            "x": 1495,
+            "y": 1000,
+            "z": 0,
+            "ttl": 0.55,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -1,
+              "y": 0
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 14,
+            "type": "guard",
+            "x": 1600,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.25,
+            "maxTtl": 0.25,
+            "radius": 40,
+            "facing": {
+              "x": -0.9823990690579582,
+              "y": 0.18679418918707655
+            },
+            "color": "#edcb85"
+          },
+          {
+            "id": 15,
+            "type": "hit",
+            "x": 1600,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.22,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9823990690579582,
+              "y": 0.18679418918707655
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 16,
+            "type": "death",
+            "x": 1600,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.55,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9823990690579582,
+              "y": 0.18679418918707655
+            },
+            "color": "#74f7ff"
+          }
+        ],
+        "props": [
+          {
+            "key": "cover_west",
+            "type": "cover",
+            "x": 820,
+            "y": 930,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 1,
+            "hp": 90,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "cover_east",
+            "type": "cover",
+            "x": 1410,
+            "y": 1000,
+            "z": 0,
+            "radius": 44,
+            "height": 120,
+            "maxHp": 110,
+            "id": 2,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "hanging_brazier",
+            "type": "hanging",
+            "x": 1200,
+            "y": 800,
+            "z": 0,
+            "radius": 26,
+            "height": 185,
+            "maxHp": 24,
+            "dropHeight": 185,
+            "fallDuration": 0.8,
+            "damageRadius": 120,
+            "damageEnemy": 70,
+            "damagePlayer": 24,
+            "id": 3,
+            "hp": 24,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [],
+        "blessingChoices": [
+          {
+            "id": "keen_edge",
+            "name": "Lâmina Luminosa",
+            "description": "Golpes próximos causam 30% mais dano; o especial custa menos energia."
+          },
+          {
+            "id": "last_stand",
+            "name": "Juramento Final",
+            "description": "Com menos de 30% de vida, receba 25% menos dano e cause 15% mais dano."
+          },
+          {
+            "id": "parry_lightning",
+            "name": "Resposta do Trovão",
+            "description": "Uma aparada perfeita atinge até dois adversários próximos com 30 de dano elétrico."
+          }
+        ],
+        "blessings": [],
+        "message": "Recupere o Eco do Vigia junto à parede oeste."
+      }
+    },
+    "live_cast": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 1611412213,
+      "nextId": 24,
+      "state": {
+        "status": "playing",
+        "time": 0.001,
+        "roomIndex": 0,
+        "roomName": "Santuário das Marés Rúnicas",
+        "roomKills": 4,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 16,
+        "journalIds": [],
+        "clearedRooms": [],
+        "ending": null,
+        "campaignComplete": false,
+        "architectArtifact": false,
+        "architectVisited": false,
+        "optionalKills": 0,
+        "returnRoom": null,
+        "wave": 2,
+        "kills": 4,
+        "totalEnemies": 167,
+        "waveEnemyTotal": 6,
+        "waveKills": 0,
+        "waveCleared": false,
+        "portalActive": false,
+        "player": {
+          "x": 712.5,
+          "y": 1000,
+          "z": 0,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 125,
+          "maxHp": 125,
+          "energy": 75,
+          "maxEnergy": 100,
+          "potions": 3,
+          "maxPotions": 3,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 68.24,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 1,
+            "y": 0
+          },
+          "anim": "cast",
+          "animTime": 0,
+          "attackTimer": 0.399,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 3.2,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0.001,
+          "attackDuration": 0.4,
+          "attackReleased": true,
+          "attackQueued": false,
+          "attackKind": "special",
+          "attackFacing": {
+            "x": 1,
+            "y": 0
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 712.5,
+            "y": 1000,
+            "z": 0
+          }
+        },
+        "enemies": [
+          {
+            "id": 17,
+            "type": "sentinel",
+            "x": 425.1283542936843,
+            "y": 975.0478975499666,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 57,
+            "maxHp": 57,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": 0.9962405881956828,
+              "y": 0.08662961636484198
+            },
+            "state": "flank",
+            "timer": 0,
+            "animTime": 0,
+            "dead": false,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": 1
+          },
+          {
+            "id": 18,
+            "type": "sentinel",
+            "x": 912.4120142096183,
+            "y": 700.1050119073768,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 57,
+            "maxHp": 57,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.5547001962252291,
+              "y": 0.8320502943378437
+            },
+            "state": "flank",
+            "timer": 0,
+            "animTime": 0,
+            "dead": false,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": -1
+          },
+          {
+            "id": 19,
+            "type": "sentinel",
+            "x": 1049.8744692413516,
+            "y": 1062.4451271594216,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 57,
+            "maxHp": 57,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9832820049844601,
+              "y": -0.18208926018230742
+            },
+            "state": "flank",
+            "timer": 0,
+            "animTime": 0,
+            "dead": false,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": 1
+          },
+          {
+            "id": 20,
+            "type": "archer",
+            "x": 1487.4030054619673,
+            "y": 568.8039727671312,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 49,
+            "maxHp": 49,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.8738246669625113,
+              "y": 0.48624114532591356
+            },
+            "state": "approach",
+            "timer": 0,
+            "animTime": 0.001,
+            "dead": false,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": -1
+          },
+          {
+            "id": 21,
+            "type": "archer",
+            "x": 1649.8948572646163,
+            "y": 1006.2855809667668,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 49,
+            "maxHp": 49,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9999777785184911,
+              "y": -0.006666518523456608
+            },
+            "state": "approach",
+            "timer": 0,
+            "animTime": 0.001,
+            "dead": false,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": 1
+          },
+          {
+            "id": 22,
+            "type": "brute",
+            "x": 1374.9155779045423,
+            "y": 850.0248376689427,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 31,
+            "hp": 121,
+            "maxHp": 121,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9753132989735953,
+              "y": 0.22082565259779519
+            },
+            "state": "guard",
+            "timer": 0,
+            "animTime": 0,
+            "dead": false,
+            "shield": 62,
+            "maxShield": 62,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0,
+            "flankSign": -1
+          }
+        ],
+        "mission": {
+          "echoRecovered": false,
+          "sealRestored": false,
+          "activated": [],
+          "runeIndex": 0
+        },
+        "projectiles": [],
+        "effects": [],
+        "props": [
+          {
+            "key": "cover_west",
+            "type": "cover",
+            "x": 820,
+            "y": 930,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 1,
+            "hp": 36,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "cover_east",
+            "type": "cover",
+            "x": 1410,
+            "y": 1000,
+            "z": 0,
+            "radius": 44,
+            "height": 120,
+            "maxHp": 110,
+            "id": 2,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "hanging_brazier",
+            "type": "hanging",
+            "x": 1200,
+            "y": 800,
+            "z": 0,
+            "radius": 26,
+            "height": 185,
+            "maxHp": 24,
+            "dropHeight": 185,
+            "fallDuration": 0.8,
+            "damageRadius": 120,
+            "damageEnemy": 70,
+            "damagePlayer": 24,
+            "id": 3,
+            "hp": 24,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [],
+        "blessingChoices": [],
+        "blessings": [
+          "keen_edge"
+        ],
+        "message": "Onda 2/3 · 6 adversários."
+      }
+    },
+    "restored_seal": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 2148064931,
+      "nextId": 59,
+      "state": {
+        "status": "playing",
+        "time": 0.003,
+        "roomIndex": 0,
+        "roomName": "Santuário das Marés Rúnicas",
+        "roomKills": 17,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 68,
+        "journalIds": [
+          "watcher_oath"
+        ],
+        "clearedRooms": [],
+        "ending": null,
+        "campaignComplete": false,
+        "architectArtifact": false,
+        "architectVisited": false,
+        "optionalKills": 0,
+        "returnRoom": null,
+        "wave": 3,
+        "kills": 17,
+        "totalEnemies": 167,
+        "waveEnemyTotal": 7,
+        "waveKills": 7,
+        "waveCleared": true,
+        "portalActive": true,
+        "player": {
+          "x": 1493.75,
+          "y": 562.5,
+          "z": 137.5,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 125,
+          "maxHp": 125,
+          "energy": 100,
+          "maxEnergy": 100,
+          "potions": 3,
+          "maxPotions": 3,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 100,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 1,
+            "y": 0
+          },
+          "anim": "idle",
+          "animTime": 0.002,
+          "attackTimer": 0,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 3.1980000000000004,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0.001,
+          "attackDuration": 0.4,
+          "attackReleased": true,
+          "attackQueued": false,
+          "attackKind": "",
+          "attackFacing": {
+            "x": 1,
+            "y": 0
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 1493.75,
+            "y": 562.5,
+            "z": 137.5
+          }
+        },
+        "enemies": [
+          {
+            "id": 37,
+            "type": "sentinel",
+            "x": 437.5,
+            "y": 737.5,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 60,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": 0.7233555441435721,
+              "y": 0.6904757466825007
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": 1
+          },
+          {
+            "id": 38,
+            "type": "sentinel",
+            "x": 950,
+            "y": 1012.5,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 60,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9986178293325098,
+              "y": -0.052558833122763673
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": -1
+          },
+          {
+            "id": 39,
+            "type": "sentinel",
+            "x": 1031.25,
+            "y": 687.5,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 60,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.7140728391445786,
+              "y": 0.7000714109260575
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": 1
+          },
+          {
+            "id": 40,
+            "type": "archer",
+            "x": 1454.9264068711927,
+            "y": 1054.9264068711927,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 52,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9972744934794597,
+              "y": -0.0737806523099857
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": -1
+          },
+          {
+            "id": 41,
+            "type": "archer",
+            "x": 1762.5,
+            "y": 568.75,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 52,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9250198183784527,
+              "y": 0.3799188539768645
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": 1
+          },
+          {
+            "id": 42,
+            "type": "brute",
+            "x": 1587.5,
+            "y": 831.25,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 31,
+            "hp": 0,
+            "maxHp": 128,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9819062575760118,
+              "y": 0.18936763538965942
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 62,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": -1
+          },
+          {
+            "id": 43,
+            "type": "warden",
+            "x": 1537.5,
+            "y": 568.75,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 37,
+            "hp": 0,
+            "maxHp": 370,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.8862254439618369,
+              "y": 0.4632542093436875
+            },
+            "state": "dead",
+            "timer": 0.698,
+            "animTime": 0.002,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.128,
+            "flankSign": 1
+          }
+        ],
+        "mission": {
+          "echoRecovered": true,
+          "sealRestored": true,
+          "activated": [],
+          "runeIndex": 0
+        },
+        "projectiles": [],
+        "effects": [
+          {
+            "id": 44,
+            "type": "hit",
+            "x": 437.5,
+            "y": 737.5,
+            "z": 0,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": 0.7233555441435721,
+              "y": 0.6904757466825007
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 45,
+            "type": "death",
+            "x": 437.5,
+            "y": 737.5,
+            "z": 0,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": 0.7233555441435721,
+              "y": 0.6904757466825007
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 46,
+            "type": "hit",
+            "x": 950,
+            "y": 1012.5,
+            "z": 0,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9986178293325098,
+              "y": -0.052558833122763673
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 47,
+            "type": "death",
+            "x": 950,
+            "y": 1012.5,
+            "z": 0,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9986178293325098,
+              "y": -0.052558833122763673
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 48,
+            "type": "hit",
+            "x": 1031.25,
+            "y": 687.5,
+            "z": 0,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.7140728391445786,
+              "y": 0.7000714109260575
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 49,
+            "type": "death",
+            "x": 1031.25,
+            "y": 687.5,
+            "z": 0,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.7140728391445786,
+              "y": 0.7000714109260575
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 50,
+            "type": "hit",
+            "x": 1454.9264068711927,
+            "y": 1054.9264068711927,
+            "z": 0,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9972744934794597,
+              "y": -0.0737806523099857
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 51,
+            "type": "death",
+            "x": 1454.9264068711927,
+            "y": 1054.9264068711927,
+            "z": 0,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9972744934794597,
+              "y": -0.0737806523099857
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 52,
+            "type": "hit",
+            "x": 1762.5,
+            "y": 568.75,
+            "z": 137.5,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9250198183784527,
+              "y": 0.3799188539768645
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 53,
+            "type": "death",
+            "x": 1762.5,
+            "y": 568.75,
+            "z": 137.5,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9250198183784527,
+              "y": 0.3799188539768645
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 54,
+            "type": "guard",
+            "x": 1587.5,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.248,
+            "maxTtl": 0.25,
+            "radius": 40,
+            "facing": {
+              "x": -0.9819062575760118,
+              "y": 0.18936763538965942
+            },
+            "color": "#edcb85"
+          },
+          {
+            "id": 55,
+            "type": "hit",
+            "x": 1587.5,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9819062575760118,
+              "y": 0.18936763538965942
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 56,
+            "type": "death",
+            "x": 1587.5,
+            "y": 831.25,
+            "z": 0,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9819062575760118,
+              "y": 0.18936763538965942
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 57,
+            "type": "hit",
+            "x": 1537.5,
+            "y": 568.75,
+            "z": 137.5,
+            "ttl": 0.218,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.8862254439618369,
+              "y": 0.4632542093436875
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 58,
+            "type": "death",
+            "x": 1537.5,
+            "y": 568.75,
+            "z": 137.5,
+            "ttl": 0.548,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.8862254439618369,
+              "y": 0.4632542093436875
+            },
+            "color": "#74f7ff"
+          }
+        ],
+        "props": [
+          {
+            "key": "cover_west",
+            "type": "cover",
+            "x": 820,
+            "y": 930,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 1,
+            "hp": 36,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "cover_east",
+            "type": "cover",
+            "x": 1410,
+            "y": 1000,
+            "z": 0,
+            "radius": 44,
+            "height": 120,
+            "maxHp": 110,
+            "id": 2,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "hanging_brazier",
+            "type": "hanging",
+            "x": 1200,
+            "y": 800,
+            "z": 0,
+            "radius": 26,
+            "height": 185,
+            "maxHp": 24,
+            "dropHeight": 185,
+            "fallDuration": 0.8,
+            "damageRadius": 120,
+            "damageEnemy": 70,
+            "damagePlayer": 24,
+            "id": 3,
+            "hp": 24,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [],
+        "blessingChoices": [],
+        "blessings": [
+          "keen_edge",
+          "ricochet"
+        ],
+        "message": "Atravesse a Fenda para alcançar Galeria dos Nomes Perdidos."
+      }
+    },
+    "optional_artifact": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 2148064931,
+      "nextId": 71,
+      "state": {
+        "status": "playing",
+        "time": 0.005,
+        "roomIndex": 11,
+        "roomName": "Oficina do Arquiteto",
+        "roomKills": 3,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 136,
+        "journalIds": [
+          "watcher_oath",
+          "architect"
+        ],
+        "clearedRooms": [],
+        "ending": null,
+        "campaignComplete": false,
+        "architectArtifact": true,
+        "architectVisited": true,
+        "optionalKills": 3,
+        "returnRoom": {
+          "roomIndex": 0,
+          "mission": {
+            "echoRecovered": true,
+            "sealRestored": true,
+            "activated": [],
+            "runeIndex": 0
+          },
+          "props": [
+            {
+              "key": "cover_west",
+              "type": "cover",
+              "x": 820,
+              "y": 930,
+              "z": 0,
+              "radius": 40,
+              "height": 112,
+              "maxHp": 90,
+              "id": 1,
+              "hp": 36,
+              "state": "intact",
+              "timer": 0
+            },
+            {
+              "key": "cover_east",
+              "type": "cover",
+              "x": 1410,
+              "y": 1000,
+              "z": 0,
+              "radius": 44,
+              "height": 120,
+              "maxHp": 110,
+              "id": 2,
+              "hp": 110,
+              "state": "intact",
+              "timer": 0
+            },
+            {
+              "key": "hanging_brazier",
+              "type": "hanging",
+              "x": 1200,
+              "y": 800,
+              "z": 0,
+              "radius": 26,
+              "height": 185,
+              "maxHp": 24,
+              "dropHeight": 185,
+              "fallDuration": 0.8,
+              "damageRadius": 120,
+              "damageEnemy": 70,
+              "damagePlayer": 24,
+              "id": 3,
+              "hp": 24,
+              "state": "intact",
+              "timer": 0
+            }
+          ]
+        },
+        "wave": 1,
+        "kills": 20,
+        "totalEnemies": 170,
+        "waveEnemyTotal": 3,
+        "waveKills": 3,
+        "waveCleared": true,
+        "portalActive": true,
+        "player": {
+          "x": 1050,
+          "y": 850,
+          "z": 0,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 165,
+          "maxHp": 165,
+          "energy": 100,
+          "maxEnergy": 100,
+          "potions": 3,
+          "maxPotions": 3,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 100,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 0,
+            "y": -1
+          },
+          "anim": "idle",
+          "animTime": 0.004,
+          "attackTimer": 0,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 0,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0,
+          "attackDuration": 0,
+          "attackReleased": false,
+          "attackQueued": false,
+          "attackKind": "",
+          "attackFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 1050,
+            "y": 850,
+            "z": 0
+          }
+        },
+        "enemies": [
+          {
+            "id": 62,
+            "type": "sentinel",
+            "x": 440,
+            "y": 780,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 54,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": 0.7780753651705922,
+              "y": 0.6281709370184597
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": -1
+          },
+          {
+            "id": 63,
+            "type": "archer",
+            "x": 1730,
+            "y": 1020,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 46,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9998068764051345,
+              "y": -0.01965222361484294
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": 1
+          },
+          {
+            "id": 64,
+            "type": "warden",
+            "x": 1450,
+            "y": 820,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 37,
+            "hp": 0,
+            "maxHp": 410,
+            "bossId": "architect",
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 0,
+            "facing": {
+              "x": -0.9714833458859796,
+              "y": 0.23710779967386622
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": -1
+          }
+        ],
+        "mission": {
+          "echoRecovered": true,
+          "sealRestored": true,
+          "activated": [],
+          "runeIndex": 0
+        },
+        "projectiles": [],
+        "effects": [
+          {
+            "id": 65,
+            "type": "hit",
+            "x": 440,
+            "y": 780,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": 0.7780753651705922,
+              "y": 0.6281709370184597
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 66,
+            "type": "death",
+            "x": 440,
+            "y": 780,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": 0.7780753651705922,
+              "y": 0.6281709370184597
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 67,
+            "type": "hit",
+            "x": 1730,
+            "y": 1020,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9998068764051345,
+              "y": -0.01965222361484294
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 68,
+            "type": "death",
+            "x": 1730,
+            "y": 1020,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9998068764051345,
+              "y": -0.01965222361484294
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 69,
+            "type": "hit",
+            "x": 1450,
+            "y": 820,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9714833458859796,
+              "y": 0.23710779967386622
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 70,
+            "type": "death",
+            "x": 1450,
+            "y": 820,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9714833458859796,
+              "y": 0.23710779967386622
+            },
+            "color": "#74f7ff"
+          }
+        ],
+        "props": [
+          {
+            "key": "architect_pillar",
+            "type": "cover",
+            "x": 850,
+            "y": 830,
+            "z": 0,
+            "radius": 40,
+            "height": 120,
+            "maxHp": 110,
+            "id": 59,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "architect_slab",
+            "type": "cover",
+            "x": 1510,
+            "y": 1050,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 60,
+            "hp": 90,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "architect_stone",
+            "type": "hanging",
+            "x": 1180,
+            "y": 950,
+            "z": 0,
+            "radius": 26,
+            "height": 185,
+            "maxHp": 24,
+            "dropHeight": 185,
+            "fallDuration": 0.8,
+            "damageRadius": 120,
+            "damageEnemy": 70,
+            "damagePlayer": 24,
+            "id": 61,
+            "hp": 24,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [],
+        "blessingChoices": [],
+        "blessings": [
+          "keen_edge",
+          "ricochet"
+        ],
+        "message": "Retorne pela Fenda à sala que deixou."
+      }
+    },
+    "partial_runes": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 3979225761,
+      "nextId": 332,
+      "state": {
+        "status": "playing",
+        "time": 0.02100000000000001,
+        "roomIndex": 5,
+        "roomName": "Limiar dos Ecos",
+        "roomKills": 15,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 716,
+        "journalIds": [
+          "watcher_oath",
+          "architect",
+          "naev",
+          "forge_names",
+          "ilyra",
+          "sun_unbound"
+        ],
+        "clearedRooms": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "ending": null,
+        "campaignComplete": false,
+        "architectArtifact": true,
+        "architectVisited": true,
+        "optionalKills": 3,
+        "returnRoom": null,
+        "wave": 3,
+        "kills": 95,
+        "totalEnemies": 170,
+        "waveEnemyTotal": 6,
+        "waveKills": 6,
+        "waveCleared": true,
+        "portalActive": false,
+        "player": {
+          "x": 400,
+          "y": 820,
+          "z": 0,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 195,
+          "maxHp": 195,
+          "energy": 130,
+          "maxEnergy": 130,
+          "potions": 4,
+          "maxPotions": 4,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 100,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 0,
+            "y": -1
+          },
+          "anim": "idle",
+          "animTime": 0.02000000000000001,
+          "attackTimer": 0,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 0,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0,
+          "attackDuration": 0,
+          "attackReleased": false,
+          "attackQueued": false,
+          "attackKind": "",
+          "attackFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 400,
+            "y": 820,
+            "z": 0
+          }
+        },
+        "enemies": [
+          {
+            "id": 313,
+            "type": "sentinel",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 75,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": 1
+          },
+          {
+            "id": 314,
+            "type": "sentinel",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 75,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": -1
+          },
+          {
+            "id": 315,
+            "type": "archer",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 64,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": 1
+          },
+          {
+            "id": 316,
+            "type": "brute",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 31,
+            "hp": 0,
+            "maxHp": 158,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 62,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": -1
+          },
+          {
+            "id": 317,
+            "type": "sentinel",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 75,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": 1
+          },
+          {
+            "id": 318,
+            "type": "archer",
+            "x": 980,
+            "y": 1090,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 64,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9477937876704224,
+              "y": -0.3188838911788337
+            },
+            "state": "dead",
+            "timer": 0.699,
+            "animTime": 0.001,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.129,
+            "flankSign": -1
+          }
+        ],
+        "mission": {
+          "echoRecovered": false,
+          "sealRestored": false,
+          "activated": [],
+          "runeIndex": 1
+        },
+        "projectiles": [],
+        "effects": [
+          {
+            "id": 319,
+            "type": "hit",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 320,
+            "type": "death",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 321,
+            "type": "hit",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 322,
+            "type": "death",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 323,
+            "type": "hit",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 324,
+            "type": "death",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 325,
+            "type": "guard",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "ttl": 0.249,
+            "maxTtl": 0.25,
+            "radius": 40,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "color": "#edcb85"
+          },
+          {
+            "id": 326,
+            "type": "hit",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 327,
+            "type": "death",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 328,
+            "type": "hit",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 329,
+            "type": "death",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 330,
+            "type": "hit",
+            "x": 980,
+            "y": 1090,
+            "z": 0,
+            "ttl": 0.219,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9477937876704224,
+              "y": -0.3188838911788337
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 331,
+            "type": "death",
+            "x": 980,
+            "y": 1090,
+            "z": 0,
+            "ttl": 0.549,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9477937876704224,
+              "y": -0.3188838911788337
+            },
+            "color": "#74f7ff"
+          }
+        ],
+        "props": [
+          {
+            "key": "crypt_pillar",
+            "type": "cover",
+            "x": 820,
+            "y": 880,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 281,
+            "hp": 90,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "crypt_obelisk",
+            "type": "cover",
+            "x": 1450,
+            "y": 1040,
+            "z": 0,
+            "radius": 40,
+            "height": 112,
+            "maxHp": 90,
+            "id": 282,
+            "hp": 90,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [
+          {
+            "key": "echo_silence",
+            "x": 1190,
+            "y": 900,
+            "z": 0,
+            "radius": 88,
+            "period": 7,
+            "windup": 1,
+            "activeDuration": 0.2,
+            "damage": 17,
+            "enemyDamage": 34,
+            "color": "#bca2ff",
+            "id": 283,
+            "type": "floor",
+            "state": "idle",
+            "timer": 6.999,
+            "sourceId": 0,
+            "oneShot": false,
+            "triggered": false
+          }
+        ],
+        "blessingChoices": [],
+        "blessings": [
+          "keen_edge",
+          "ricochet",
+          "resilience",
+          "shadow_bleed",
+          "potion_master",
+          "blood_rush",
+          "cyan_surge",
+          "vigor",
+          "executioner",
+          "ember_edge",
+          "last_stand",
+          "deep_reserve"
+        ],
+        "message": "Lembre as runas na ordem: Lua, Maré, Nome."
+      }
+    },
+    "won": {
+      "version": 4,
+      "seed": 71029,
+      "rng": 751002368,
+      "nextId": 593,
+      "state": {
+        "status": "won",
+        "time": 0.04300000000000003,
+        "roomIndex": 10,
+        "roomName": "Trono do Nome Vazio",
+        "roomKills": 15,
+        "legacyCompleted": false,
+        "classId": "warrior",
+        "gender": "male",
+        "paletteId": "eclipse",
+        "corruption": 0,
+        "upgrades": {
+          "vitality": 0,
+          "power": 0,
+          "flasks": 0,
+          "slots": 0
+        },
+        "amulets": [],
+        "runId": "v4-fixture-71029",
+        "essenceEarned": 1708,
+        "journalIds": [
+          "watcher_oath",
+          "architect",
+          "naev",
+          "forge_names",
+          "ilyra",
+          "sun_unbound",
+          "three_runes",
+          "oren",
+          "veil_unbound",
+          "oath_bridge",
+          "memory_heart",
+          "eiran"
+        ],
+        "clearedRooms": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "ending": {
+          "id": "names_returned",
+          "title": "Os nomes voltaram",
+          "text": "A Fenda se fecha sem levar outra lembrança. Naev volta a vigiar a passagem. Ilyra acende um fogo que aquece; Oren planta um jardim onde cada pedra tem um nome. Eiran encontra, por fim, espaço para sua própria perda. O Andarilho parte levando o que escolheu guardar.",
+          "epilogue": "As cicatrizes da Fenda ainda podem ser revisitadas em Corrupção. Esta história chegou ao fim; os nomes permanecem."
+        },
+        "campaignComplete": true,
+        "architectArtifact": true,
+        "architectVisited": true,
+        "optionalKills": 3,
+        "returnRoom": null,
+        "wave": 3,
+        "kills": 170,
+        "totalEnemies": 170,
+        "waveEnemyTotal": 6,
+        "waveKills": 6,
+        "waveCleared": true,
+        "portalActive": true,
+        "player": {
+          "x": 1625,
+          "y": 556.25,
+          "z": 137.5,
+          "radius": 22,
+          "vz": 0,
+          "onGround": true,
+          "classId": "warrior",
+          "weapon": "sword",
+          "hp": 195,
+          "maxHp": 195,
+          "energy": 130,
+          "maxEnergy": 130,
+          "potions": 4,
+          "maxPotions": 4,
+          "shadow": false,
+          "shadowEssence": 100,
+          "maxShadowEssence": 100,
+          "fury": 100,
+          "maxFury": 100,
+          "furyTimer": 0,
+          "wardTimer": 0,
+          "dashBlastPending": false,
+          "facing": {
+            "x": 0,
+            "y": -1
+          },
+          "anim": "idle",
+          "animTime": 0.04200000000000003,
+          "attackTimer": 0,
+          "dashTimer": 0,
+          "invulnerable": 0,
+          "cooldowns": {
+            "dash": 0,
+            "special": 0,
+            "lightning": 0
+          },
+          "combo": 0,
+          "comboWindow": 0,
+          "attackElapsed": 0,
+          "attackDuration": 0,
+          "attackReleased": false,
+          "attackQueued": false,
+          "attackKind": "",
+          "attackFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "dashDirection": {
+            "x": 0,
+            "y": -1
+          },
+          "dashOrigin": {
+            "x": 0,
+            "y": -1
+          },
+          "jumpsUsed": 0,
+          "coyote": 0.11,
+          "jumpBuffer": 0,
+          "hurtTimer": 0,
+          "blocking": false,
+          "blockWasHeld": false,
+          "parryTimer": 0,
+          "lastSafe": {
+            "x": 1625,
+            "y": 556.25,
+            "z": 137.5
+          }
+        },
+        "enemies": [
+          {
+            "id": 573,
+            "type": "sentinel",
+            "x": 1735,
+            "y": 1030,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 82,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9995698641886204,
+              "y": -0.029327233179128227
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": 1
+          },
+          {
+            "id": 574,
+            "type": "sentinel",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 82,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": -1
+          },
+          {
+            "id": 575,
+            "type": "archer",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 21,
+            "hp": 0,
+            "maxHp": 70,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": 1
+          },
+          {
+            "id": 576,
+            "type": "brute",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "vz": 0,
+            "onGround": true,
+            "radius": 31,
+            "hp": 0,
+            "maxHp": 174,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 62,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": -1
+          },
+          {
+            "id": 577,
+            "type": "sentinel",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 22,
+            "hp": 0,
+            "maxHp": 82,
+            "bossId": null,
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": 1
+          },
+          {
+            "id": 578,
+            "type": "warden",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "vz": 0,
+            "onGround": true,
+            "radius": 37,
+            "hp": 0,
+            "maxHp": 944,
+            "bossId": "rift_sovereign",
+            "patternIndex": 0,
+            "slowTimer": 0,
+            "bleedTimer": 0,
+            "burnTimer": 3,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "state": "dead",
+            "timer": 0.697,
+            "animTime": 0.003,
+            "dead": true,
+            "shield": 0,
+            "maxShield": 0,
+            "phase": 1,
+            "attackKind": "",
+            "attackDirection": {
+              "x": 0,
+              "y": 1
+            },
+            "attackTarget": {
+              "x": 712.5,
+              "y": 1000,
+              "z": 0
+            },
+            "attackReleased": false,
+            "hurtTimer": 0.127,
+            "flankSign": -1
+          }
+        ],
+        "mission": {
+          "echoRecovered": true,
+          "sealRestored": true,
+          "activated": [],
+          "runeIndex": 0
+        },
+        "projectiles": [],
+        "effects": [
+          {
+            "id": 579,
+            "type": "hit",
+            "x": 1735,
+            "y": 1030,
+            "z": 0,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9995698641886204,
+              "y": -0.029327233179128227
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 580,
+            "type": "death",
+            "x": 1735,
+            "y": 1030,
+            "z": 0,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9995698641886204,
+              "y": -0.029327233179128227
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 581,
+            "type": "hit",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 582,
+            "type": "death",
+            "x": 1435,
+            "y": 720,
+            "z": 0,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9324278769390265,
+              "y": 0.36135613223934593
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 583,
+            "type": "hit",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 584,
+            "type": "death",
+            "x": 1405,
+            "y": 570,
+            "z": 137.5,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.8495453797486697,
+              "y": 0.5275155426598238
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 585,
+            "type": "guard",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "ttl": 0.247,
+            "maxTtl": 0.25,
+            "radius": 40,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "color": "#edcb85"
+          },
+          {
+            "id": 586,
+            "type": "hit",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 587,
+            "type": "death",
+            "x": 1770,
+            "y": 565,
+            "z": 137.5,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.9248138761545863,
+              "y": 0.3804198923189078
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 588,
+            "type": "hit",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 589,
+            "type": "death",
+            "x": 1010,
+            "y": 785,
+            "z": 0,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": -0.8104995919386556,
+              "y": 0.5857392008968435
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 590,
+            "type": "hit",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "ttl": 0.217,
+            "maxTtl": 0.22,
+            "radius": 24,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 591,
+            "type": "death",
+            "x": 450,
+            "y": 755,
+            "z": 0,
+            "ttl": 0.547,
+            "maxTtl": 0.55,
+            "radius": 52,
+            "facing": {
+              "x": 0.7310552682428689,
+              "y": 0.682318250360011
+            },
+            "color": "#74f7ff"
+          },
+          {
+            "id": 592,
+            "type": "portal",
+            "x": 1625,
+            "y": 556.25,
+            "z": 137.5,
+            "ttl": 1.5,
+            "maxTtl": 1.5,
+            "radius": 120,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "color": "#74f7ff"
+          }
+        ],
+        "props": [
+          {
+            "key": "throne_left",
+            "type": "cover",
+            "x": 450,
+            "y": 1000,
+            "z": 0,
+            "radius": 40,
+            "height": 120,
+            "maxHp": 110,
+            "id": 541,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          },
+          {
+            "key": "throne_right",
+            "type": "cover",
+            "x": 1690,
+            "y": 900,
+            "z": 0,
+            "radius": 40,
+            "height": 120,
+            "maxHp": 110,
+            "id": 542,
+            "hp": 110,
+            "state": "intact",
+            "timer": 0
+          }
+        ],
+        "hazards": [
+          {
+            "key": "throne_pulse",
+            "x": 1200,
+            "y": 1030,
+            "z": 0,
+            "radius": 105,
+            "period": 7,
+            "windup": 1,
+            "activeDuration": 0.2,
+            "damage": 24,
+            "enemyDamage": 48,
+            "color": "#ed9ed6",
+            "id": 543,
+            "type": "floor",
+            "state": "idle",
+            "timer": 6.996999999999999,
+            "sourceId": 0,
+            "oneShot": false,
+            "triggered": false
+          }
+        ],
+        "blessingChoices": [],
+        "blessings": [
+          "keen_edge",
+          "ricochet",
+          "resilience",
+          "shadow_bleed",
+          "potion_master",
+          "blood_rush",
+          "cyan_surge",
+          "vigor",
+          "executioner",
+          "ember_edge",
+          "last_stand",
+          "deep_reserve",
+          "fury_flow",
+          "frost_bite",
+          "arcane_reach",
+          "fleetfoot",
+          "double_cast",
+          "quicksilver",
+          "parry_lightning",
+          "lifesteal",
+          "shield_echo",
+          "explosive_dash"
+        ],
+        "message": "Os nomes voltaram"
+      }
+    }
+  }
+}

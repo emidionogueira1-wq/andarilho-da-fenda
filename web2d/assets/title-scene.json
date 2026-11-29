@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "illustration-puppet",
+  "coordinateSystem": "stage-pixels",
+  "stage": {"width": 1586, "height": 992},
+  "background": {
+    "file": "title-background.webp",
+    "width": 1585,
+    "height": 992,
+    "placement": {"x": 0, "y": 0, "width": 1586, "height": 992},
+    "containsHero": false
+  },
+  "hero": {
+    "file": "title-hero.webp",
+    "width": 1585,
+    "height": 992,
+    "placement": {"x": 0, "y": 0, "width": 1586, "height": 992},
+    "bounds": {"x": 472.3, "y": 11, "width": 1023.65, "height": 981},
+    "sourceBounds": {"x": 472, "y": 11, "width": 1023, "height": 981},
+    "sourceBoundsAlphaThreshold": 8,
+    "alpha": true,
+    "feetVisible": false,
+    "croppedAtBottom": true,
+    "registration": "full-frame; horizontal mapping 1586/1585; no extra crop or centering"
+  },
+  "rigid": {
+    "face": {"x": 1006, "y": 95, "width": 209, "height": 165},
+    "weapon": {
+      "pivot": {"x": 911, "y": 480},
+      "polygon": [[855,450],[951,446],[1009,640],[1101,656],[1505,980],[1444,983],[1001,790],[945,731],[791,629],[801,584],[923,626],[867,530]],
+      "maxRotationDegrees": 1.4,
+      "maxTranslation": 2,
+      "includes": ["forearm", "hand", "hilt", "guard", "blade"]
+    },
+    "base": {"x": 472, "y": 974, "width": 1024, "height": 18},
+    "root": {"x": 1110, "y": 990}
+  },
+  "deformation": {
+    "breath": {
+      "bounds": {"x": 1000, "y": 260, "width": 281, "height": 360},
+      "maxX": 2,
+      "maxY": 3,
+      "periodSeconds": 4.8
+    },
+    "hair": {
+      "bounds": {"x": 940, "y": 11, "width": 270, "height": 209},
+      "maxX": 3,
+      "maxY": 1.5,
+      "protectFace": true
+    },
+    "cape": {
+      "bounds": {"x": 472, "y": 440, "width": 529, "height": 552},
+      "maxX": 6,
+      "maxY": 3,
+      "lockShoulderAndBottom": true
+    }
+  },
+  "fallback": {"file": "title.webp", "swapOnlyAfterBothImagesDecoded": true},
+  "review": {
+    "backgroundHeroRemoved": true,
+    "foregroundAlphaVerified": true,
+    "losslessForegroundConversionVerified": true,
+    "pixelExactExtraction": false,
+    "newPoseFrames": false,
+    "notes": "Original identity, pose and large composition retained; generated edits contain small hair/cape line changes. Rigid regions are conservative manual protection zones inspected on the final asset, not anatomical segmentation masks. Keep face/ears and the complete hand/sword group rigid; preserve the original bottom crop."
+  }
+}

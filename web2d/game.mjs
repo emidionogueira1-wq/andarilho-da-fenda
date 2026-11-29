@@ -1,27 +1,31 @@
-import { Dungeon, WORLD, getRoomDefinition, getMissionView, getMissionTargets, floorAt } from './engine.mjs';
+import { Dungeon, WORLD, BLESSINGS, getRoomDefinition, getMissionView, getMissionTargets, floorAt } from './engine.mjs';
 import * as Catalog from './campaign.mjs';
 import { PROFILE_KEY, createProfile, normalizeProfile, buyUpgrade, customizeProfile, toggleAmulet, settleRun, mergeDiscoveries, optionsForRun } from './profile.mjs';
 import { createCampaignUI } from './campaign-ui.mjs';
-import { createHeroPaletteCache, drawCampaignHero, drawCampaignBoss, drawHazards, drawCampaignProjectile, drawCampaignObjective } from './campaign-renderer.mjs';
+import { createHeroPaletteCache, drawCampaignHero, drawCampaignBoss, drawHazards, drawCampaignProjectile, drawCampaignObjective, drawHeroCastGround } from './campaign-renderer.mjs';
 import { InputController } from './input.mjs';
+import { TouchControls } from './touch-controls.mjs';
+import { createTitleScene } from './title-scene.mjs';
 import { RiftAudio } from './audio.mjs';
 import { MotionAnimator } from './animation.mjs';
 import { renderBlessingChoices } from './blessing-ui.mjs';
 import { drawFissure, drawMagicWave, drawMagicSlash, drawRunicLightning, drawRunicChain } from './magic-fx.mjs';
 import { drawEnvironmentProp, drawEnvironmentGround } from './environment-renderer.mjs';
 
-const VERSION = '1.0.0-campaign';
+const VERSION = '1.1.0';
 const ROOM_SCALE = WORLD.width / 1600;
 const SAVE_KEY = 'andarilho_fenda_2d_v1';
 const AUDIO_KEY = 'andarilho.2d.audio.v1';
 const $ = id => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d', { alpha: false });
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = motionPreference.matches;
+motionPreference.addEventListener?.('change',event=>{reducedMotion=event.matches;});
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const TAU = Math.PI * 2;
 const art = {};
-let sprites, motionSprites, environmentSprites, campaignSprites, bossSprites, animator, input, audio, campaignUI;
+let sprites, motionSprites, environmentSprites, campaignSprites, bossSprites, animator, input, audio, campaignUI, touch, titleScene;
 const heroPalettes={};
 let profile=createProfile(Catalog), terminalReward=0;
 let game = new Dungeon();
@@ -92,19 +96,23 @@ function updateContinue() {
 }
 
 function resize() {
-  w = innerWidth; h = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  w = Math.round(window.visualViewport?.width || innerWidth);
+  h = Math.round(window.visualViewport?.height || innerHeight);
+  dpr = Math.min(devicePixelRatio || 1, touch?.enabled ? 1.6 : 2);
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
   // Keep the character at the approved on-screen size. The larger room is
   // explored with a following camera, instead of shrinking everyone to fit.
   camera.scale = Math.max(w / 1600, h / 1000);
   updateCamera(1, true);
+  titleScene?.resize(w,h,Math.min(dpr,1.5));
+  input?.clear();
 }
 function updateCamera(dt, snap = false) {
   const s = camera.scale;
   const p = game.state.player;
   const targetX = clamp(w * .5 - p.x * s, Math.min(0, w - WORLD.width * s), 0);
-  const targetY = clamp(h * .62 - (p.y - Math.min(p.z, 70)) * s, Math.min(0, h - WORLD.height * s), 0);
+  const targetY = clamp(h * (touch?.enabled ? .55 : .62) - (p.y - Math.min(p.z, 70)) * s, Math.min(0, h - WORLD.height * s), 0);
   const f = snap ? 1 : 1 - Math.exp(-6 * dt);
   camera.x += (targetX - camera.x) * f;
   camera.y += (targetY - camera.y) * f;
@@ -124,6 +132,25 @@ function imageLoad(name, url) {
   });
 }
 
+async function loadTitleScene() {
+  const titleCanvas=$('title-character');if(!titleCanvas)return;
+  try {
+    const [backgroundImage,heroImage,metadata]=await Promise.all([
+      imageLoad('titleBackground','./assets/title-background.webp'),
+      imageLoad('titleHero','./assets/title-hero.webp'),
+      fetch('./assets/title-scene.json').then(response=>{
+        if(!response.ok)throw new Error('Registro da animação de abertura indisponível.');
+        return response.json();
+      }),
+    ]);
+    titleScene=createTitleScene({canvas:titleCanvas,backgroundImage,heroImage,metadata});
+    titleScene.resize(w,h,Math.min(dpr,1.5));
+  } catch(error) {
+    // A decorative asset must never prevent loading the playable campaign.
+    console.warn('A abertura mantém sua ilustração estática.',error.message);
+  }
+}
+
 function closePanels() {
   ['pause-panel','controls-panel','settings-panel','journal-panel','blessing-panel','result-panel'].forEach(id => show(id, false));
   campaignUI?.close();
@@ -136,7 +163,7 @@ function openPanel(name) {
   closePanels(); overlay = name;
   if(name==='journal'||name==='map'){
     profile=mergeDiscoveries(profile,game.state,Catalog);
-    if(name==='journal')campaignUI.renderJournal(profile,Catalog);
+    if(name==='journal')campaignUI.renderJournal(profile,Catalog,{blessings:game.state.blessings.map(id=>BLESSINGS[id]).filter(Boolean)});
     else campaignUI.renderMap(game.state,Catalog,{profile});
     input?.clear();return;
   }
@@ -159,7 +186,29 @@ function togglePause() {
   if (['controls','settings','journal','map'].includes(overlay)) { closeAuxiliary(); return; }
   if (game.state.status === 'playing') {
     game.pause(); persist(); overlay = 'pause'; show('pause-panel', true); $('resume-button')?.focus();
-  } else if (game.state.status === 'paused') { closePanels(); game.resume(); focusCanvas(); }
+  } else if (game.state.status === 'paused'&&!touch?.portraitBlocked) { closePanels(); game.resume(); focusCanvas(); }
+}
+function pauseForOrientation({blocked}) {
+  input?.clear();
+  if(blocked&&inGame&&game.state.status==='playing') {
+    game.pause();persist();overlay='pause';show('pause-panel',true);
+  }
+}
+function pauseForTouch() {
+  if(inGame&&game.state.status==='playing'&&!overlay) {
+    input?.clear();game.pause();persist();overlay='pause';show('pause-panel',true);
+  }
+}
+function syncTouchControls() {
+  if(!touch)return;
+  const s=game.state,p=s.player,heroClass=Catalog.getClassDefinition(s.classId),mission=getMissionView(s);
+  touch.setState({
+    active:inGame,playing:loaded&&inGame&&s.status==='playing'&&!overlay,
+    player:p,classDefinition:heroClass,canInteract:mission.canInteract,
+    interactionLabel:mission.canInteract?`${mission.target.action} ${mission.target.name}`:'Interagir',
+    costs:{special:Math.max(0,heroClass.special.cost-(s.blessings.includes('keen_edge')?10:0)),lightning:heroClass.secondary.cost},
+  });
+  if(touch.portraitBlocked&&inGame&&s.status==='playing')pauseForOrientation({blocked:true});
 }
 function openHub(message='') {
   if(inGame){game.pause();persist();}
@@ -232,7 +281,8 @@ function begin(continuing = false) {
   game.start(); animator.reset(game.state); updateCamera(1, true); focusCanvas();
   window.__andarilhoReady = true;
   subtitle(continuing ? 'A Fenda se lembra. Sua incursão continua.' : 'Vael en na.\nUm nome lembrado ainda encontra o caminho de volta.', 6);
-  if (!continuing) toast('Ataque J / X · Poder E / Y · Magia R / RT · Suprema T / R3', 7);
+  if (!continuing) toast(touch?.enabled?'Mova à esquerda. Segure Ataque; arraste para mirar.':'Ataque J / X · Poder E / Y · Magia R / RT · Suprema T / R3', 7);
+  syncTouchControls();
   persist();
 }
 function titleScreen() {
@@ -287,13 +337,18 @@ function bindUI() {
   } catch {}
   settingsChanged();
   addEventListener('resize', resize);
+  window.visualViewport?.addEventListener('resize',resize);
   addEventListener('blur', () => {
     input.clear();
     if (inGame && game.state.status === 'playing') { game.pause(); persist(); overlay = 'pause'; show('pause-panel', true); }
   });
   document.addEventListener('visibilitychange', () => {
     // RiftAudio owns visibility/focus suspension and resumption.
-    if (document.hidden) { input.clear(); persist(); }
+    if (document.hidden) {
+      input.clear();
+      if(inGame&&game.state.status==='playing'){game.pause();overlay='pause';show('pause-panel',true);}
+      persist();
+    }
   });
   addEventListener('pagehide', persist);
 }
@@ -335,7 +390,9 @@ function processEvents() {
     if (e.type === 'shadow') toast(e.active ? 'Sombra invocada: recupera 2 de vida por segundo enquanto houver essência.' : 'Sombra recolhida. Sua reserva volta a se recompor.');
     if (e.type === 'shadow_empty') toast('A Sombra precisa descansar.');
     if (e.type === 'denied') toast(e.message || 'Aguarde a energia se recuperar.', 2);
-    if (e.type === 'wave_start') { toast(`Onda ${e.wave} · ${e.count} adversários`, 3); persist(); }
+    if (e.type === 'wave_start') {
+      toast(e.title&&e.intent?`${e.title} · ${e.intent}`:`Onda ${e.wave} · ${e.count} adversários`,5);persist();
+    }
     if (e.type === 'prop_hit') spawnParticles(e.x,e.y,e.z,'#b8b29d',8,80);
     if (e.type === 'prop_break') {
       spawnParticles(e.x,e.y,e.z,'#bcb19a',e.impact?36:24,e.impact?180:140); shake=Math.max(shake,e.impact?6:3); persist();
@@ -354,6 +411,10 @@ function processEvents() {
     if (e.type === 'artifact_obtained') {spawnParticles(e.x,e.y,e.z,'#d6a5ff',40,90);subtitle('A obra do Arquiteto fortalece sua vida, seus passos e o alcance da magia.',8);persist();}
     if (['objective_complete','rune_activated','rune_reset','mechanism_activated'].includes(e.type)) {if(e.text)toast(e.text,5);persist();}
     if (e.type === 'blessing' || e.type === 'blessing_chosen') persist();
+    if(e.type==='blessing_chosen'){
+      const boon=BLESSINGS[e.id||e.blessingId];
+      if(boon)toast(`${boon.name} · ${boon.howToUse||boon.description}`,7);
+    }
     if (e.type === 'mission_update' && e.text && game.state.status === 'playing') toast(e.text, 6);
     if (e.type === 'echo_recovered' || e.type === 'seal_restored') {
       spawnParticles(e.x,e.y,e.z,e.type === 'echo_recovered' ? '#c6b0ff' : '#99ffdc',32,80);
@@ -415,7 +476,7 @@ function updateUI() {
       nearby?.type==='gate'?'O portão está preso às duas âncoras da sala':
       nearby?.type==='cover'?'Cobertura de pedra · bloqueia golpes e projéteis; pode ser destruída':'';
     hint.hidden = (!mission.canInteract && !tip) || s.status !== 'playing';
-    hint.textContent = mission.canInteract ? `F / direcional ↑ · ${mission.target.action} ${mission.target.name}` : tip;
+    hint.textContent = mission.canInteract ? `${touch?.enabled?'Toque em Interagir':'F / direcional ↑'} · ${mission.target.action} ${mission.target.name}` : tip;
   }
   if ($('shadow-fill')) $('shadow-fill').style.width = `${p.shadowEssence / p.maxShadowEssence * 100}%`;
   if ($('shadow-state')) $('shadow-state').textContent = p.shadow ? 'Sombra invocada' : 'Sombra recolhida';
@@ -432,6 +493,8 @@ function updateUI() {
     const key = s.blessingChoices.map(c => c.id).join(',');
     if (rewardKey !== key) {
       rewardKey = key; closePanels(); overlay = 'blessing'; show('toast',false);
+      if($('blessing-title'))$('blessing-title').textContent=s.blessingContext?.title||'Uma memória fortalece sua travessia';
+      if($('blessing-intro'))$('blessing-intro').textContent=s.blessingContext?.reason||'Escolha o poder que combina com sua maneira de lutar. Ele acompanha esta incursão.';
       const target = $('blessing-options');
       renderBlessingChoices(target, s.blessingChoices, id => {
         if (!game.chooseBlessing(id)) return false;
@@ -461,7 +524,7 @@ function shadow(a, size = 35, opacity = .5) {
 }
 function actorSprite(a, hero = false, alpha = 1, ghost = false, savedPose = null) {
   const pose = savedPose || animator.pose(a,hero);
-  if(hero&&drawCampaignHero(ctx,a,pose,game.state,{manifest:campaignSprites,images:heroPalettes,time:clock,alpha,ghost}))return;
+  if(hero&&drawCampaignHero(ctx,a,pose,game.state,{manifest:campaignSprites,images:heroPalettes,time:clock,alpha,ghost,reducedMotion}))return;
   if(!hero&&drawCampaignBoss(ctx,a,pose,{manifest:bossSprites,image:art.campaignBosses,time:clock}))return;
   const meta = pose.source === 'animation' ? motionSprites.atlases[pose.atlas] : sprites[pose.atlas];
   const frame = meta?.frames[pose.index];
@@ -469,28 +532,78 @@ function actorSprite(a, hero = false, alpha = 1, ghost = false, savedPose = null
   const [sx,sy,sw,sh]=frame.rect;
   const factor=(hero ? .62 : ({sentinel:.79,archer:.82,brute:1.05,warden:1.17}[a.type]||.8))*pose.scale;
   ctx.save();ctx.translate(a.x,a.y-a.z);ctx.scale(pose.mirror,1);
+  if(!hero&&pose.presentation?.body){
+    const body=pose.presentation.body,motion=reducedMotion ? .2 : 1;
+    ctx.rotate(body.rotation*motion);ctx.scale(1+(body.scaleX-1)*motion,1+(body.scaleY-1)*motion);
+  }
   ctx.globalAlpha=alpha;
   if(a.dead){ctx.globalAlpha*=clamp(a.timer/.5,0,.6);}
   if(ghost){ctx.globalAlpha*=.23;ctx.shadowColor='#6fffe7';ctx.shadowBlur=18;}
   else if(hero){ctx.shadowColor='#58d7d3';ctx.shadowBlur=5;}
   if(hero && a.hurtTimer>0 && Math.floor(clock*35)%2===0)ctx.globalAlpha*=.5;
-  if(!hero && a.hurtTimer>0)ctx.filter='brightness(1.7)';
+  if(!hero){
+    const tint={charger:'sepia(.24) saturate(1.12)',hexer:'hue-rotate(26deg) saturate(1.2)',cantor:'hue-rotate(290deg) saturate(.8)'}[a.role]||'';
+    ctx.filter=`${tint} ${a.hurtTimer>0?'brightness(1.7)':''}`.trim()||'none';
+  }
   ctx.drawImage(art[pose.atlas],sx,sy,sw,sh,-frame.anchorX*factor,-frame.footY*factor,sw*factor,sh*factor);
   ctx.restore();
+  if(!hero&&a.supportShield>0){
+    ctx.save();ctx.strokeStyle='#a5e6c3';ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(a.x,a.y-a.z-72,44,76,0,0,TAU);ctx.stroke();
+    ctx.globalAlpha=.24;ctx.beginPath();ctx.ellipse(a.x,a.y-a.z,46,12,0,0,TAU);ctx.stroke();ctx.restore();
+  }
 }
 function healthBar(a) {
-  if (a.dead || (a.hp === a.maxHp && a.state !== 'windup' && a.type !== 'warden')) return;
+  if (a.dead || (a.hp === a.maxHp && a.state !== 'windup' && a.type !== 'warden'&&!a.supportShield)) return;
   const size=a.type==='warden'?100:48;
   const height=a.bossId?({forge_keeper:235,veil_weaver:235,rift_sovereign:250,architect:245}[a.bossId]||224):({sentinel:150,archer:150,brute:168,warden:224}[a.type]||150);
   const x=a.x-size/2, y=a.y-a.z-height-12;
   ctx.fillStyle='#07121cdd';ctx.fillRect(x-2,y-2,size+4,8);
   ctx.fillStyle=a.type==='warden'?'#c49afa':'#cc7286';ctx.fillRect(x,y,size*a.hp/a.maxHp,4);
   if(a.type==='brute'&&a.shield>0){ctx.fillStyle='#d6ba72';ctx.fillRect(x,y+6,size*a.shield/a.maxShield,2);}
+  if(a.supportShield>0){ctx.fillStyle='#a5e6c3';ctx.fillRect(x,y+9,size*clamp(a.supportShield/18,0,1),2);}
+  if(a.state==='windup'&&!a.bossId&&a.role){
+    const names={duelist:'Duelista',charger:'Rompedor',marksman:'Atirador',hexer:'Gravador',cantor:'Cantor',bulwark:'Baluarte'};
+    ctx.save();ctx.font='15px Georgia';ctx.textAlign='center';ctx.fillStyle='#09151fee';
+    const name=names[a.role]||'',width=ctx.measureText(name).width+14;
+    ctx.fillRect(a.x-width/2,y-23,width,20);ctx.fillStyle=a.role==='cantor'?'#b1e4c9':a.role==='hexer'?'#d7b4f6':'#eed5ad';
+    ctx.fillText(name,a.x,y-8);ctx.restore();
+  }
 }
 function drawTelegraph(a) {
   if(a.state!=='windup')return;
   const dir=a.attackDirection||a.facing;const angle=Math.atan2(dir.y,dir.x);
-  const y=a.y-a.z; const radius={sentinel:88,brute:110,warden:138,archer:50}[a.type]||75;
+  const y=a.y-a.z; const radius=a.attackKind==='bolt'?50:a.attackRange||({sentinel:88,brute:110,warden:138,archer:50}[a.type]||75);
+  const target=a.attackTarget||a,progress=clamp(1-a.timer/(a.attackWindup||1),0,1);
+  if(a.attackKind==='charge'){
+    ctx.save();ctx.translate(a.x,y);ctx.rotate(angle);
+    const width=a.attackRadius||28,length=radius;
+    ctx.fillStyle='#ef9a6824';ctx.strokeStyle='#ffc38b';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(0,-width);ctx.lineTo(length-width,-width);ctx.lineTo(length,0);ctx.lineTo(length-width,width);ctx.lineTo(0,width);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffd09a';ctx.globalAlpha=.3+progress*.6;
+    ctx.beginPath();ctx.moveTo(length*progress-18,-10);ctx.lineTo(length*progress,0);ctx.lineTo(length*progress-18,10);ctx.fill();ctx.restore();return;
+  }
+  if(['hex','forge_marks','veil_marks','architect_marks'].includes(a.attackKind)){
+    const r=a.attackKind==='hex'?a.attackRadius:(a.attackKind==='veil_marks'?115:85),tx=target.x,ty=target.y-(floorAt(target.x,target.y)??target.z);
+    ctx.save();ctx.strokeStyle='#d1a8f4';ctx.lineWidth=2.5;
+    ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(a.x,y-58);ctx.quadraticCurveTo((a.x+tx)/2,Math.min(y,ty)-95,tx,ty);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ba80dd13';ctx.beginPath();ctx.arc(tx,ty,r,0,TAU);ctx.fill();ctx.stroke();
+    ctx.lineWidth=4;ctx.beginPath();ctx.arc(tx,ty,r-7,-Math.PI/2,-Math.PI/2+progress*TAU);ctx.stroke();ctx.restore();return;
+  }
+  if(a.attackKind==='ward'){
+    ctx.save();ctx.strokeStyle='#a5e6c3';ctx.lineWidth=2.2;ctx.globalAlpha=.6+progress*.4;
+    ctx.beginPath();ctx.ellipse(a.x,y-58,24+progress*13,38+progress*18,0,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(a.x,y-110);ctx.lineTo(a.x-9,y-97);ctx.lineTo(a.x,y-84);ctx.lineTo(a.x+9,y-97);ctx.closePath();ctx.stroke();ctx.restore();return;
+  }
+  if(['void_ring','radial','fan','veil_cross'].includes(a.attackKind)){
+    ctx.save();ctx.translate(a.x,y-40);ctx.strokeStyle='#d1a9f2';ctx.lineWidth=2;ctx.globalAlpha=.5+progress*.4;
+    const count=(a.phase===2?12:8)+(game.state.corruption>=3?2:0);
+    const angles=a.attackKind==='void_ring'?Array.from({length:count},(_,i)=>i*TAU/count):
+      a.attackKind==='veil_cross'?(a.phase===2?[-.5,-.25,0,.25,.5,Math.PI-.2,Math.PI+.2]:[-.32,0,.32,Math.PI]):
+      a.attackKind==='radial'?[-.48,-.24,0,.24,.48]:[-.19,0,.19];
+    for(const offset of angles){const a2=angle+offset;ctx.beginPath();ctx.moveTo(Math.cos(a2)*25,Math.sin(a2)*25);ctx.lineTo(Math.cos(a2)*145,Math.sin(a2)*145);ctx.stroke();}
+    ctx.restore();return;
+  }
   const spread=a.type==='warden'?Math.acos(-.1):a.type==='archer'?.25:Math.acos(.35);
   ctx.save();ctx.translate(a.x,y);ctx.rotate(angle);
   ctx.fillStyle='#e3a45425';ctx.strokeStyle='#f0bd77';ctx.lineWidth=2.5;
@@ -498,7 +611,16 @@ function drawTelegraph(a) {
   ctx.restore();
   if(a.type==='archer'){
     ctx.save();ctx.setLineDash([9,9]);ctx.strokeStyle='#ba8aec77';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(a.x,a.y-a.z-60);ctx.lineTo(a.attackTarget.x,a.attackTarget.y-a.attackTarget.z-42);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.moveTo(a.x,a.y-a.z-60);ctx.lineTo(target.x,target.y-target.z-42);ctx.stroke();ctx.restore();
+  }
+}
+function drawHazardWarnings() {
+  for(const hazard of game.state.hazards||[]){
+    if(hazard.state!=='warning')continue;
+    const progress=clamp(1-hazard.timer/(hazard.windup||1),0,1);
+    ctx.save();ctx.strokeStyle=hazard.color||'#efad91';ctx.lineWidth=2;ctx.globalAlpha=.7;
+    ctx.beginPath();ctx.arc(hazard.x,hazard.y-hazard.z,hazard.radius,0,TAU);ctx.stroke();
+    ctx.lineWidth=4;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(hazard.x,hazard.y-hazard.z,hazard.radius-6,-Math.PI/2,-Math.PI/2+progress*TAU);ctx.stroke();ctx.restore();
   }
 }
 function drawBolt(p) {
@@ -517,6 +639,11 @@ function drawSpirit(p) {
 function drawEffects() {
   for(const e of game.state.effects){
     if(e.type==='lightning_chain'){drawRunicChain(ctx,e,clock,{reducedMotion});continue;}
+    if(e.type==='ward_link'&&e.to){
+      ctx.save();ctx.globalAlpha=clamp(e.ttl/e.maxTtl,0,1)*.75;ctx.strokeStyle='#b5eccd';ctx.lineWidth=2.5;
+      const from=e.from||e,to=e.to;ctx.beginPath();ctx.moveTo(from.x,from.y-from.z-65);
+      ctx.bezierCurveTo(from.x,from.y-from.z-125,to.x,to.y-to.z-140,to.x,to.y-to.z-70);ctx.stroke();ctx.restore();continue;
+    }
     if(['dash','hit','hurt','death'].includes(e.type))continue;
     const t=1-e.ttl/e.maxTtl, r=e.radius*(.3+t*.7);
     ctx.save();ctx.globalAlpha=(1-t)*.7;ctx.strokeStyle=e.color||'#8ef7e8';ctx.lineWidth=e.type==='parry'?4:2;
@@ -592,8 +719,8 @@ function ambient() {
   }ctx.globalAlpha=1;
 }
 function render(dt) {
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#061019';ctx.fillRect(0,0,w,h);
   if(!loaded||!inGame)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#061019';ctx.fillRect(0,0,w,h);
   updateCamera(dt);
   const j=reducedMotion?0:shake; const sx=(Math.random()-.5)*j,sy=(Math.random()-.5)*j;
   ctx.translate(camera.x+sx,camera.y+sy);ctx.scale(camera.scale,camera.scale);
@@ -608,7 +735,7 @@ function render(dt) {
   drawEnvironmentGround(ctx,game.state.props||[],clock,{reducedMotion});
   drawHazards(ctx,game.state.hazards,clock,{reducedMotion});
   const p=game.state.player;
-  for(const e of game.state.enemies)drawTelegraph(e);
+  drawHeroCastGround(ctx,p,game.state,{time:clock,reducedMotion});
   if(game.state.status==='playing'&&p.dashTimer>0&&clock-lastGhost>.025){lastGhost=clock;ghosts.push({ actor:{...p,facing:{...p.facing},attackFacing:{...p.attackFacing}},pose:animator.pose(p,true),life:.2 });}
   for(const g of ghosts)actorSprite(g.actor,true,g.life/.2,true,g.pose);
   const actors=[...game.state.enemies.filter(e=>!e.dead),{...p,isHero:true},...missionProps(),
@@ -630,6 +757,9 @@ function render(dt) {
     else drawBolt(projectile);
   }
   drawEffects();
+  // Enemy intent stays legible above the player's magical trails and bursts.
+  for(const e of game.state.enemies)drawTelegraph(e);
+  drawHazardWarnings();
   for(const q of particles){ctx.globalAlpha=clamp(q.life/q.maxLife,0,1);ctx.fillStyle=q.color;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size);}ctx.globalAlpha=1;
   ctx.font='bold 20px Georgia';ctx.textAlign='center';
   for(const n of numbers){ctx.globalAlpha=clamp(n.life*2,0,1);ctx.fillStyle='#071822';ctx.fillText(n.text,n.x+1,n.y+1);ctx.fillStyle=n.color;ctx.fillText(n.text,n.x,n.y);}ctx.globalAlpha=1;
@@ -640,9 +770,10 @@ function render(dt) {
 function animate(now) {
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clock+=dt;
   if(loaded){
+    syncTouchControls();
     input.setPlayerPosition?.(game.state.player);
     const command=input.read();
-    if(inGame&&game.state.status==='playing'){
+    if(inGame&&game.state.status==='playing'&&!touch?.portraitBlocked){
       game.tick(dt,command);animator.update(game.state,dt);
     }
     processEvents();
@@ -659,15 +790,21 @@ function animate(now) {
   shake=Math.max(0,shake-dt*35);
   if(clock>toastUntil)show('toast',false);
   if(clock>subtitleUntil)show('subtitle',false);
-  render(dt);requestAnimationFrame(animate);
+  render(dt);
+  titleScene?.render(clock,{visible:!inGame&&!overlay&&!document.hidden&&document.hasFocus(),reducedMotion});
+  requestAnimationFrame(animate);
 }
 
 async function boot() {
   if(!ctx)throw new Error('Este navegador não disponibilizou Canvas 2D.');
   audio=new RiftAudio();input=new InputController(canvas,toWorld);input.onPause=togglePause;
+  touch=new TouchControls({root:$('touch-controls'),onPause:pauseForTouch,onOrientationChange:pauseForOrientation,
+    onGesture:()=>{input.lastDevice='touch';input.pointerActive=false;activateAudio();}});
+  input.setTouchSource(touch);
   profile=readProfile();setupCampaignUI();
   window.__riftGameAudio=()=>audio.getCaptureStream?.();
   bindUI();resize();saved=readSave();updateContinue();
+  void loadTitleScene();
   const metadata=fetch('./assets/sprites.json').then(r=>{if(!r.ok)throw new Error('Metadados da arte indisponíveis.');return r.json();});
   const motionMetadata=fetch('./assets/animation-atlases.json').then(r=>{if(!r.ok)throw new Error('Metadados da animação indisponíveis.');return r.json();});
   const environmentMetadata=fetch('./assets/environment-props.json').then(r=>{if(!r.ok)throw new Error('Metadados do cenário indisponíveis.');return r.json();});

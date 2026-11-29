@@ -1,6 +1,7 @@
 // Campaign presentation. All ranges, targeting and damage come from the engine.
 // Illustrated bodies are raster atlases; equipment is attached vector artwork.
 import {getClassDefinition, getPaletteDefinition} from './campaign.mjs';
+import {sampleHeroAction} from './animation.mjs';
 
 const TAU=Math.PI*2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -35,6 +36,7 @@ export function createHeroPaletteCache(image,palettes){
 }
 
 export function campaignFrameIndex(pose){
+  if(Number.isInteger(pose.campaignIndex))return clamp(pose.campaignIndex,0,19);
   if(pose.clip==='hero_run')return clamp(pose.frameIndex||0,0,7);
   if(pose.clip==='hero_jump')return 16+clamp(pose.frameIndex||0,0,3);
   if(pose.clip==='hero_idle')return 8;
@@ -52,11 +54,12 @@ function polygon(c,points,fill,stroke='#080f1d',width=1.7){
 function line(c,points,color,width=2){
   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
-export function drawClassWeapon(c,weapon,palette,{attacking=false,guarding=false,time=0,progress=0}={}){
+export function drawClassWeapon(c,weapon,palette,{attacking=false,guarding=false,time=0,progress=0,action=null,reducedMotion=false}={}){
   const glow=palette.rune,metal=palette.metal;
+  const gesture=action?.weapon;
   c.save();c.lineCap='round';c.lineJoin='round';
   if(weapon==='sword'){
-    c.rotate(attacking?-.95+progress*1.8:1.95);
+    c.rotate(gesture?.rotation??(attacking?-.95+progress*1.8:1.95));
     polygon(c,[[-5,8],[5,8],[4,-17],[0,-21],[-4,-17]],'#3b303b');
     polygon(c,[[-4,-18],[-6,-79],[0,-101],[7,-79],[4,-18]],'#a7bbc7');
     polygon(c,[[0,-96],[0,-21],[4,-24],[5,-78]],'#527a87',null);
@@ -67,36 +70,38 @@ export function drawClassWeapon(c,weapon,palette,{attacking=false,guarding=false
     c.shadowColor=glow;c.shadowBlur=7;line(c,[[0,-79],[-2,-69],[2,-62],[-1,-52],[2,-42]],glow,1.7);
     c.shadowBlur=0;
   }else if(weapon==='hammer'){
-    c.rotate(attacking?-.6+progress*2:.3);
+    // The shield keeps its guard silhouette while the hammer swings separately.
+    c.save();c.translate(-38+(gesture?.shieldReach||0),10);c.rotate(guarding?-.08:-.2);
+    polygon(c,[[-22,-37],[0,-48],[25,-37],[22,9],[0,28],[-21,10]],'#3d5864');
+    polygon(c,[[-15,-32],[0,-40],[17,-32],[14,5],[0,18],[-14,5]],'#142632',metal,2);
+    line(c,[[0,-31],[0,11],[-9,-2],[0,-12],[9,-2]],glow,2);c.restore();
+    c.rotate(gesture?.rotation??(attacking?-.6+progress*2:.3));
     polygon(c,[[-4,15],[4,15],[4,-59],[-4,-59]],'#5f4e41');
     polygon(c,[[-21,-56],[-24,-80],[-13,-89],[18,-87],[27,-78],[23,-58],[12,-52]],metal);
     polygon(c,[[-16,-78],[15,-78],[19,-63],[-15,-65]],'#364b5b');
     line(c,[[-10,-72],[0,-65],[10,-72]],glow,2.5);
-    c.rotate(guarding?-.2:-.4);c.translate(-37,-12);
-    polygon(c,[[-22,-37],[0,-48],[25,-37],[22,9],[0,28],[-21,10]],'#3d5864');
-    polygon(c,[[-15,-32],[0,-40],[17,-32],[14,5],[0,18],[-14,5]],'#142632',metal,2);
-    line(c,[[0,-31],[0,11],[-9,-2],[0,-12],[9,-2]],glow,2);
   }else if(weapon==='bow'){
-    c.rotate(-.15);
+    c.rotate(gesture?.rotation??-.15);
     c.strokeStyle='#080f1d';c.lineWidth=9;c.beginPath();c.moveTo(-7,-55);c.bezierCurveTo(38,-42,43,22,-7,39);c.stroke();
     c.strokeStyle=metal;c.lineWidth=5;c.stroke();
     c.shadowColor=glow;c.shadowBlur=6;c.strokeStyle=glow;c.lineWidth=1.3;
-    c.beginPath();c.moveTo(-7,-55);c.lineTo(attacking?-18:-4,-6);c.lineTo(-7,39);c.stroke();
-    line(c,[[-27,-6],[42,-6]],glow,2);polygon(c,[[42,-6],[29,-12],[32,-6],[29,0]],glow,null);
+    c.beginPath();c.moveTo(-7,-55);c.lineTo(gesture?-4-14*gesture.pull:attacking?-18:-4,-6);c.lineTo(-7,39);c.stroke();
+    if(!gesture||gesture.loaded){line(c,[[-27,-6],[42,-6]],glow,2);polygon(c,[[42,-6],[29,-12],[32,-6],[29,0]],glow,null);}
   }else if(weapon==='staff'){
-    c.rotate(.13);polygon(c,[[-3,40],[4,40],[5,-70],[-3,-70]],metal);
+    c.rotate(gesture?.rotation??.13);polygon(c,[[-3,40],[4,40],[5,-70],[-3,-70]],metal);
     polygon(c,[[-17,-68],[-15,-82],[-7,-96],[0,-87],[10,-96],[19,-82],[15,-67],[0,-57]],'#384a62',metal,2);
-    c.shadowColor=glow;c.shadowBlur=12;polygon(c,[[0,-91],[-8,-76],[0,-63],[9,-77]],glow,'#263247',1.4);
+    c.shadowColor=glow;c.shadowBlur=8+(gesture?.charge||0)*6;polygon(c,[[0,-91],[-8,-76],[0,-63],[9,-77]],glow,'#263247',1.4);
     line(c,[[-1,-47],[2,-35],[-1,-24]],glow,1.6);
   }else if(weapon==='grimoire'){
-    c.rotate(-.25);polygon(c,[[-24,-23],[-2,-28],[23,-20],[21,14],[-1,9],[-25,15]],'#6d4d67',metal,2.5);
+    c.translate(8,12);c.rotate(gesture?.rotation??-.25);c.scale(1+(gesture?.openness||0)*.12,1);
+    polygon(c,[[-24,-23],[-2,-28],[23,-20],[21,14],[-1,9],[-25,15]],'#6d4d67',metal,2.5);
     polygon(c,[[-21,-20],[-2,-23],[0,5],[-21,10]],'#c9b5a3',null);polygon(c,[[1,-23],[20,-17],[18,10],[2,5]],'#b9aba6',null);
     line(c,[[0,-24],[1,7]],'#302235',2);
     for(let k=0;k<3;k++)line(c,[[-17,-14+k*7],[-6,-16+k*7]],'#514260',1);
     c.shadowColor=glow;c.shadowBlur=7;line(c,[[8,-13],[15,-7],[9,0],[15,4]],glow,1.5);
-    for(let i=0;i<5;i++){const x=27+i*8,y=7+Math.sin(time*3+i*.7)*7;c.strokeStyle=glow;c.lineWidth=1.4;c.beginPath();c.ellipse(x,y,6,3,i*.3,0,TAU);c.stroke();}
+    for(let i=0;i<5;i++){const x=27+i*8+(gesture?.openness||0)*i*1.5,y=7+(reducedMotion?0:Math.sin(time*3+i*.7)*7);c.strokeStyle=glow;c.lineWidth=1.4;c.beginPath();c.ellipse(x,y,6,3,i*.3,0,TAU);c.stroke();}
   }else{
-    c.rotate(attacking?-.7+progress*1.5:.4);
+    c.rotate(gesture?.rotation??(attacking?-.7+progress*1.5:.4));
     polygon(c,[[-10,7],[12,7],[15,-11],[7,-20],[-11,-16]],'#312438',metal,2);
     for(let k=0;k<3;k++){
       const x=-8+k*9;polygon(c,[[x,-12],[x-3,-30-k*3],[x+3,-48-k*2],[x+6,-24],[x+4,-11]],'#c4c0d4');
@@ -106,12 +111,58 @@ export function drawClassWeapon(c,weapon,palette,{attacking=false,guarding=false
   c.restore();
 }
 
-export function drawCampaignHero(c,actor,pose,state,{manifest,images,time=0,alpha:opacity=1,ghost=false,preview=false}={}){
+// A near-body signature, not a damage radius. The engine renders the actual
+// projectile/impact separately, and enemy warnings stay above these ornaments.
+function drawHeroSignature(c,classId,color,{strength=1,active=false,time=0,reducedMotion=false}={}){
+  const sway=reducedMotion?0:Math.sin(time*3.5)*2;
+  c.save();c.globalAlpha*=clamp(strength)*.64;c.shadowColor=color;c.shadowBlur=active?5:9;
+  if(classId==='warrior'){
+    for(const side of [-1,1])line(c,[[side*34,-18],[side*(42+sway),-65],[side*27,-126]],color,active?1.6:2.8);
+  }else if(classId==='tank'){
+    for(const side of [-1,1])line(c,[[side*36,-22],[side*47,-37],[side*47,-86],[side*32,-98]],color,active?2:3.5);
+  }else if(classId==='ranger'){
+    for(const side of [-1,1])for(let i=0;i<3;i++)line(c,[[side*(31+i*5),-48-i*13],[side*(44+i*3),-58-i*13],[side*(32+i*3),-78-i*10]],color,1.5);
+  }else if(classId==='mage'){
+    for(const side of [-1,1]){c.beginPath();c.moveTo(side*25,-19);c.bezierCurveTo(side*62,-53,side*(52+sway),-99,side*21,-133);c.strokeStyle=color;c.lineWidth=active?1.5:2.7;c.stroke();}
+    polygon(c,[[0,-145],[-4,-138],[0,-130],[4,-138]],color,null);
+  }else if(classId==='warlock'){
+    for(let i=0;i<3;i++){c.beginPath();c.moveTo(-33-i*5,-35-i*9);c.bezierCurveTo(-55,-80-i*10,47,-29-i*13,41+i*4,-104-i*6);c.strokeStyle=alpha(color,.6+i*.15);c.lineWidth=1.4;c.stroke();}
+  }else{
+    for(const side of [-1,1])polygon(c,[[side*27,-9],[side*44,-26],[side*(40+sway),-54],[side*30,-42],[side*26,-75],[side*18,-47],[side*22,-20]],alpha(color,active?.37:.58),null);
+  }
+  c.restore();
+}
+
+/** Small preparation/release marks at the feet. No collision, hit or resource
+ * mutation is performed here. Call before enemy telegraphs in the world pass. */
+export function drawHeroCastGround(c,actor,state,{time=0,reducedMotion=false}={}){
+  const action=sampleHeroAction(actor,{classId:state.classId,reducedMotion});
+  if(!action||action.kind==='sword')return false;
+  const color=getClassDefinition(state.classId).color;
+  const strength=action.phase==='anticipation'?.18+action.aura.charge*.38:action.aura.pulse*.48;
+  if(strength<=0)return false;
+  const direction=actor.attackFacing||actor.facing||{x:1,y:0};
+  const theta=Math.atan2(direction.y,direction.x);
+  c.save();c.translate(actor.x,actor.y-(actor.z||0));c.globalAlpha=strength;c.strokeStyle=color;c.lineWidth=2;
+  // Broken open strokes read as gathered magic; no filled danger circle or
+  // expanding blast is implied for the Furia activation.
+  c.beginPath();c.ellipse(0,1,27,10,0,.2,1.3);c.ellipse(0,1,27,10,0,3.3,4.5);c.stroke();
+  if(action.kind!=='ultimate'){
+    const x=Math.cos(theta)*30,y=Math.sin(theta)*14;
+    line(c,[[x-Math.cos(theta-.55)*7,y-Math.sin(theta-.55)*4],[x,y],[x-Math.cos(theta+.55)*7,y-Math.sin(theta+.55)*4]],color,2.5);
+  }else{
+    for(const side of [-1,1])line(c,[[side*16,3],[side*21,-2],[side*18,-7]],color,2.5);
+  }
+  c.restore();return true;
+}
+
+export function drawCampaignHero(c,actor,pose,state,{manifest,images,time=0,alpha:opacity=1,ghost=false,preview=false,reducedMotion=false}={}){
   if(!manifest)return false;
   const gender=state.gender==='female'?'female':'male',atlas=manifest.atlases?.[gender];
   if(!atlas)return false;
   const palette=getPaletteDefinition(state.paletteId),image=images?.[gender]?.get(state.paletteId)||images?.[gender]?.get('eclipse');
-  const index=preview?8:campaignFrameIndex(pose),frame=atlas.frames?.[index];
+  const action=preview?null:sampleHeroAction(actor,{classId:state.classId,reducedMotion});
+  const index=preview?8:action?.campaignIndex??campaignFrameIndex(pose),frame=atlas.frames?.[index];
   if(!frame||!image)return false;
   const [sx,sy,sw,sh]=frame.rect;
   const idle=atlas.frames[8],bounds=idle?.bounds;
@@ -119,14 +170,29 @@ export function drawCampaignHero(c,actor,pose,state,{manifest,images,time=0,alph
   const factor=165/reference;
   const handX=(frame.handX??frame.anchorX+reference*.15)-frame.anchorX;
   const handY=(frame.handY??frame.footY-reference*.47)-frame.footY;
-  c.save();c.translate(actor.x,actor.y-actor.z);c.scale(pose.mirror||1,1);c.globalAlpha=opacity;
-  if(ghost){c.globalAlpha*=.23;c.shadowColor=palette.rune;c.shadowBlur=16;}
-  else if(actor.furyTimer>0){c.shadowColor=palette.rune;c.shadowBlur=14;}
-  if(actor.hurtTimer>0&&Math.floor(time*35)%2===0)c.globalAlpha*=.5;
-  c.drawImage(image,sx,sy,sw,sh,-frame.anchorX*factor,-frame.footY*factor,sw*factor,sh*factor);
-  c.translate(handX*factor,handY*factor);
-  const attacking=actor.attackTimer>0,progress=clamp((actor.attackElapsed||0)/(actor.attackDuration||1));
-  drawClassWeapon(c,getClassDefinition(state.classId).weapon,palette,{attacking,guarding:actor.anim==='guard',time,progress});
+  const clock=preview?time:Number.isFinite(state.time)?state.time:time;
+  const classDefinition=getClassDefinition(state.classId),mirror=pose.mirror||1;
+  const body=action?.body||{offsetX:0,offsetY:0,rotation:0,scaleX:1,scaleY:1};
+  const blit=()=>c.drawImage(image,sx,sy,sw,sh,-frame.anchorX*factor,-frame.footY*factor,sw*factor,sh*factor);
+  c.save();c.translate(actor.x,actor.y-(actor.z||0));c.globalAlpha=opacity;
+  if(ghost){c.globalAlpha*=.23;c.shadowColor=palette.rune;c.shadowBlur=8;}
+  if(!ghost&&!preview){
+    c.save();c.scale(mirror,1);
+    if(actor.furyTimer>0)drawHeroSignature(c,state.classId,classDefinition.color,{strength:.48,active:true,time:clock,reducedMotion});
+    if(action&&action.kind!=='sword')drawHeroSignature(c,state.classId,classDefinition.color,{
+      strength:action.kind==='ultimate'?(action.aura.charge*.55+action.aura.pulse):action.aura.charge*.3+action.aura.pulse*.5,
+      time:clock,reducedMotion});
+    c.restore();
+  }
+  if(!ghost)for(const trail of action?.afterimages||[]){
+    c.save();c.globalAlpha*=trail.alpha;c.translate(body.offsetX+trail.offsetX,body.offsetY+trail.offsetY);
+    c.scale(mirror,1);c.rotate(body.rotation);c.scale(body.scaleX,body.scaleY);blit();c.restore();
+  }
+  c.translate(body.offsetX,body.offsetY);c.scale(mirror,1);c.rotate(body.rotation);c.scale(body.scaleX,body.scaleY);
+  if(!preview&&actor.hurtTimer>0)c.globalAlpha*=reducedMotion?.85:Math.floor(clock*35)%2===0?.6:1;
+  blit();c.translate(handX*factor,handY*factor);
+  const attacking=!preview&&actor.attackTimer>0,progress=clamp((actor.attackElapsed||0)/(actor.attackDuration||1));
+  drawClassWeapon(c,classDefinition.weapon,palette,{attacking,guarding:actor.anim==='guard',time:clock,progress,action,reducedMotion});
   c.restore();return true;
 }
 

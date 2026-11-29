@@ -19,6 +19,8 @@ button svg{pointer-events:none}
 /* Abertura aprovada — composição preservada */
 .title-screen{position:absolute;inset:0;z-index:20;overflow:hidden;background:#11141c}
 .title-art{position:absolute;inset:0;background-image:url('./assets/title.webp');background-size:cover;background-position:center center;transform:scale(1.015);animation:title-reveal 1.6s ease-out both}
+.title-character{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.title-screen[data-title-animated='true'] .title-art{visibility:hidden;animation:none}
 .title-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,10,16,.83),rgba(8,11,18,.52) 29%,rgba(8,10,17,.07) 59%,transparent 78%),linear-gradient(0deg,rgba(5,9,13,.74),transparent 27%,transparent 75%,rgba(5,9,13,.15));pointer-events:none}
 .title-composition{position:absolute;left:7.2%;top:50%;transform:translateY(-52%);width:45%;max-width:670px}
 .title-sigil{width:48px;height:54px;stroke:var(--gold);stroke-width:1.1;margin:0 0 16px 3px;opacity:.88}
@@ -1131,4 +1133,221 @@ h1{font-size:clamp(47px,10vh,69px)}
   .campaign-shell, .campaign-story, .campaign-ending, .campaign-confirm { animation: none; }
   .class-selection, #fury-fill, #boss-health-fill { transition: none; }
   .class-selection:hover, .class-selection:focus-visible { transform: none; }
+}
+
+/* Poder recebido: efeito e uso permanecem legíveis também em painéis curtos. */
+.blessing-use { display: block; margin-top: 13px; padding-top: 12px; border-top: 1px solid #9ca78925; color: #b8c8bd; font: 14px/1.6 var(--sans); }
+.blessing-use strong { display: block; margin-bottom: 4px; color: #ddd9bc; font-size: 14px; font-weight: 500; }
+.journal-blessings { margin-top: 34px; padding-top: 24px; border-top: 1px solid #a5b29a38; }
+.journal-blessings>h3 { font: 29px/1.2 var(--serif); font-weight: 400; color: #e0d7bd; margin: 0 0 13px; }
+.journal-blessings p { color: #b8c6ba; font-size: 14px; line-height: 1.7; }
+.journal-blessings .campaign-journal-entry { margin-top: 19px; }
+.journal-blessings .campaign-journal-entry h4 { margin: 0 0 9px; color: #e0d7bd; font: 25px/1.2 var(--serif); font-weight: 400; }
+.journal-blessings .journal-blessing-use { padding-top: 9px; color: #c2cdb9; font-size: 14px; }
+.touch-control-guide { margin: 24px 0; padding: 20px 0; border-top: 1px solid #a5c4b52b; border-bottom: 1px solid #a5c4b52b; }
+.touch-control-guide h3 { margin: 0 0 12px; color: #d7ddc6; font: 23px/1.2 var(--serif); font-weight: 400; }
+.touch-control-guide p { color: #b9c9bd; font-size: 14px; line-height: 1.7; margin: 9px 0; }
+.touch-control-guide strong { color: #e7e7d4; font-weight: 500; }
+
+/* Tela cheia é opcional. A barra continua acessível nos menus e em retrato. */
+.viewport-tools { position: absolute; z-index: 121; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 7px; }
+.viewport-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 12px; color: #cedbd0; background: #0b1921d9; border: 1px solid #8ea98d5c; border-radius: 4px; font: 12px/1.2 var(--sans); touch-action: manipulation; }
+.viewport-button svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.viewport-button:hover, .viewport-button:focus-visible { color: #f2ebcf; border-color: #b7d2b8; }
+.viewport-button[aria-busy='true'] { opacity: .6; }
+.fullscreen-status { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: max(60px, calc(env(safe-area-inset-top, 0px) + 50px)); z-index: 122; width: min(360px, calc(100% - 28px)); padding: 15px 18px; color: #d8e1d0; background: #0b1923f7; border: 1px solid #8ca99175; font: 14px/1.6 var(--sans); box-shadow: 0 9px 25px #0005; pointer-events: none; }
+html:not([data-touch-mode='true']) .journey-state { top: 76px; }
+html:not([data-touch-mode='true']) .campaign-topbar { padding-right: 110px; }
+
+/* Controles de toque: um direcional analógico e nove ações com captura própria. */
+.touch-controls { position: absolute; inset: 0; z-index: 35; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch-move { position: absolute; left: max(13px, env(safe-area-inset-left, 0px)); bottom: max(13px, env(safe-area-inset-bottom, 0px)); width: 172px; height: 172px; pointer-events: auto; touch-action: none; }
+.touch-stick-ring { position: absolute; inset: 18px; border: 1px solid #acc3ad55; border-radius: 50%; background: radial-gradient(circle, #1537355c 16%, #0b1a2473 65%, #afc5ac0d 67%, #0b1a2447 70%); box-shadow: inset 0 0 24px #06151a55, 0 4px 15px #0002; }
+.touch-stick-ring svg { width: 100%; height: 100%; stroke: #a5c0b68c; stroke-width: 1; }
+.touch-move-knob { --stick-x: 0px; --stick-y: 0px; position: absolute; width: 58px; height: 58px; top: calc(50% - 29px); left: calc(50% - 29px); transform: translate(var(--stick-x), var(--stick-y)); display: grid; place-items: center; border: 1px solid #d4d8b79c; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #335851cd, #102833d9 70%); box-shadow: inset 0 1px 5px #bedfbb23, 0 3px 12px #0005; }
+.touch-move-knob svg { width: 35px; height: 35px; stroke: #c4dbc8; stroke-width: 1.2; }
+.touch-move-label { position: absolute; bottom: 1px; width: 100%; color: #c7d3bd; text-align: center; font: 12px/1 var(--sans); text-shadow: 0 2px 5px #000; }
+.touch-move[data-held='true'] .touch-stick-ring { border-color: #b6e2c197; }
+.touch-actions { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 0px)); right: max(13px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 69px 69px 84px; grid-template-rows: 57px 68px 79px; gap: 7px; align-items: stretch; pointer-events: none; }
+.touch-action { position: relative; min-width: 0; padding: 5px 3px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: visible; color: #d5ddd0; border: 1px solid #9cb6a86b; border-radius: 12px 4px 12px 4px; background: linear-gradient(155deg, #1b343bdc, #0b1822df); box-shadow: inset 0 0 0 3px #9cac9610, 0 3px 10px #0004; pointer-events: auto; touch-action: none; transition: border-color .12s, background-color .12s; }
+.touch-action svg { width: 25px; height: 25px; flex: 0 0 auto; stroke: currentColor; stroke-width: 1.45; stroke-linejoin: round; stroke-linecap: round; }
+.touch-label { color: inherit; font: 12px/1.08 var(--sans); font-weight: 500; text-align: center; max-width: 100%; }
+.touch-detail { color: #bdc6bc; font: 10px/1.12 var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
+.touch-action[data-held='true'] { background: #2e5050ef; border-color: #e1eac4; box-shadow: inset 0 0 14px #c7f3c12b, 0 0 12px #81e6d219; }
+.touch-action[data-unavailable='true'] { color: #829994; border-color: #7e92803d; background: #0b1924b8; }
+.touch-action[data-unavailable='true'] svg { opacity: .5; }
+.touch-action[data-unavailable='true'] .touch-detail { color: #aab7a7; }
+.touch-action[data-active='true'] { border-color: #dfc5e3c2; background: #362742e8; }
+.touch-attack { border-color: #e0c69aaa; border-radius: 50%; color: #f2e5c2; background: radial-gradient(circle at 40% 30%, #46605bdc, #1b2b34eb 65%); }
+.touch-attack svg { width: 31px; height: 31px; }
+.touch-attack .touch-label { font-size: 14px; }
+.touch-attack .touch-detail { font-size: 9px; }
+.touch-ultimate { border-color: #b68fae80; color: #e5b8ce; }
+.touch-ultimate[data-unavailable='false'] { background: linear-gradient(145deg, #683c50ed, #241d35ef); border-color: #f4c1c7ca; }
+.touch-special { color: #b8f3e9; border-color: #84cdb680; }
+.touch-lightning { color: #c6c6ee; border-color: #b2a9d175; }
+.touch-heal, .touch-shadow, .touch-ultimate { flex-direction: row; flex-wrap: wrap; gap: 1px 3px; padding: 5px; }
+.touch-heal svg, .touch-shadow svg, .touch-ultimate svg { width: 21px; height: 23px; }
+.touch-heal .touch-label, .touch-shadow .touch-label, .touch-ultimate .touch-label { font-size: 11px; }
+.touch-heal .touch-detail, .touch-shadow .touch-detail, .touch-ultimate .touch-detail { width: 100%; }
+.touch-aim-mark { position: absolute; pointer-events: none; inset: -13px; transform: rotate(var(--aim-angle, 0rad)); }
+.touch-aim-mark svg { position: absolute; right: -5px; top: calc(50% - 13px); width: 26px; height: 26px; color: #e2f7d0; filter: drop-shadow(0 0 4px #61cfbba8); }
+.touch-interact { position: absolute; bottom: max(19px, calc(env(safe-area-inset-bottom, 0px) + 7px)); left: max(194px, calc(env(safe-area-inset-left, 0px) + 181px)); right: max(260px, calc(env(safe-area-inset-right, 0px) + 249px)); min-height: 52px; max-width: 290px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid #c2cb9fa3; border-radius: 4px; background: #10262ce8; color: #eee5c1; pointer-events: auto; touch-action: none; box-shadow: 0 3px 14px #0004; }
+.touch-interact svg { flex: 0 0 22px; width: 22px; height: 31px; stroke: #b6d7b5; stroke-width: 1.4; }
+.touch-interact .touch-label { font: 16px/1.2 var(--serif); }
+.touch-interact[data-held='true'] { background: #35534beb; border-color: #fff2c2; }
+.touch-interact .touch-detail:empty { display: none; }
+.touch-hint { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); width: min(355px, 48vw); display: flex; align-items: center; gap: 12px; padding: 11px 13px; color: #dae0ce; background: #0c1924ed; border: 1px solid #c1c5a660; font: 12px/1.5 var(--sans); box-shadow: 0 4px 14px #0005; }
+.touch-hint strong { color: #e5eccf; font-weight: 500; }
+.touch-hint button { flex: 0 0 auto; min-height: 44px; border: 0; border-left: 1px solid #aac5ad55; background: transparent; padding: 8px 0 8px 12px; color: #b2e1ca; font-size: 12px; pointer-events: auto; touch-action: manipulation; }
+
+/* Uma rotação pausa; nunca fingimos paisagem com transform: rotate. */
+.portrait-guard { position: absolute; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: max(70px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) max(38px, env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 33%, #1c353c, #0a151f 65%); overflow-y: auto; }
+.portrait-content { max-width: 330px; text-align: center; }
+.portrait-illustration { width: 132px; height: 118px; stroke: #b9c9ad; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 30px; }
+.portrait-content h2 { margin: 0 0 24px; color: #e9e5ce; font: 46px/1.05 var(--serif); font-weight: 400; }
+.portrait-content>p:not(.section-kicker) { color: #b7c8bc; font: 16px/1.8 var(--sans); }
+.portrait-content>p.portrait-note { margin-top: 24px; color: #8fae9f; font-size: 13px; }
+
+/* Disposição móvel em paisagem: centro livre para os ataques e sinais do chão. */
+html[data-touch-mode='true'] .overlay, html[data-touch-mode='true'] .campaign-panel { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+html[data-touch-playing='true'] .abilities, html[data-touch-playing='true'] .combat-legend { display: none; }
+html[data-touch-playing='true'] .resource-line .key-hint, html[data-touch-playing='true'] .resource-separator, html[data-touch-playing='true'] .shadow-resource>span:nth-child(2) { display: none; }
+html[data-touch-mode='true'] .campaign-topbar { padding-right: 110px; }
+html[data-touch-mode='true'] .panel-heading { padding-right: 105px; }
+html[data-touch-playing='true'] .enable-audio { right: max(13px, env(safe-area-inset-right, 0px)); top: max(60px, calc(env(safe-area-inset-top, 0px) + 50px)); bottom: auto; }
+@media (orientation: landscape) and (max-height: 540px) {
+  html[data-touch-mode='true'] .title-composition { top: 17px; bottom: 27px; left: max(33px, calc(env(safe-area-inset-left, 0px) + 18px)); width: 47%; transform: none; display: flex; flex-direction: column; }
+  html[data-touch-mode='true'] .title-sigil { display: none; }
+  html[data-touch-mode='true'] h1 { font-size: clamp(35px, 5.2vw, 56px); }
+  html[data-touch-mode='true'] .title-second { margin-top: 1px; }
+  html[data-touch-mode='true'] .title-line { margin: 9px 0 10px; font-size: 14px; }
+  html[data-touch-mode='true'] .title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 7px; width: 100%; max-width: 350px; }
+  html[data-touch-mode='true'] .title-action { min-height: 44px; font-size: 19px; gap: 9px; padding: 6px 0; }
+  html[data-touch-mode='true'] .title-action-primary { grid-column: 1 / -1; font-size: 24px; margin: 0; }
+  html[data-touch-mode='true'] .title-action-primary::after { left: 21px; }
+  html[data-touch-mode='true'] .saved-note { display: none; }
+  html[data-touch-mode='true'] .loading-status { font-size: 11px; margin: 6px 0 0 20px; }
+  html[data-touch-mode='true'] .title-footer { bottom: max(9px, env(safe-area-inset-bottom, 0px)); left: max(33px, calc(env(safe-area-inset-left, 0px) + 18px)); right: max(14px, env(safe-area-inset-right, 0px)); font-size: 9px; letter-spacing: .04em; }
+  html[data-touch-mode='true'] .title-footer span:last-child { font-size: 10px; }
+  html[data-touch-playing='true'] .vitals { left: max(15px, calc(env(safe-area-inset-left, 0px) + 5px)); top: max(13px, env(safe-area-inset-top, 0px)); width: 175px; }
+  html[data-touch-playing='true'] .vital-heading { gap: 6px; margin-bottom: 5px; }
+  html[data-touch-playing='true'] .hero-label { font-size: 10px; letter-spacing: .06em; }
+  html[data-touch-playing='true'] .health-text { font-size: 11px; }
+  html[data-touch-playing='true'] .meter { height: 9px; }
+  html[data-touch-playing='true'] .energy-meter { height: 5px; width: 88%; margin-top: 4px; }
+  html[data-touch-playing='true'] .resource-line { font-size: 11px; margin-top: 5px; }
+  html[data-touch-playing='true'] .flask-symbol { font-size: 14px; }
+  html[data-touch-playing='true'] .shadow-resource { margin-top: 5px; width: 88%; font-size: 10px; }
+  html[data-touch-playing='true'] .shadow-resource>span { font-size: 10px; }
+  html[data-touch-playing='true'] .fury-resource { margin-top: 5px; width: 88%; }
+  html[data-touch-playing='true'] .fury-resource>span, html[data-touch-playing='true'] .fury-resource strong { font-size: 10px; margin-bottom: 3px; }
+  html[data-touch-playing='true'] .journey-state { top: max(13px, env(safe-area-inset-top, 0px)); left: max(211px, calc(env(safe-area-inset-left, 0px) + 199px)); right: max(220px, calc(env(safe-area-inset-right, 0px) + 208px)); width: auto; min-width: 0; max-width: none; text-align: center; }
+  html[data-touch-playing='true'] .room-name { display: none; }
+  html[data-touch-playing='true'] .mission-tracker { justify-content: center; gap: 5px; }
+  html[data-touch-playing='true'] .mission-sigil { display: none; }
+  html[data-touch-playing='true'] .mission-title { font-size: 16px; line-height: 1.1; }
+  html[data-touch-playing='true'] .mission-progress { font-size: 11px; }
+  html[data-touch-playing='true'] .objective-text { font-size: 11px; line-height: 1.4; margin: 5px 0 0; width: 100%; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; }
+  html[data-touch-playing='true'] .mission-copy { min-width: 0; }
+  html[data-touch-playing='true'] .mission-secondary { font-size: 10px; margin-top: 3px; }
+  html[data-touch-playing='true'] .wave-text { font-size: 11px; margin-top: 5px; }
+  html[data-touch-playing='true'] .boss-hud { top: 98px; width: min(260px, 35vw); }
+  html[data-touch-playing='true'] .boss-heading { flex-direction: row; justify-content: center; gap: 8px; margin-bottom: 5px; }
+  html[data-touch-playing='true'] #boss-name { font-size: 15px; }
+  html[data-touch-playing='true'] #boss-phase { font-size: 9px; flex-shrink: 0; }
+  html[data-touch-playing='true'] .boss-meter { height: 7px; }
+  html[data-touch-playing='true'] .boss-health-text { display: none; }
+  html[data-touch-playing='true'] .interaction-hint { display: none; }
+  html[data-touch-playing='true'] .subtitle { left: 50%; bottom: max(91px, calc(env(safe-area-inset-bottom, 0px) + 79px)); width: calc(100% - 440px); min-width: 200px; max-width: 470px; padding: 8px 13px; font-size: 13px; line-height: 1.45; }
+  html[data-touch-playing='true'] .subtitle strong, html[data-touch-playing='true'] .subtitle .speaker { font-size: 9px; }
+  html[data-touch-mode='true'] .overlay { align-items: flex-start; padding: 20px max(22px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px)); }
+  /* A faixa de tela cheia fica fora do scrollport: nenhuma carta passa atrás. */
+  html[data-touch-mode='true']:not([data-touch-playing='true']) .overlay,
+  html[data-touch-mode='true']:not([data-touch-playing='true']) .campaign-panel { top: max(64px, calc(env(safe-area-inset-top, 0px) + 54px)); }
+  html[data-touch-mode='true']:not([data-touch-playing='true']) #fullscreen-button { width: 44px; min-width: 44px; height: 44px; padding: 10px; }
+  html[data-touch-mode='true']:not([data-touch-playing='true']) #fullscreen-button .fullscreen-label { display: none; }
+  html[data-touch-mode='true']:not([data-touch-playing='true']) .campaign-topbar,
+  html[data-touch-mode='true']:not([data-touch-playing='true']) .panel-heading { padding-right: 0; }
+  html[data-touch-mode='true'] .overlay h2 { font-size: 35px; }
+  html[data-touch-mode='true'] .utility-content { padding: 10px 0; }
+  html[data-touch-mode='true'] .pause-content { padding: 10px 0; max-width: 550px; }
+  html[data-touch-mode='true'] .pause-overlay { padding-left: max(45px, calc(env(safe-area-inset-left, 0px) + 20px)); }
+  html[data-touch-mode='true'] .pause-content .section-rule, html[data-touch-mode='true'] .pause-content .section-kicker { display: none; }
+  html[data-touch-mode='true'] .pause-actions { margin-top: 13px; gap: 0; }
+  html[data-touch-mode='true'] .menu-button { min-height: 44px; padding: 8px 0; font-size: 23px; }
+  html[data-touch-mode='true'] .pause-utilities { gap: 10px 24px; margin-top: 11px; }
+  html[data-touch-mode='true'] .pause-utilities .text-button { min-height: 44px; }
+  html[data-touch-mode='true'] .pause-content>.quiet-note { margin-top: 7px; }
+  html[data-touch-mode='true'] .blessing-content { max-width: none; width: 100%; }
+  html[data-touch-mode='true'] .blessing-heading { margin: 0 0 18px; text-align: left; }
+  html[data-touch-mode='true'] .blessing-heading-mark { display: none; }
+  html[data-touch-mode='true'] .blessing-overlay h2 { font-size: 31px; }
+  html[data-touch-mode='true'] .blessing-heading .section-description { font-size: 14px; line-height: 1.5; margin-top: 8px; }
+  html[data-touch-mode='true'] .blessing-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  html[data-touch-mode='true'] .blessing-card { display: flex; flex-direction: column; padding: 15px 13px; gap: 0; }
+  html[data-touch-mode='true'] .blessing-crown { font-size: 10px; }
+  html[data-touch-mode='true'] .blessing-art { height: 85px; margin: 9px auto 8px; }
+  html[data-touch-mode='true'] .blessing-name { font-size: 22px; min-height: 48px; margin: 0; }
+  html[data-touch-mode='true'] .blessing-stats { gap: 8px; margin-top: 12px; padding-bottom: 11px; }
+  html[data-touch-mode='true'] .blessing-stat-value { font-size: 25px; }
+  html[data-touch-mode='true'] .blessing-stat-word { font-size: 19px; }
+  html[data-touch-mode='true'] .blessing-stat-label { font-size: 11px; }
+  html[data-touch-mode='true'] .blessing-description, html[data-touch-mode='true'] .blessing-use { min-height: 0; font-size: 14px; line-height: 1.55; }
+  html[data-touch-mode='true'] .blessing-accept { min-height: 44px; margin-top: 14px; padding-top: 14px; }
+  html[data-touch-mode='true'] .blessing-instructions { flex-direction: row; gap: 12px; margin-top: 18px; font-size: 12px; }
+  html[data-touch-mode='true'] .blessing-instructions>span:last-child { display: none; }
+  html[data-touch-mode='true'] .campaign-shell { padding: 16px max(25px, calc(env(safe-area-inset-right, 0px) + 15px)) max(24px, env(safe-area-inset-bottom, 0px)) max(25px, calc(env(safe-area-inset-left, 0px) + 15px)); }
+  html[data-touch-mode='true'] .campaign-topbar { gap: 13px; margin-bottom: 16px; padding-bottom: 12px; }
+  html[data-touch-mode='true'] .campaign-brand { font-size: 13px; }
+  html[data-touch-mode='true'] .campaign-balance { gap: 6px; font-size: 11px; }
+  html[data-touch-mode='true'] .campaign-balance strong { font-size: 20px; }
+  html[data-touch-mode='true'] .campaign-back { font-size: 12px; min-height: 44px; padding-left: 10px; }
+  html[data-touch-mode='true'] .campaign-eyebrow { font-size: 13px; margin-bottom: 5px; }
+  html[data-touch-mode='true'] .campaign-title-block h2 { font-size: 36px; }
+  html[data-touch-mode='true'] .hub-nav { gap: 21px; margin-top: 12px; }
+  html[data-touch-mode='true'] .hub-nav-button { min-height: 44px; font-size: 17px; padding: 10px 0; }
+  html[data-touch-mode='true'] .hub-body { padding-top: 18px; }
+  html[data-touch-mode='true'] .hub-body-prepare { grid-template-columns: 165px minmax(0, 1fr); gap: 18px; }
+  html[data-touch-mode='true'] .hub-avatar { position: relative; top: auto; min-height: 0; width: 165px; margin: 0; }
+  html[data-touch-mode='true'] .hub-preview { max-height: 235px; }
+  html[data-touch-mode='true'] .hub-avatar-sigil { width: 130px; height: 190px; top: 10px; }
+  html[data-touch-mode='true'] .hub-avatar-caption strong { font-size: 18px; }
+  html[data-touch-mode='true'] .hub-avatar-caption span { font-size: 11px; }
+  html[data-touch-mode='true'] .hub-selected-name { font-size: 25px; }
+  html[data-touch-mode='true'] .hub-identity .hub-section-heading p { font-size: 14px; }
+  html[data-touch-mode='true'] .hub-customize { margin-top: 18px; }
+  html[data-touch-mode='true'] .hub-genders button, html[data-touch-mode='true'] .palette-choice, html[data-touch-mode='true'] .corruption-levels button { min-height: 44px; }
+  html[data-touch-mode='true'] .hub-footer { margin-top: 20px; padding-top: 18px; }
+  html[data-touch-mode='true'] .class-selection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  html[data-touch-mode='true'] .class-selection { padding: 18px; }
+  html[data-touch-mode='true'] .class-selection-emblem { width: 52px; height: 58px; margin-bottom: 10px; }
+  html[data-touch-mode='true'] .class-selection-copy strong { font-size: 24px; }
+  html[data-touch-mode='true'] .class-selection-description { font-size: 14px; min-height: 0; }
+  html[data-touch-mode='true'] .campaign-story, html[data-touch-mode='true'] .campaign-ending, html[data-touch-mode='true'] .campaign-confirm { padding: 25px 30px; margin: auto; }
+  html[data-touch-mode='true'] .story-emblem { display: none; }
+  html[data-touch-mode='true'] .story-chapter { margin-bottom: 12px; }
+  html[data-touch-mode='true'] .story-subtitle { margin-top: 15px; font-size: 18px; line-height: 1.65; }
+  html[data-touch-mode='true'] .story-actions { margin-top: 22px; }
+  html[data-touch-mode='true'] .campaign-journal-entry p { font-size: 16px; }
+  html[data-touch-mode='true'] .journal-blessings { margin-top: 22px; }
+  html[data-touch-mode='true'] #test-tools { top: max(8px, env(safe-area-inset-top, 0px)); left: 50%; font-size: 10px; }
+  html[data-touch-playing='true'] #test-tools { left: auto; right: max(13px, env(safe-area-inset-right, 0px)); top: 61px; transform: none; max-width: 145px; }
+  html[data-touch-playing='true'] #record-summary { font-size: 10px; padding: 5px 8px; }
+}
+@media (orientation: landscape) and (max-height: 390px) {
+  html[data-touch-mode='true'] .touch-actions { grid-template-columns: 65px 65px 78px; grid-template-rows: 54px 64px 73px; gap: 6px; }
+  html[data-touch-mode='true'] .touch-move { width: 164px; height: 164px; }
+  html[data-touch-mode='true'] .touch-interact { left: max(182px, calc(env(safe-area-inset-left, 0px) + 169px)); right: max(245px, calc(env(safe-area-inset-right, 0px) + 232px)); }
+  html[data-touch-mode='true'] .touch-action .touch-label { font-size: 11px; }
+  html[data-touch-mode='true'] .touch-attack .touch-label { font-size: 13px; }
+  html[data-touch-mode='true'] .touch-action svg { width: 23px; height: 23px; }
+  html[data-touch-mode='true'] .touch-attack>svg { width: 29px; height: 29px; }
+  html[data-touch-mode='true'] .title-composition { top: 13px; }
+  html[data-touch-mode='true'] .title-line { margin: 7px 0; }
+  html[data-touch-mode='true'] .title-action { font-size: 18px; }
+  html[data-touch-mode='true'] .title-action-primary { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .touch-action { transition: none; }
 }

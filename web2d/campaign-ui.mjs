@@ -411,6 +411,20 @@ export function createCampaignUI(options={}){
     const shell=element(doc,'div','campaign-shell campaign-journal-shell'),bar=topbar(doc,'Memórias recolhidas');
     bar.append(backButton(activeReturn==='hub'?'Voltar ao Santuário':'Voltar à incursão',backToOrigin));shell.append(bar);
     shell.append(titleBlock(doc,'O que a pedra não apagou','Diário da Fenda',`${entries.filter(entry=>known.has(entry.id)).length} de ${entries.length} lembranças recuperadas.`));
+    if(Array.isArray(opts.blessings)){
+      const blessings=element(doc,'section','journal-blessings');
+      blessings.append(element(doc,'h3','','Bênçãos desta travessia'),
+        element(doc,'p','',opts.blessings.length?'As memórias restauradas acompanham você até o fim desta incursão.':'Restaure um Selo para escolher a primeira memória que fortalecerá esta travessia.'));
+      const powers=element(doc,'div','campaign-journal-pages');
+      for(const boon of opts.blessings){
+        const entry=element(doc,'article','campaign-journal-entry'),copy=element(doc,'div','');
+        entry.append(icon(doc,'oath_fragment'));
+        copy.append(element(doc,'h4','',String(boon.name||boon.id)),element(doc,'p','',String(boon.description||'')));
+        if(boon.howToUse)copy.append(element(doc,'p','journal-blessing-use',`Como usar: ${boon.howToUse}`));
+        entry.append(copy);powers.append(entry);
+      }
+      blessings.append(powers);shell.append(blessings);
+    }
     const pages=element(doc,'div','campaign-journal-pages');
     for(const [index,entry]of entries.entries()){
       const found=known.has(entry.id),room=list(catalog,'ROOMS').find(r=>r.journalId===entry.id);

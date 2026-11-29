@@ -151,3 +151,59 @@ test('T and R3 request the ultimate once per press and never leak from a menu',(
   details.open=true;key('keydown','KeyT');assert.equal(input.read().ultimatePressed,false);
   details.open=false;assert.equal(input.read().ultimatePressed,false);
 });
+
+function touchDouble(initial={}) {
+  let state={...initial};
+  return {
+    read(){const result={...state};for(const key of Object.keys(state))if(key.endsWith('Pressed'))state[key]=false;return result;},
+    set(value){state={...value};},
+    clear(){state={};},
+  };
+}
+
+test('touch movement, held attack and one-shot dash work together without a mouse target',()=>{
+  const touch=touchDouble({moveX:.8,moveY:.6,attackHeld:true,attackPressed:true,dashPressed:true});
+  input.setTouchSource(touch);
+  const first=input.read();
+  assert.equal(first.moveX,.8);assert.equal(first.moveY,.6);
+  assert.equal(first.attackHeld,true);assert.equal(first.attackPressed,true);assert.equal(first.dashPressed,true);
+  assert.equal(first.pointerActive,false);assert.equal(input.lastDevice,'touch');
+  const held=input.read();assert.equal(held.attackHeld,true);assert.equal(held.attackPressed,false);assert.equal(held.dashPressed,false);
+});
+
+test('dragging touch aim is relative to the hero and independent of the movement stick',()=>{
+  input.setPlayerPosition({x:450,y:700,z:100});
+  const touch=touchDouble({moveX:-1,moveY:0,aimActive:true,aimDirection:{x:3,y:4},specialPressed:true});
+  input.setTouchSource(touch);
+  const state=input.read();assert.equal(state.moveX,-1);assert.equal(state.pointerActive,true);
+  assert.equal(state.aimX,930);assert.equal(state.aimY,1340);assert.equal(state.specialPressed,true);
+  input.setPlayerPosition({x:500,y:720,z:100});
+  const moved=input.read();assert.equal(moved.aimX,980);assert.equal(moved.aimY,1360);
+});
+
+test('portrait/menu interruption and clear discard held touches and pending abilities',()=>{
+  const touch=touchDouble({moveX:1,attackHeld:true,lightningPressed:true});input.setTouchSource(touch);
+  details.open=true;
+  const menu=input.read();assert.equal(menu.moveX,0);assert.equal(menu.attackHeld,false);assert.equal(menu.lightningPressed,false);
+  details.open=false;assert.equal(input.read().attackHeld,false);
+  touch.set({moveY:1,blockHeld:true,ultimatePressed:true});input.clear();
+  const cleared=input.read();assert.equal(cleared.moveY,0);assert.equal(cleared.blockHeld,false);assert.equal(cleared.ultimatePressed,false);
+});
+
+test('touching the canvas does not synthesize mouse combat or change aim',()=>{
+  let prevented=false;
+  input._pointerDown({pointerType:'touch',button:0,clientX:900,clientY:500,preventDefault(){prevented=true;}});
+  input._pointerMove({pointerType:'touch',clientX:910,clientY:510});
+  const state=input.read();assert.equal(state.attackHeld,false);assert.equal(state.attackPressed,false);assert.equal(state.pointerActive,false);
+  assert.equal(prevented,false);assert.equal(input.lastDevice,'keyboard');
+});
+
+test('keyboard still works with idle touch support and combined movement stays normalized',()=>{
+  const touch=touchDouble();input.setTouchSource(touch);
+  key('keydown','KeyW');key('keydown','KeyJ');
+  let state=input.read();assert.equal(state.moveY,-1);assert.equal(state.attackHeld,true);assert.equal(input.lastDevice,'keyboard');
+  touch.set({moveX:1,moveY:-1});state=input.read();
+  assert.ok(Math.abs(Math.hypot(state.moveX,state.moveY)-1)<1e-9);
+  touch.set({moveX:NaN,aimActive:true,aimDirection:{x:NaN,y:Infinity}});
+  state=input.read();assert.ok(Number.isFinite(state.moveX));assert.equal(state.pointerActive,false);
+});
