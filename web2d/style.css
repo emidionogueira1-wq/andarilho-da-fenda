@@ -273,6 +273,57 @@ h1{font-size:clamp(47px,10vh,69px)}
 
 .subtitle{white-space:pre-line}
 
+/* The two-room journey and additional spell share the existing engraved UI. */
+.room-name{margin-bottom:12px;font:12px/1.45 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#a8c6c2}
+.mission-secondary{margin-top:6px;font:14px/1.4 var(--sans);color:#c8afd9}
+.shadow-resource{margin-top:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:#b5a7c7}
+.shadow-resource kbd{font-size:12px;padding:0 4px;min-width:16px}
+.shadow-meter{width:76%;height:3px;background:#111421}
+.shadow-meter>div{height:100%;background:linear-gradient(90deg,#55426d,#b8a0de);transition:width .15s ease-out}
+.journal-entries{display:grid;gap:20px}
+.journal-entry{position:relative;padding:0 0 20px 22px;border-left:1px solid #a59b7666;border-bottom:1px solid #a59b761c}
+.journal-entry::before{content:"";position:absolute;width:5px;height:16px;top:25px;left:-3px;background:#9bcac3;transform:skewY(-30deg);box-shadow:0 0 14px #91c6c255}
+.journal-place{color:#9eb5b0;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.journal-entry h3{font:26px/1.3 var(--serif);font-weight:400;color:#eadfc9;margin:7px 0 10px}
+.journal-entry p{font:16px/1.7 var(--serif);color:#c7cec4;max-width:720px}
+.journal-unheard{opacity:.55}
+.journal-unheard::before{background:#7b817a;box-shadow:none}
+.abilities{position:absolute;right:27px;bottom:max(18px,calc(var(--safe-bottom) + 13px));display:flex;gap:9px;pointer-events:none}
+.ability{display:flex;align-items:center;gap:9px;min-width:136px;padding:10px 12px;background:linear-gradient(125deg,#11252bed,#08151ced);border:1px solid #678c8666;box-shadow:inset 0 0 0 3px #08121988,0 5px 14px #0005;color:#b1e0d6;transition:opacity .12s}
+.ability>svg{width:32px;height:37px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #9de8d83b)}
+.ability>div{display:flex;flex-direction:column;gap:3px}
+.ability-name{font:16px/1.15 var(--serif);white-space:nowrap;color:#e8e0c9}
+.ability .cooldown{font:12px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:#a5b8b2;min-width:62px}
+.ability>kbd{align-self:flex-end;font-size:12px;margin-left:2px}
+.ability-lightning{color:#c5baf5;border-color:#a094ce55}
+.ability.on-cooldown{opacity:.55}
+@media(max-width:1050px){
+  .abilities{right:16px;gap:5px}
+  .ability{min-width:112px;padding:8px;gap:5px}
+  .ability>svg{width:26px;height:32px}
+  .ability-name{font-size:14px}
+  .combat-legend{gap:10px}
+  .combat-legend span:nth-child(2){display:none}
+}
+@media(max-width:720px){
+  .abilities{left:16px;right:16px;justify-content:flex-end}
+  .ability{flex:1;min-width:0;max-width:160px}
+  .ability>svg{width:23px}
+  .ability>kbd{font-size:11px}
+  .combat-legend{bottom:90px}
+  .shadow-resource{font-size:11px}
+  .room-name{font-size:10px;margin-bottom:7px;letter-spacing:.04em}
+  .mission-secondary{font-size:12px}
+}
+@media(max-width:480px){
+  .ability{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;padding:8px 7px}
+  .ability>svg{display:none}
+  .ability>div{min-width:0;gap:4px}
+  .ability-name{white-space:normal}
+  .ability .cooldown{min-width:0}
+  .ability>kbd{align-self:start;margin-left:0;padding:2px 3px;min-width:16px}
+}
+
 /* Missão: texto e selo discretos sobre a sala, sem painel de fundo. */
 .journey-state {
   width: min(390px, 36vw);

@@ -33,17 +33,29 @@ const cleared = () => {
   return d;
 };
 const interact = (d, at) => { place(d, at); tick(d, { interactPressed: true }); };
-const legacySnapshot = d => {
-  const old = d.serialize(); old.version = 1; delete old.state.mission;
-  old.state.portalActive = old.state.wave === 3 && old.state.waveCleared;
-  if (old.state.portalActive) old.state.message = 'O portal está livre. Suba a escadaria e atravesse a galeria.';
+const legacySnapshot = (d, version=1) => {
+  const old=d.serialize();old.version=version;
+  const scale=p=>{for(const k of ['x','y','z'])p[k]/=WORLD.scale;};
+  scale(old.state.player);scale(old.state.player.lastSafe);
+  delete old.state.player.dashOrigin;delete old.state.player.cooldowns.lightning;
+  for(const e of old.state.enemies){scale(e);scale(e.attackTarget);}
+  for(const a of old.state.projectiles){scale(a);delete a.barrierIds;}
+  for(const e of old.state.effects)scale(e);
+  delete old.state.props;delete old.state.roomIndex;delete old.state.roomKills;delete old.state.legacyCompleted;
+  old.state.totalEnemies=17;
+  if(version===1)delete old.state.mission;
+  old.state.portalActive=old.state.wave===3 && old.state.waveCleared;
+  if(old.state.portalActive){
+    old.state.message='A Fenda está livre. Suba a escadaria e atravesse a galeria.';
+    if(version===2)old.state.mission={echoRecovered:true,sealRestored:true};
+  }
   return old;
 };
 
 test('mission targets and view are immutable presentation data with no state aliases', () => {
   assert.equal(MISSION.title, 'O juramento do Vigia');
-  assert.deepEqual(MISSION.targets.echo, { id: 'echo', name: 'Eco do Vigia', x: 280, y: 600, z: 0, action: 'Escutar' });
-  assert.deepEqual(MISSION.targets.seal, { id: 'seal', name: 'Selo da Galeria', x: 1195, y: 450, z: 110, action: 'Restaurar' });
+  assert.deepEqual(MISSION.targets.echo, { id: 'echo', name: 'Eco do Vigia', x: 350, y: 750, z: 0, action: 'Escutar' });
+  assert.deepEqual(MISSION.targets.seal, { id: 'seal', name: 'Selo da Galeria', x: 1493.75, y: 562.5, z: 137.5, action: 'Restaurar' });
   assert.equal(MISSION.interactionRadius, 70);
   assert.equal(MISSION.heightTolerance, 35);
   assert.ok(Object.isFrozen(MISSION.targets.echo));
@@ -52,7 +64,7 @@ test('mission targets and view are immutable presentation data with no state ali
   assert.equal(initial.target, null); assert.equal(initial.canInteract, false);
   const d = waveTwo(), before = d.serialize(), view = getMissionView(d.state);
   assert.equal(view.step, 'echo'); view.target.x = -10000;
-  assert.equal(getMissionView(d.state).target.x, 280);
+  assert.equal(getMissionView(d.state).target.x, 350);
   assert.deepEqual(d.serialize(), before);
 });
 
@@ -108,7 +120,7 @@ test('the echo emits lore once and does not alter any combat resources or future
   const first = d.drainEvents();
   const echo = first.filter(e => e.type === 'echo_recovered');
   assert.equal(echo.length, 1);
-  assert.equal(echo[0].x, 280); assert.equal(echo[0].y, 600); assert.equal(echo[0].z, 0);
+  assert.equal(echo[0].x, 350); assert.equal(echo[0].y, 750); assert.equal(echo[0].z, 0);
   assert.equal(typeof echo[0].text, 'string');
   assert.equal(first.filter(e => e.type === 'mission_update').length, 1);
   tick(d, { interactPressed: true }); tick(d, { interactPressed: true });
@@ -163,7 +175,7 @@ test('seal checks distance and height, opens the portal once, and its F press ca
   assert.equal(d.state.mission.sealRestored, false);
   // This is inside the old F/portal radius (85) but outside actual traversal
   // (35). Restoring the seal must not consume that same key as a victory.
-  interact(d, { x: 1220, y: 450, z: 110 });
+  interact(d, { x: 1520, y: 562.5, z: 137.5 });
   assert.equal(d.state.mission.sealRestored, true);
   assert.equal(d.state.portalActive, true);
   assert.equal(d.state.status, 'playing');
@@ -177,16 +189,17 @@ test('seal checks distance and height, opens the portal once, and its F press ca
   assert.equal(events.filter(e => e.type === 'portal_open').length, 1);
   assert.equal(events.filter(e => e.type === 'mission_update').length, 1);
   assert.equal(validateSnapshot(d.serialize()).ok, true);
-  advance(d, .3, { moveX: 1 });
-  assert.equal(d.state.status, 'won');
-  assert.equal(getMissionView(d.state).step, 'complete');
-  assert.equal(d.drainEvents().filter(e => e.type === 'victory').length, 1);
+  advance(d, .4, { moveX: 1 });
+  assert.equal(d.state.status, 'playing');
+  assert.equal(d.state.roomIndex, 1);
+  assert.equal(getMissionView(d.state).step, 'wards');
+  assert.equal(d.drainEvents().filter(e => e.type === 'room_enter').length, 1);
 });
 
-test('v2 saves retain a recovered echo and unlocked seal without repeating mission events', () => {
+test('v3 saves retain a recovered echo and unlocked seal without repeating mission events', () => {
   const d = waveTwo(); interact(d, MISSION.targets.echo); d.drainEvents();
   d.state.player.hp = 91; d.state.player.potions = 2;
-  const save = d.serialize(); assert.equal(save.version, 2);
+  const save = d.serialize(); assert.equal(save.version, 3);
   const recovered = new Dungeon({ saved: save });
   assert.equal(recovered.restored, true); assert.equal(recovered.state.status, 'paused');
   assert.equal(recovered.state.mission.echoRecovered, true);
@@ -204,41 +217,49 @@ test('v2 saves retain a recovered echo and unlocked seal without repeating missi
   assert.deepEqual(open.drainEvents(), []);
 });
 
-test('valid v1 saves migrate without resetting player, enemies, projectiles, timing or rewards', () => {
-  const inCombat = active(); tick(inCombat, { attackPressed: true }, .12);
-  const reward = active(); clearWave(reward);
-  const final = cleared();
-  const examples = [new Dungeon(), inCombat, reward, waveTwo(), final];
-  for (const d of examples) {
-    const old = legacySnapshot(d), before = structuredClone(old);
-    const result = validateSnapshot(old);
-    assert.equal(result.ok, true, result.error);
-    assert.deepEqual(old, before, 'migration cannot rewrite the supplied save object');
-    assert.equal(result.snapshot.version, 2);
-    const expected = structuredClone(old); expected.version = 2;
-    expected.state.mission = { echoRecovered: old.state.portalActive, sealRestored: old.state.portalActive };
-    const loaded = new Dungeon({ saved: JSON.stringify(old) });
-    if (expected.state.status === 'playing') expected.state.status = 'paused';
-    assert.equal(loaded.restored, true);
-    assert.deepEqual(loaded.serialize(), expected);
-    assert.equal(validateSnapshot(loaded.serialize()).ok, true);
-    const secondLoad = new Dungeon({ saved: loaded.serialize() });
-    assert.deepEqual(secondLoad.serialize(), loaded.serialize(), 'v2 loading cannot reapply migration');
+test('valid v1 and v2 saves migrate without resetting resources, enemies, action timing or rewards', () => {
+  const inCombat=active();tick(inCombat,{attackPressed:true},.12);
+  const reward=active();clearWave(reward);
+  const final=cleared();
+  for(const version of [1,2])for(const d of [new Dungeon(),inCombat,reward,waveTwo(),final]){
+    const old=legacySnapshot(d,version),before=structuredClone(old);
+    const result=validateSnapshot(old);
+    assert.equal(result.ok,true,result.error);assert.deepEqual(old,before);
+    assert.equal(result.snapshot.version,3);
+    const loaded=new Dungeon({saved:JSON.stringify(old)});
+    assert.equal(loaded.restored,true,loaded.loadError);
+    const now=loaded.serialize();
+    for(const k of ['hp','maxHp','energy','shadowEssence','potions','attackTimer','attackElapsed','attackKind','vz'])
+      assert.equal(now.state.player[k],old.state.player[k],k);
+    for(const k of ['x','y','z'])assert.equal(now.state.player[k],old.state.player[k]*WORLD.scale);
+    assert.equal(now.state.player.cooldowns.lightning,0);
+    assert.equal(now.state.kills,old.state.kills);assert.equal(now.state.roomKills,old.state.kills);
+    assert.deepEqual(now.state.blessings,old.state.blessings);assert.deepEqual(now.state.blessingChoices,old.state.blessingChoices);
+    assert.equal(now.seed,old.seed);assert.equal(now.rng,old.rng);
+    for(let i=0;i<old.state.enemies.length;i++){
+      for(const k of ['id','type','hp','maxHp','shield','state','timer','vz'])assert.equal(now.state.enemies[i][k],old.state.enemies[i][k]);
+      for(const k of ['x','y','z'])assert.equal(now.state.enemies[i][k],old.state.enemies[i][k]*WORLD.scale);
+    }
+    assert.equal(now.state.projectiles.length,old.state.projectiles.length);
+    for(let i=0;i<old.state.projectiles.length;i++)for(const k of ['id','vx','vy','vz','damage','ttl'])
+      assert.equal(now.state.projectiles[i][k],old.state.projectiles[i][k]);
+    assert.equal(validateSnapshot(now).ok,true);
+    assert.deepEqual(new Dungeon({saved:now}).serialize(),now,'v3 cannot be scaled twice');
   }
 });
 
-test('a legacy open portal remains passable with the oath already fulfilled', () => {
-  const d = cleared(), old = legacySnapshot(d);
-  const resumed = new Dungeon({ saved: old }); resumed.resume();
-  assert.equal(resumed.state.portalActive, true);
-  assert.equal(getMissionView(resumed.state).step, 'portal');
-  assert.deepEqual(resumed.state.mission, { echoRecovered: true, sealRestored: true });
-  place(resumed, WORLD.portal); tick(resumed);
-  assert.equal(resumed.state.status, 'won');
-  assert.equal(resumed.drainEvents().filter(e => ['echo_recovered', 'seal_restored'].includes(e.type)).length, 0);
-  const legacyWon = legacySnapshot(resumed);
-  const finished = new Dungeon({ saved: legacyWon });
-  assert.equal(finished.restored, true); assert.equal(finished.state.status, 'won');
+test('a legacy open portal keeps its oath and reaches the next room; a completed old save stays completed', () => {
+  const d=cleared(),old=legacySnapshot(d);
+  const resumed=new Dungeon({saved:old});resumed.resume();
+  assert.equal(resumed.state.portalActive,true);assert.equal(getMissionView(resumed.state).step,'portal');
+  assert.deepEqual(resumed.state.mission,{echoRecovered:true,sealRestored:true});
+  place(resumed,WORLD.portal);tick(resumed);
+  assert.equal(resumed.state.status,'playing');assert.equal(resumed.state.roomIndex,1);
+  assert.equal(resumed.drainEvents().filter(e=>['echo_recovered','seal_restored'].includes(e.type)).length,0);
+  const legacyWon=structuredClone(old);legacyWon.state.status='won';
+  const finished=new Dungeon({saved:legacyWon});
+  assert.equal(finished.restored,true,finished.loadError);assert.equal(finished.state.status,'won');
+  assert.equal(finished.state.legacyCompleted,true);assert.equal(validateSnapshot(finished.serialize()).ok,true);
 });
 
 test('save validation rejects impossible mission flags and corrupt legacy portal state', () => {

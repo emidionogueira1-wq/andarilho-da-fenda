@@ -25,9 +25,9 @@ class ElementDouble extends EventTarget {
   focus(){}
 }
 
-const globalNames=['window','document','getComputedStyle','requestAnimationFrame','cancelAnimationFrame'];
+const globalNames=['window','document','navigator','CustomEvent','getComputedStyle','requestAnimationFrame','cancelAnimationFrame'];
 const previous=new Map(globalNames.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
-let input, surfaces, details, recordContent, backClicks;
+let input, surfaces, details, recordContent, backClicks, gamepads;
 const key=(type,code)=>{
   const event=new Event(type,{cancelable:true});
   Object.defineProperty(event,'code',{value:code});
@@ -35,13 +35,14 @@ const key=(type,code)=>{
 };
 
 beforeEach(()=>{
-  surfaces=[];backClicks=0;
+  surfaces=[];backClicks=0;gamepads=[];
   const doc=Object.assign(new EventTarget(),{hidden:false});
   doc.querySelectorAll=selector=>{
     assert.equal(selector,'[data-input-surface]:not([hidden])');
     return surfaces.filter(surface=>!surface.hidden);
   };
-  const replacements={window:new EventTarget(),document:doc,
+  const replacements={window:new EventTarget(),document:doc,navigator:{getGamepads:()=>gamepads},
+    CustomEvent:class extends Event{constructor(type,{detail}={}){super(type);this.detail=detail;}},
     getComputedStyle:node=>({visibility:node.visibility}),
     requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
   for(const [name,value] of Object.entries(replacements))Object.defineProperty(globalThis,name,{configurable:true,value});
@@ -90,4 +91,50 @@ test('Escape pauses gameplay with details closed and addresses the recorder only
   details.open=true;
   assert.equal(key('keydown','Escape').defaultPrevented,true);
   assert.equal(backClicks,1);assert.equal(pauses,1);
+});
+
+test('a fixed screen cursor keeps aiming at the cursor when the camera moves',()=>{
+  let cameraX=0;
+  input.toWorld=(x,y)=>({x:x-cameraX,y});
+  input._pointerMove({clientX:820,clientY:630});
+  assert.equal(input.read().aimX,820);
+  cameraX=-210;
+  const state=input.read();
+  assert.equal(state.pointerActive,true);assert.equal(state.aimX,1030);assert.equal(state.aimY,630);
+});
+
+test('J returns directional aiming to the keyboard, while WASD preserves deliberate mouse aiming',()=>{
+  input._pointerMove({clientX:820,clientY:630});
+  key('keydown','KeyD');assert.equal(input.read().pointerActive,true);
+  key('keydown','KeyJ');const directional=input.read();
+  assert.equal(directional.pointerActive,false);assert.equal(directional.attackHeld,true);assert.equal(directional.moveX,1);
+  input._pointerMove({clientX:821,clientY:630});assert.equal(input.read().pointerActive,true);
+});
+
+test('R requests one lightning cast per press and cannot leak from a menu',()=>{
+  key('keydown','KeyR');assert.equal(input.read().lightningPressed,true);
+  key('keydown','KeyR');assert.equal(input.read().lightningPressed,false);
+  key('keyup','KeyR');key('keydown','KeyR');assert.equal(input.read().lightningPressed,true);
+  details.open=true;key('keyup','KeyR');key('keydown','KeyR');
+  assert.equal(input.read().lightningPressed,false);
+  details.open=false;assert.equal(input.read().lightningPressed,false);
+});
+
+test('RT casts lightning independently of X sword and RB healing, without repeating while held',()=>{
+  const pad={index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))};
+  gamepads=[pad];input._pollGamepad(0);input.read();
+  pad.buttons[7]={pressed:true,value:.9};input._pollGamepad(16);
+  let state=input.read();assert.equal(state.lightningPressed,true);assert.equal(state.attackPressed,false);assert.equal(state.attackHeld,false);
+  input._pollGamepad(32);assert.equal(input.read().lightningPressed,false);
+  pad.buttons[7]={pressed:false,value:0};pad.buttons[2]={pressed:true,value:1};pad.buttons[5]={pressed:true,value:1};
+  input._pollGamepad(48);state=input.read();
+  assert.equal(state.attackPressed,true);assert.equal(state.attackHeld,true);assert.equal(state.healPressed,true);assert.equal(state.lightningPressed,false);
+});
+
+test('Tab opens pause from gameplay and remains available for keyboard menu navigation',()=>{
+  let pauses=0;input.onPause=()=>pauses++;
+  assert.equal(key('keydown','Tab').defaultPrevented,true);assert.equal(pauses,1);
+  surfaces.push(new ElementDouble('section',{id:'pause-panel'}));
+  assert.equal(key('keydown','Tab').defaultPrevented,false);assert.equal(pauses,1);
+  assert.equal(key('keydown','Escape').defaultPrevented,true);assert.equal(pauses,2);
 });

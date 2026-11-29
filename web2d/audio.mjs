@@ -262,6 +262,14 @@ export class RiftAudio {
     switch(id){
       case 'sword':noise({duration:.18,gain:.26,frequency:1500,endFrequency:750,q:.75,attack:.012,release:.14});tone({frequency:220,endFrequency:105,duration:.13,gain:.07,wave:'triangle',cutoff:1300});break;
       case 'wave':noise({duration:.42,gain:.17,frequency:520,endFrequency:1750,q:1.2,attack:.045,release:.3});tone({frequency:180,endFrequency:390,duration:.38,gain:.1,wave:'triangle',cutoff:1400});tone({frequency:270,endFrequency:585,duration:.4,gain:.055,at:at+.015,release:.32});break;
+      case 'lightning':
+        [0,.023,.061].forEach((offset,i)=>noise({at:at+offset,duration:.035+i*.014,gain:.19-i*.035,frequency:2800-i*480,endFrequency:850,filterType:'highpass',attack:.001,release:.03+i*.012}));
+        tone({frequency:155,endFrequency:55,duration:.25,gain:.13,wave:'triangle',cutoff:700,release:.23});
+        noise({at:at+.045,duration:.3,gain:.08,frequency:1100,endFrequency:320,attack:.018,release:.26});break;
+      case 'stone':noise({duration:.12,gain:.14,frequency:640,endFrequency:200,attack:.002,release:.115});tone({frequency:90,endFrequency:44,duration:.14,gain:.1,release:.13});break;
+      case 'collapse':
+        tone({frequency:96,endFrequency:28,duration:.5,gain:.23,wave:'triangle',cutoff:400,release:.46});
+        [0,.06,.13].forEach((offset,i)=>noise({at:at+offset,duration:.22+i*.08,gain:.16-i*.025,frequency:950-i*190,endFrequency:170,attack:.003,release:.2+i*.08}));break;
       case 'hit':tone({frequency:112,endFrequency:48,duration:.15,gain:.25,release:.14});noise({duration:.065,gain:.23,frequency:1300,endFrequency:450,release:.06});tone({frequency:1270,duration:.075,gain:.028,release:.07});break;
       case 'parry':[620,1173,1836].forEach((frequency,i)=>tone({frequency,duration:[.4,.27,.16][i],gain:[.17,.075,.03][i],release:[.38,.25,.15][i],cutoff:3800}));noise({frequency:2500,duration:.04,gain:.055,release:.035});break;
       case 'block':tone({frequency:315,endFrequency:230,duration:.19,gain:.14,wave:'triangle',release:.18});noise({frequency:820,duration:.09,gain:.13,release:.08});break;

@@ -6,11 +6,11 @@
 export const DEADZONE = 0.18;
 const KEY_ACTIONS = new Map([
   ['KeyJ','attack'],['Space','jump'],['ShiftLeft','dash'],['ShiftRight','dash'],
-  ['KeyE','special'],['KeyQ','heal'],['KeyC','shadow'],['KeyF','interact'],
+  ['KeyE','special'],['KeyR','lightning'],['KeyQ','heal'],['KeyC','shadow'],['KeyF','interact'],
 ]);
 const EMPTY = Object.freeze({moveX:0,moveY:0,aimX:0,aimY:0,pointerActive:false,
   attackPressed:false,attackHeld:false,jumpPressed:false,dashPressed:false,
-  blockHeld:false,specialPressed:false,healPressed:false,shadowPressed:false,interactPressed:false});
+  blockHeld:false,specialPressed:false,lightningPressed:false,healPressed:false,shadowPressed:false,interactPressed:false});
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 export function radialDeadzone(x=0,y=0,deadzone=DEADZONE) {
   const magnitude = Math.hypot(x,y);
@@ -27,7 +27,7 @@ export class InputController {
     this.canvas=canvas; this.toWorld=toWorld;
     this.onPause=null; this.onInteract=null;
     this.keys=new Set(); this.mouse=new Set(); this.edges=new Set();
-    this.pointer={x:0,y:0}; this.pointerActive=false;
+    this.pointer={x:0,y:0}; this.pointerClient=null; this.pointerActive=false;
     this.playerPosition=null; this.lastDevice='keyboard';
     this.padIndex=null; this.padButtons=[]; this.padMove={x:0,y:0}; this.padAim={x:0,y:0};
     this._padInhibited=false; this._destroyed=false; this._listeners=[];
@@ -66,7 +66,7 @@ export class InputController {
   _keyDown(event) {
     const surface=this._surface();
     if(event.isComposing || event.ctrlKey || event.metaKey || event.altKey)return;
-    const pause=event.code==='Escape'||event.code==='KeyP'||(event.code==='Tab'&&(!surface||surface.id==='pause-panel'));
+    const pause=event.code==='Escape'||event.code==='KeyP'||(event.code==='Tab'&&!surface);
     if(pause&&!event.repeat&&!editing(event.target)){
       event.preventDefault(); this.clear();
       if(surface && surface.id!=='pause-panel' && surface.id!=='title-screen')this._back(surface);
@@ -74,9 +74,13 @@ export class InputController {
       return;
     }
     if(surface || editing(event.target))return;
-    const used=/^(Key[WASDJKCEQF]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/.test(event.code);
+    const used=/^(Key[WASDJKCEQFR]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/.test(event.code);
     if(!used)return;
     event.preventDefault(); this.lastDevice='keyboard';
+    // J explicitly selects directional keyboard combat. An earlier mouse
+    // hover must not keep every subsequent sword stroke aimed at that spot.
+    // WASD and ability keys still work together with deliberate mouse aiming.
+    if(event.code==='KeyJ')this.pointerActive=false;
     const wasDown=this.keys.has(event.code); this.keys.add(event.code);
     if(!wasDown&&KEY_ACTIONS.has(event.code))this._queue(KEY_ACTIONS.get(event.code));
   }
@@ -90,6 +94,7 @@ export class InputController {
   }
   _pointerMove(event) {
     if(this._surface())return;
+    this.pointerClient={x:event.clientX,y:event.clientY};
     this.pointer=this._world(event.clientX,event.clientY);
     this.pointerActive=true; this.lastDevice='mouse';
   }
@@ -133,7 +138,7 @@ export class InputController {
       this._navigateMenu(surface,down,move,pressed,now);
     }else{
       this.padMove=move;this.padAim=aim;
-      for(const [index,action] of [[0,'jump'],[1,'dash'],[2,'attack'],[3,'special'],[5,'heal'],[7,'attack'],[12,'interact'],[13,'shadow']]){
+      for(const [index,action] of [[0,'jump'],[1,'dash'],[2,'attack'],[3,'special'],[5,'heal'],[7,'lightning'],[12,'interact'],[13,'shadow']]){
         if(pressed(index))this._queue(action);
       }
       if(pressed(9)){this.clear();this.onPause?.();}
@@ -200,16 +205,20 @@ export class InputController {
     const keyY=Number(this.keys.has('KeyS')||this.keys.has('ArrowDown'))-Number(this.keys.has('KeyW')||this.keys.has('ArrowUp'));
     let moveX=keyX+this.padMove.x,moveY=keyY+this.padMove.y;
     const length=Math.hypot(moveX,moveY);if(length>1){moveX/=length;moveY/=length;}
-    let aimX=this.pointer.x,aimY=this.pointer.y,pointerActive=this.pointerActive&&this.lastDevice!=='gamepad';
+    let pointerActive=this.pointerActive&&this.lastDevice!=='gamepad';
+    // The screen cursor stays put while the camera follows the character.
+    // Resolve its world position each read, not only on pointermove events.
+    if(pointerActive&&this.pointerClient)this.pointer=this._world(this.pointerClient.x,this.pointerClient.y);
+    let aimX=this.pointer.x,aimY=this.pointer.y;
     if(this.playerPosition&&Math.hypot(this.padAim.x,this.padAim.y)>.1){
       aimX=this.playerPosition.x+this.padAim.x*800;aimY=this.playerPosition.y+this.padAim.y*800;pointerActive=true;
     }
     const padActive=!this._padInhibited;
     const result={moveX,moveY,aimX,aimY,pointerActive,
-      attackPressed:this.edges.has('attack'),attackHeld:this.keys.has('KeyJ')||this.mouse.has(0)||(padActive&&(!!this.padButtons[2]||!!this.padButtons[7])),
+      attackPressed:this.edges.has('attack'),attackHeld:this.keys.has('KeyJ')||this.mouse.has(0)||(padActive&&!!this.padButtons[2]),
       jumpPressed:this.edges.has('jump'),dashPressed:this.edges.has('dash'),
       blockHeld:this.keys.has('KeyK')||this.mouse.has(2)||(padActive&&(!!this.padButtons[4]||!!this.padButtons[6])),
-      specialPressed:this.edges.has('special'),healPressed:this.edges.has('heal'),
+      specialPressed:this.edges.has('special'),lightningPressed:this.edges.has('lightning'),healPressed:this.edges.has('heal'),
       shadowPressed:this.edges.has('shadow'),interactPressed:this.edges.has('interact')};
     this.edges.clear();return result;
   }

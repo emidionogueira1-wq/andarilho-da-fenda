@@ -11,7 +11,7 @@
 </head>
 <body>
   <main id="app" aria-label="Andarilho da Fenda">
-    <canvas id="game" width="1600" height="1000" tabindex="0" aria-label="Masmorra. Use WASD para mover, espaço para pular, J para atacar e Escape para pausar."></canvas>
+    <canvas id="game" width="1600" height="1000" tabindex="0" aria-label="Masmorra. WASD move, espaço pula, J ataca, E solta uma onda, R lança um raio e Escape pausa."></canvas>
 
     <section id="title-screen" class="title-screen" data-input-surface aria-labelledby="game-title">
       <div class="title-art" aria-hidden="true"></div>
@@ -28,7 +28,7 @@
         </nav>
         <p id="loading-status" class="loading-status" role="status">Preparando o Santuário…</p>
       </div>
-      <footer class="title-footer"><span>O primeiro Santuário</span><span>Versão de desenvolvimento · 0.4.0 · 2D</span></footer>
+      <footer class="title-footer"><span>O juramento e os nomes perdidos</span><span>Versão de desenvolvimento · 0.5.0 · 2D</span></footer>
     </section>
 
     <section id="hud" class="hud" aria-label="Estado da incursão" hidden>
@@ -37,17 +37,25 @@
         <div class="meter health-meter" aria-label="Vida"><div id="health-fill" class="meter-fill"></div></div>
         <div class="meter energy-meter" aria-label="Energia"><div id="energy-fill" class="meter-fill"></div></div>
         <div class="resource-line"><span class="flask-symbol" aria-hidden="true">♧</span><span>Frascos <strong id="potion-count">2</strong></span><span class="resource-separator">·</span><span class="key-hint"><kbd>Q</kbd> <span>curar</span></span></div>
+        <div class="shadow-resource"><span id="shadow-state">Sombra recolhida</span><span><kbd>C</kbd> invocar</span><div class="shadow-meter"><div id="shadow-fill"></div></div></div>
       </div>
       <div class="journey-state">
+        <div id="room-name" class="room-name">1/2 · Santuário das Marés Rúnicas</div>
         <div class="mission-tracker" aria-label="Missão atual">
           <svg class="mission-sigil" viewBox="0 0 30 54" fill="none" aria-hidden="true"><path d="m15 3 9 13-9 17-9-17Z M15 8v32m-7 3 7 8 7-8M9 16h12"/><path d="m2 15 3-3m23 3-3-3"/></svg>
           <div class="mission-copy"><div id="mission-title" class="mission-title">O juramento do Vigia</div><div id="mission-progress" class="mission-progress" aria-label="Progresso da missão">0/2</div></div>
         </div>
         <div id="objective-text" class="objective-text">Sobreviva à primeira onda.</div>
+        <div id="mission-secondary" class="mission-secondary" hidden></div>
         <div id="wave-text" class="wave-text">Santuário Corrompido</div>
       </div>
       <div id="interaction-hint" class="interaction-hint" role="status" aria-live="polite" hidden></div>
-      <div class="combat-legend" aria-hidden="true"><span><kbd>J</kbd> espada</span><span><kbd>E</kbd> onda</span><span><kbd>⇧</kbd> esquiva</span><span><kbd>Espaço</kbd> salto</span><span><kbd>Esc</kbd> pausa</span></div>
+      <div class="combat-legend" aria-hidden="true"><span><kbd>J / X</kbd> espada</span><span><kbd>Espaço / A</kbd> salto</span><span><kbd>Esc</kbd> pausa</span></div>
+      <div class="abilities" aria-label="Magias e esquiva">
+        <div id="skill-special" class="ability"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 28c12-2 20-10 25-22-1 15-6 24-17 29M12 29l-5 4m11-15 3-5m8 15 5-5M9 21l6-4"/></svg><div><span class="ability-name">Onda</span><span class="cooldown">Pronto</span></div><kbd>E</kbd></div>
+        <div id="skill-lightning" class="ability ability-lightning"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m25 3-13 18 9-3-7 19 15-23-9 4 5-15ZM9 7l3 5m18 16 4 5M5 27l5-2m20-17 5-3"/></svg><div><span class="ability-name">Raio rúnico</span><span class="cooldown">Pronto</span></div><kbd>R</kbd></div>
+        <div id="skill-dash" class="ability"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m29 8-8 10 5 6-8 10M10 6l10 3M5 16h10M4 25h8m16-1 6 1M21 18l-7 1"/></svg><div><span class="ability-name">Esquiva</span><span class="cooldown">Pronto</span></div><kbd>Shift</kbd></div>
+      </div>
     </section>
 
     <section id="pause-panel" class="overlay pause-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
@@ -55,7 +63,7 @@
       <div class="pause-content overlay-content">
         <span class="section-rule" aria-hidden="true"></span><p class="section-kicker">Respire entre os ecos</p><h2 id="pause-title">Pausa</h2>
         <div class="pause-actions"><button id="resume-button" class="menu-button menu-button-main" type="button" data-default-focus data-gamepad-back>Continuar incursão</button><button id="restart-button" class="menu-button" type="button">Recomeçar</button><button id="menu-button" class="menu-button" type="button">Voltar ao início</button></div>
-        <div class="pause-utilities"><button id="pause-controls" class="text-button" type="button">Controles</button><button id="pause-settings" class="text-button" type="button">Áudio</button></div>
+        <div class="pause-utilities"><button id="pause-journal" class="text-button" type="button">Diário da Fenda</button><button id="pause-controls" class="text-button" type="button">Controles</button><button id="pause-settings" class="text-button" type="button">Áudio</button></div>
         <p class="quiet-note"><kbd>Esc</kbd> ou <kbd>Start</kbd> para voltar</p>
       </div>
     </section>
@@ -81,9 +89,14 @@
     <section id="controls-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="controls-title" hidden>
       <div class="overlay-veil" aria-hidden="true"></div>
       <div class="utility-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">Encontre seu ritmo</p><h2 id="controls-title">Controles</h2></div><button id="close-controls" class="close-button" type="button" aria-label="Fechar controles" data-gamepad-back>×</button></header>
-        <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Espada</span><span>J / clique esquerdo</span><span>X / RT</span></div><div role="row"><span>Onda mágica</span><span>E</span><span>Y</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Escutar eco / restaurar selo</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
-        <p class="quiet-note">Apare no instante do golpe. Salte outra vez no ar. Nos menus, use o direcional e A para escolher; B para voltar.</p>
+        <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Espada</span><span>J / clique esquerdo</span><span>X</span></div><div role="row"><span>Onda mágica</span><span>E</span><span>Y</span></div><div role="row"><span>Raio rúnico</span><span>R</span><span>RT</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Escutar eco / restaurar selo</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
+        <p class="quiet-note">Direcione o golpe durante sua preparação. Use a pedra como cobertura e ataque a corrente para derrubar a estrutura. Nos menus, direcional e A escolhem; B volta.</p>
       </div>
+    </section>
+
+    <section id="journal-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="journal-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="utility-content journal-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">As palavras que ficaram</p><h2 id="journal-title">Diário da Fenda</h2></div><button id="close-journal" class="close-button" type="button" aria-label="Fechar diário" data-gamepad-back>×</button></header><div id="journal-entries" class="journal-entries"></div></div>
     </section>
 
     <section id="settings-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>

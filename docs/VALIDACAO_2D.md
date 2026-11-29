@@ -1,10 +1,42 @@
-# Validação — piloto 2D 0.4.0-2d
+# Validação — piloto 2D 0.5.0-2d
+
+## Revisão 0.5.0 — 29/11/2026
+
+A revisão responde ao novo teste do usuário: acompanhar inimigos durante os ataques, espaço maior, interação ambiental, outra magia e continuidade narrativa. A incursão passa a duas salas conectadas, com seis ondas, 32 adversários, quatro bênçãos e o arco do Vigia Naev.
+
+**Verificação local:** 94 testes aprovados, zero falhas/ignorados. São 22 do motor, 12 de missão/migração, 20 de expansão, 5 de animação, 9 de desenho ambiental/magia, 9 de áudio, 9 de entrada e 8 do gravador. Sintaxe dos oito módulos principais válida, IDs HTML sem duplicatas, referências de runtime presentes e `git diff --check` sem erros.
+
+O build local reúne **25 arquivos de runtime**, com **5.681.047 bytes** (cerca de 5,7 MB), além do manifesto. Identificação inicial: `3de5bd47565a`. A publicação e os resultados de interação no navegador serão preenchidos depois da execução; os testes automatizados não substituem essa etapa.
+
+| Mudança | Verificação realizada | Limite |
+| --- | --- | --- |
+| Direção da espada | Preparação pode acompanhar movimento/mira; direção liberada fica fixa; próximo golpe aceita nova direção | A sensação de controle físico precisa de retorno do jogador |
+| Esquiva | Curva limitada ao cone; duração, distância, recarga e invulnerabilidade não aumentam | Não é teste com um Xbox conectado |
+| Mira | Cursor é reprojetado quando a câmera anda; J encerra mira antiga de mouse | Teclado/mouse reais entram na inspeção publicada |
+| Espaço | Geometria, spawns, alvos e navegação multiplicados por 1,25; tamanhos e velocidades base preservados | Não equivale a novo layout autoral para cada sala |
+| Cobertura | Intercepta projéteis e golpes dos dois lados, inclusive no impacto que a destrói; NPC contorna | Arte e colisão ainda precisam ser observadas juntas |
+| Pouso sobre objetos | Salto pousa no topo, recarga conserva apoio, saída/quebra devolvem queda ao piso | Correção do travamento identificado pela revisão independente |
+| Estrutura suspensa | Aviso de 0,8 s, impacto único nos dois lados e destroços atravessáveis | Tempo de reação deve ser avaliado pelo jogador |
+| Raio | Custo, recarga, colisão contínua, diferença de altura e um encadeamento livre de obstáculo | Desempenho e timbre não foram medidos por esses testes |
+| Objetivos/expansão | Somente jogador quebra âncoras; grade/Nome/Selo respeitam ordem; duas salas acabam em 32 inimigos | Reutiliza os quatro arquétipos; não são dois biomas completos |
+| Persistência | Saves v1/v2 validados antes da migração; v3 conserva sala, perigos, objetos, raio e recursos | LocalStorage segue restrito ao navegador/origem |
+| Menu e história | Diário deriva fragmentos recolhidos; Tab navega na pausa; foco e imports revisados | Aparência real entra na inspeção publicada |
+
+### Correções encontradas durante a revisão
+
+A segunda leitura detectou que um salto podia terminar dentro de uma coluna. O motor agora reconhece o topo dos objetos sólidos como apoio; há regressão cobrindo o roteiro exato reportado, a retomada do save e a saída/quebra da coluna. Também foram corrigidos Tab na pausa, que antes fechava o painel em vez de navegar entre botões, e a referência de câmera em telas largas, para não reduzir os atores ao ampliar o mundo.
+
+### Publicação e execução 0.5.0
+
+Aguardando execução da revisão publicada. Nenhum teste de navegador desta seção deve ser inferido dos resultados históricos abaixo.
+
+---
 
 ## Revisão 0.4.0 — 29/11/2026
 
 A revisão responde ao teste do usuário: dificuldade e abertura aprovadas; prioridade para fluidez, bênçãos, missão e magia orgânica. O balanceamento não foi recalibrado. Foram acrescentados três atlas de movimento, seleção de poses por deslocamento, cartas ilustradas, O juramento do Vigia e efeitos de Fenda/espada.
 
-**Verificação local concluída:** 60 testes aprovados, zero falhas/ignorados; sintaxe dos sete módulos principais válida; empacotamento de 21 arquivos de runtime com **4.523.802 bytes**, além do manifesto. A publicação e a inspeção no navegador serão registradas abaixo após execução.
+**Verificação local concluída:** 60 testes aprovados, zero falhas/ignorados; sintaxe dos sete módulos principais válida; empacotamento de 21 arquivos de runtime com **4.523.802 bytes**, além do manifesto. Build e deploy concluíram com sucesso no [run 46273374464](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46273374464), commit `7afd0b991393a2fa1d46cefcc33528f117105007`, build `a5192a87b5be`. A versão pública foi carregada e concluída por controles reais de teclado e mouse no Chrome remoto, em 1363 × 936.
 
 | Área nova | Evidência local | Limite |
 | --- | --- | --- |
@@ -16,6 +48,14 @@ A revisão responde ao teste do usuário: dificuldade e abertura aprovadas; prio
 | Fundo da Fenda | Imagem editada inspecionada; somente região lógica `(1105,0,390,335)` é composta sobre o cenário original | A geração alterou texturas fora da região; por isso o restante da imagem nova não é usado |
 
 Uma revisão de integração também corrigiu a geração de rastros durante pausa e a instrução da Sombra, que descrevia uma cura/recarga passiva inexistente no motor. Essas correções não mudam atributos ou recursos.
+
+### Execução completa da revisão 0.4.0
+
+Foram concluídas as três ondas, com os 17 inimigos eliminados. O teste escolheu Pacto da Fenda com setas/Enter e Vigor Ancestral com clique; o segundo aumentou a vida máxima para 155. A interação F recolheu o Eco durante o combate, atualizando 1/2. Após o Guardião, o jogador subiu a escada, restaurou o Selo (2/2) e atravessou a ruptura. A tela de vitória informou o juramento cumprido e os 17 adversários. Voltar ao início funcionou.
+
+O teste também exerceu salto, espada, especial, cura, Sombra, pausa e retomada. A continuação do save anterior carregou antes da nova partida. Não foram observados erros originados pelo jogo nos logs consultados; erros da extensão do ambiente foram separados. A captura real de microfone, o controle físico e a medição de desempenho permanecem pendentes.
+
+Imagens reais da execução: [bênçãos](evidencias/andarilho-040-bencoes.jpg), [combate](evidencias/andarilho-040-combate.jpg), [Fenda aberta](evidencias/andarilho-040-fenda.jpg).
 
 ## Histórico da revisão 0.3.1-2d
 

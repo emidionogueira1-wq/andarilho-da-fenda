@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Dungeon, WORLD, BLESSINGS, floorAt, segmentCylinderHit, validateSnapshot } from '../engine.mjs';
+import { Dungeon, WORLD, MISSION, BLESSINGS, floorAt, segmentCylinderHit, validateSnapshot } from '../engine.mjs';
 
+const at = (x,y,z=0) => ({x:x*WORLD.scale,y:y*WORLD.scale,z:z*WORLD.scale});
 const input = (extra = {}) => ({ moveX: 0, moveY: 0, pointerActive: false, ...extra });
 const advance = (d, seconds, held = {}) => {
   for (let elapsed = 0; elapsed < seconds - 1e-9;) {
@@ -38,7 +39,8 @@ const clearWave = d => {
   d.tick(1 / 120, input({ ...aimRight, attackPressed: true }));
   advance(d, .65, aimRight);
 };
-const walkTo = (d, x, y, maxSeconds = 3) => {
+const walkTo = (d, x, y, maxSeconds = 4) => {
+  x*=WORLD.scale;y*=WORLD.scale;
   for (let i = 0; i < maxSeconds * 120 && d.state.status === 'playing'; i++) {
     const p = d.state.player, dx = x - p.x, dy = y - p.y, distance = Math.hypot(dx, dy);
     if (distance < 2.5) return;
@@ -47,29 +49,29 @@ const walkTo = (d, x, y, maxSeconds = 3) => {
 };
 
 test('painted room geometry has a continuous diagonal staircase and no floor inside the wall', () => {
-  assert.equal(floorAt(920, 580), 0);
-  assert.equal(floorAt(985, 520), 55);
-  assert.equal(floorAt(1050, 460), 110);
-  assert.equal(floorAt(1120, 465), 110);
-  assert.equal(floorAt(1300, 445), 110);
-  assert.equal(floorAt(570, 510), null);
-  assert.equal(floorAt(1300, 500), null);
-  assert.deepEqual(WORLD.portal, { x: 1300, y: 445, z: 110, radius: 45 });
+  assert.equal(floorAt(1150, 725), 0);
+  assert.equal(floorAt(1231.25, 650), 68.75);
+  assert.equal(floorAt(1312.5, 575), 137.5);
+  assert.equal(floorAt(1400, 581.25), 137.5);
+  assert.equal(floorAt(1625, 556.25), 137.5);
+  assert.equal(floorAt(712.5, 637.5), null);
+  assert.equal(floorAt(1625, 625), null);
+  assert.deepEqual(WORLD.portal, { x: 1625, y: 556.25, z: 137.5, radius: 45 });
   assert.ok(Object.isFrozen(WORLD.platforms));
 });
 
 test('walking uses the actual stairs and cannot walk north through the painted wall', () => {
   const d = active(), p = d.state.player;
-  Object.assign(p, { x: 920, y: 620 });
+  Object.assign(p, at(920,620));
   walkTo(d, 920, 580);
   walkTo(d, 1055, 465);
   walkTo(d, 1250, 455);
-  assert.ok(p.x > 1230, `gallery x=${p.x}`);
-  assert.ok(Math.abs(p.z - 110) < .01, `gallery z=${p.z}`);
+  assert.ok(p.x > 1537.5, `gallery x=${p.x}`);
+  assert.ok(Math.abs(p.z - 137.5) < .01, `gallery z=${p.z}`);
   assert.equal(p.onGround, true);
-  Object.assign(p, { x: 570, y: 540, z: 0, vz: 0, onGround: true });
+  Object.assign(p, { ...at(570,540), vz: 0, onGround: true });
   advance(d, .5, { moveY: -1 });
-  assert.ok(p.y >= 520, `wall crossed at ${p.y}`);
+  assert.ok(p.y >= 650, `wall crossed at ${p.y}`);
 });
 
 test('double jump has two impulses and a third press cannot add height', () => {
@@ -103,7 +105,7 @@ test('jump buffers until landing when both jumps are spent', () => {
 
 test('a jump shortly after leaving the elevated edge consumes only the first jump', () => {
   const d = active(), p = d.state.player;
-  Object.assign(p, { x: 1300, y: 478, z: 110, vz: 0, onGround: true, jumpsUsed: 0, coyote: .11 });
+  Object.assign(p, { ...at(1300,478,110), vz: 0, onGround: true, jumpsUsed: 0, coyote: .11 });
   d.tick(.025, input({ moveY: 1 }));
   assert.equal(p.onGround, false);
   assert.ok(p.coyote > 0);
@@ -166,9 +168,9 @@ test('high airborne waves do not damage ground targets and low waves cannot cros
   assert.equal(d.state.enemies[0].hp, 200);
   assert.equal(d.state.enemies[1].hp, 200);
   const low = active(), p = low.state.player, e = low.state.enemies[0];
-  Object.assign(p, { x: 1250, y: 650, facing: { x: 0, y: -1 } });
-  Object.assign(e, { x: 1250, y: 455, z: 110, hp: 54, maxHp: 54 });
-  low.tick(1 / 120, input({ attackPressed: true, pointerActive: true, aimX: 1250, aimY: 455 }));
+  Object.assign(p, { ...at(1250,650), facing: { x: 0, y: -1 } });
+  Object.assign(e, { ...at(1250,455,110), hp: 54, maxHp: 54 });
+  low.tick(1 / 120, input({ attackPressed: true, pointerActive: true, aimX: 1562.5, aimY: 568.75 }));
   advance(low, .6);
   assert.equal(e.hp, 54);
 });
@@ -228,10 +230,10 @@ test('archers publish a warning before releasing their bolt', () => {
 
 test('a ground sentinel can navigate the real staircase to pursue a player on the gallery', () => {
   const d = active(), p = d.state.player, e = d.state.enemies[0];
-  Object.assign(p, { x: 1350, y: 455, z: 110, vz: 0, onGround: true });
-  Object.assign(e, { x: 920, y: 615, z: 0, vz: 0, onGround: true, state: 'approach', timer: 0 });
-  advance(d, 3.8);
-  assert.ok(e.x > 1100 && e.z > 100, `pursuer stuck at ${e.x},${e.y},${e.z}`);
+  Object.assign(p, { ...at(1350,455,110), vz: 0, onGround: true });
+  Object.assign(e, { ...at(920,615), vz: 0, onGround: true, state: 'approach', timer: 0 });
+  advance(d, 5.3);
+  assert.ok(e.x > 1375 && e.z > 125, `pursuer stuck at ${e.x},${e.y},${e.z}`);
 });
 
 test('pause ignores elapsed time and pressed inputs without releasing them on resume', () => {
@@ -290,7 +292,7 @@ test('each cleared wave offers three unique choices, grants exactly one, and res
   assert.equal(validateSnapshot(after).ok, true);
 });
 
-test('all three waves and the final warden lead to the oath and elevated portal, not an immediate win', () => {
+test('the sanctuary keeps its 17 foes and oath, then leads to the second room instead of early victory', () => {
   const d = active(); clearWave(d);
   d.chooseBlessing(d.state.blessingChoices[0].id); clearWave(d);
   assert.equal(d.state.status, 'blessing');
@@ -304,20 +306,22 @@ test('all three waves and the final warden lead to the oath and elevated portal,
   assert.equal(d.state.portalActive, false);
   assert.equal(d.drainEvents().filter(e => e.type === 'enemy_death').length, 17);
   assert.equal(validateSnapshot(d.serialize()).ok, true);
-  Object.assign(d.state.player, { x: 280, y: 600, z: 0, vz: 0, onGround: true });
+  Object.assign(d.state.player, { ...MISSION.targets.echo, vz: 0, onGround: true });
   d.tick(1 / 120, input({ interactPressed: true }));
   assert.equal(d.state.mission.echoRecovered, true);
-  Object.assign(d.state.player, { x: 920, y: 620, z: 0, vz: 0, onGround: true, attackTimer: 0 });
+  Object.assign(d.state.player, { ...at(920,620), vz: 0, onGround: true, attackTimer: 0 });
   walkTo(d, 920, 580); walkTo(d, 1055, 465); walkTo(d, 1195, 450);
   d.tick(1 / 120, input({ interactPressed: true }));
   assert.equal(d.state.mission.sealRestored, true);
   assert.equal(d.state.portalActive, true);
   walkTo(d, 1300, 445);
-  assert.equal(d.state.status, 'won');
-  assert.equal(d.drainEvents().filter(e => e.type === 'victory').length, 1);
+  assert.equal(d.state.status, 'playing');
+  assert.equal(d.state.roomIndex, 1);
+  assert.equal(d.state.totalEnemies, 32);
+  assert.equal(d.state.wave, 1);
+  assert.equal(d.state.enemies.length, 4);
+  assert.equal(d.drainEvents().filter(e => e.type === 'victory').length, 0);
   assert.equal(validateSnapshot(d.serialize()).ok, true);
-  const frozen = d.serialize(); advance(d, 1, { attackHeld: true });
-  assert.deepEqual(d.serialize(), frozen);
 });
 
 test('a live snapshot preserves projectiles, action timing, RNG and future combat without aliases', () => {

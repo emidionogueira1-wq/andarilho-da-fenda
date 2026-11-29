@@ -44,12 +44,14 @@ const SCAR_C=[3,-4,6,-9,4,-7,10,3,-7,5,-2,0];
 const SCAR_L=[0,6,19,17,33,28,42,25,27,13,8,0];
 const SCAR_R=[0,5,13,29,21,37,26,34,15,17,5,0];
 
-/** A vertical tear in stone at (1300,225), not a circular portal frame. */
-export function drawFissure(ctx,time,{active=false,reducedMotion=false}={}){
+/** A vertical tear; x/y/scale are visual placement only, in logical world units. */
+export function drawFissure(ctx,time,{active=false,reducedMotion=false,x=1300,y=225,scale=1}={}){
   ctx.save();
   try{
     const t=reducedMotion?0:number(time),alpha=ctx.globalAlpha;
-    ctx.translate(1300,225);ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.translate(number(x,1300),number(y,225));
+    const size=number(scale,1)>0?number(scale,1):1;ctx.scale(size,size);
+    ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.lineJoin='round';ctx.lineCap='round';
     const left=[],right=[],width=active?1:.11;
     for(let i=0;i<SCAR_Y.length;i++){
       const envelope=Math.sin(i/(SCAR_Y.length-1)*Math.PI);
@@ -222,6 +224,77 @@ export function drawMagicSlash(ctx,player,time,{reducedMotion=false}={}){
     if(!reducedMotion)for(let i=0;i<3;i++){
       const direction=i%2?-1:1,fade=Math.sin(life*Math.PI)*(1-life);
       ember(ctx,48-life*28-i*5,direction*(48+i*6+life*8),5+life*6,1.2,-4,'#adedd4',alpha*fade*.47);
+    }
+  }finally{ctx.restore();}
+}
+
+/** Runic bolt: compact ice-blue core, violet forks and a dissipating crooked tail. */
+export function drawRunicLightning(ctx,projectile,time,{reducedMotion=false}={}){
+  ctx.save();
+  try{
+    const p=projectile;
+    if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||number(p.ttl)<=0)return;
+    const radius=clamp(number(p.radius,12),5,30),seed=number(p.id,1)*1.61;
+    const t=(reducedMotion?0:number(time)*3.4)+seed;
+    const alpha=ctx.globalAlpha*ease(0,.12,number(p.ttl));
+    ctx.translate(p.x,p.y-number(p.z));ctx.rotate(Math.atan2(number(p.vy),number(p.vx)));
+    ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.lineCap='round';ctx.lineJoin='round';
+    // Each fork has a stable identity; its bending is continuous, never frame noise.
+    for(let i=0;i<3;i++){
+      const side=i===1?-1:1,reach=radius*(2.5+i*.7),curl=drift(t,i+seed)*radius*.38;
+      const points=[point(radius*.45,0),point(-radius*.4,side*radius*.25),
+        point(-reach*.45,-side*radius*.32+curl),point(-reach*.72,side*radius*.48+curl),point(-reach,side*radius*.38+curl)];
+      ctx.globalAlpha=alpha*(i===0?.7:.43);
+      ctx.strokeStyle=gradient(ctx,-reach,0,radius*.6,0,[[0,'#7666bd00'],[.35,'#8c79db88'],[.75,'#91d0f1c5'],[1,'#dbf5ff']]);
+      ctx.lineWidth=i===0?3.3:1.7;ctx.beginPath();contour(ctx,points);ctx.stroke();
+    }
+    ctx.globalAlpha=alpha;ctx.shadowColor='#8bbde7';ctx.shadowBlur=reducedMotion?4:9;
+    ctx.fillStyle=gradient(ctx,-radius,0,radius,0,[[0,'#788ac855'],[.4,'#a6daefb7'],[.82,'#e0f8f7'],[1,'#fcfff1']]);
+    ctx.beginPath();ctx.moveTo(radius*1.05,0);
+    ctx.bezierCurveTo(radius*.24,-radius*.26,-radius*.08,-radius*.79,-radius*.42,-radius*.42);
+    ctx.lineTo(-radius*.10,-radius*.10);ctx.lineTo(-radius*.92,radius*.12);
+    ctx.quadraticCurveTo(-radius*.1,radius*.62,radius*.2,radius*.29);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='#f2ffef';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(radius*.73,0);
+    ctx.quadraticCurveTo(0,-radius*.28,-radius*.24,-radius*.13);ctx.stroke();
+    if(!reducedMotion)for(let i=0;i<3;i++){
+      const age=fract(number(time)*1.2+seedValue(seed+i)),side=i%2?-1:1;
+      ember(ctx,-radius*(.8+age*3),side*radius*(.2+age*.5),radius*.35,1,-radius*.2,
+        i%2?'#baa5e6':'#bde4f3',alpha*Math.sin(age*Math.PI)*.45);
+    }
+  }finally{ctx.restore();}
+}
+
+/** Chain effect from engine {x,y,z,to:{x,y,z},ttl,maxTtl}; endpoints are torso XYZ. */
+export function drawRunicChain(ctx,effect,time,{reducedMotion=false}={}){
+  ctx.save();
+  try{
+    const e=effect;
+    if(!e||!e.to||!Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(e.to.x)||!Number.isFinite(e.to.y)||number(e.ttl)<=0)return;
+    const x=e.x,y=e.y-number(e.z),dx=e.to.x-x,dy=e.to.y-number(e.to.z)-y;
+    const length=Math.hypot(dx,dy);if(length<1)return;
+    const seed=x*.017+y*.011+e.to.x*.013;
+    const t=(reducedMotion?0:number(time)*2.1)+seed,maxLife=Math.max(.01,number(e.maxTtl,.18));
+    const remaining=clamp(number(e.ttl)/maxLife),fade=remaining**.45;
+    const alpha=ctx.globalAlpha*fade;
+    ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+    ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.lineCap='round';ctx.lineJoin='round';
+    const segments=clamp(Math.ceil(length/21),4,11),bend=Math.min(13,length*.105),points=[];
+    for(let i=0;i<=segments;i++){
+      const k=i/segments;
+      points.push(point(k*length,i===0||i===segments?0:Math.sin(k*Math.PI)*drift(t+i*.41,seed+i*1.7)*bend));
+    }
+    ctx.globalAlpha=alpha*.34;ctx.strokeStyle='#7188d0';ctx.lineWidth=6.5;
+    ctx.shadowColor='#a1bde9';ctx.shadowBlur=reducedMotion?3:7;
+    ctx.beginPath();contour(ctx,points);ctx.stroke();ctx.shadowBlur=0;
+    ctx.globalAlpha=alpha*.94;ctx.strokeStyle=gradient(ctx,0,0,length,0,[[0,'#b7c8f3'],[.35,'#d1f1f4'],[.78,'#a0c8ed'],[1,'#e9fff1']]);
+    ctx.lineWidth=1.9;ctx.beginPath();contour(ctx,points);ctx.stroke();
+    // Small transverse branches distinguish a charged arc from a straight laser.
+    for(let i=1;i<=2;i++){
+      const index=Math.floor(segments*i/3),p=points[index],side=i%2?-1:1;
+      ctx.globalAlpha=alpha*.63;ctx.strokeStyle='#b4a1dc';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+      ctx.quadraticCurveTo(p.x+8,p.y+side*9,p.x+17,p.y+side*5);
+      ctx.lineTo(p.x+24,p.y+side*13);ctx.stroke();
     }
   }finally{ctx.restore();}
 }

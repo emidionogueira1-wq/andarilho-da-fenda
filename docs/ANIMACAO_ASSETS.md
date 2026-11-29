@@ -146,3 +146,69 @@ REPLACEMENT: extend matching irregular dark teal/slate wall masonry into the rem
 The fissure is NOT a circular portal, NOT a ring or ellipse, NOT a regular arch or rectangular doorway, NOT a modern/sci-fi gateway. No symmetrical frame, no neon tubing, no shiny machinery, no concentric circles, no swirl, no spiral, no radiating energy lines, no luminous core, no particles or moving-looking magical trails. This static background supplies the dark opening; the game code will animate magic separately.
 STRICT INVARIANTS: keep every existing torch in its exact place with the same flame and lighting; keep the entire lower floor pattern, the diagonal stairs, the complete gallery floor and its front face, the left shrine, banners, surrounding masonry, room supports and foreground stones unchanged. Do not change any walkable surface, step count or landing shape. The upper-right gallery surface begins around logical y=330, so leave that surface intact. Preserve the same overall brightness and palette outside the edited wall patch. No characters, no text, no UI. Deliver the complete background image.
 ```
+
+## v0.5 — Galeria dos Nomes Perdidos e objetos interativos
+
+Esta entrega acrescenta dois WebPs e um JSON. Os assets anteriores permanecem intactos. As imagens são assets reais para integração, não quadros de proposta. A produção usou edição/geração pela ferramenta de imagens; FFmpeg apenas converteu o formato. A análise de pixels foi somente leitura.
+
+| Arquivo | Dimensões | Uso e formato |
+|---|---:|---|
+| `room-echoes.webp` | 1586 × 992 | Segunda sala; WebP opaco, qualidade 90 |
+| `environment-props.webp` | 1536 × 1024 | Seis objetos; WebP lossless, alpha preservado |
+| `environment-props.json` | 3 colunas × 2 linhas | Células de 512 × 512, limites e pontos de apoio |
+
+### Sala e limite da preservação geométrica
+
+A Galeria dos Nomes Perdidos mantém o piso inferior aberto, a escada diagonal, o patamar direito, as três tochas e a Fenda irregular. Os nichos de memoriais apagados e as bandeiras violeta estão nas paredes; não foram acrescentados objetos soltos às superfícies jogáveis. A câmera e o enquadramento seguem a referência. O runtime pode desenhar o fundo no novo mundo de 2000 × 1250; os atores mantêm sua própria escala.
+
+A inspeção visual encontrou os mesmos contornos de passagem. Uma comparação local de gradientes com o fundo original estimou deslocamento de aproximadamente −1 pixel horizontal e 0 vertical na escada e na frente da galeria. Isso é uma verificação de alinhamento aproximado, não uma declaração de identidade pixel a pixel: materiais, luz e alguns detalhes foram redesenhados. A colisão e a navegação no jogo ainda devem ser verificadas pela integração.
+
+Fonte editada: `exec-1a6e075f-3412-4714-8400-39d44c36a4c3.png`. Resultado: `exec-f17ae2fa-9f22-4d4e-947a-0b5db10f8d04.png`.
+
+### Contrato do atlas de objetos
+
+`rect` contém [x, y, largura, altura] no atlas. `anchorX`, `footY` e `bounds` são locais à célula. `heightReference` mede a altura pintada usada para escala. O ponto do braseiro fica na base do corpo; a corrente sobe a partir dele. Sua altura de referência inclui a corrente, e `bodyHeightReference` informa separadamente a altura aproximada do corpo. Isso permite desenhar o conjunto com altura 185 e aplicar uma queda de 185 unidades como movimento independente.
+
+| Índice / ID | Apoio x / y | Altura de referência | Observação |
+|---|---:|---:|---|
+| 0 · `coverwhole` | 255 / 485 | 372 | Coluna baixa quebrada |
+| 1 · `coverrubble` | 251 / 484 | 216 | Destroços; escala natural ≈ 0,58 da altura da coluna |
+| 2 · `hanging` | 257 / 489 | 457 | Corpo ≈ 165 px; corrente começa em y = 32 |
+| 3 · `fallenrubble` | 259 / 452 | 194 | Destroços; escala natural ≈ 0,42 da altura do conjunto suspenso |
+| 4 · `wardpedestal` | 252 / 455 | 395 | Âncora violeta selada; efeitos ativos ficam no renderer |
+| 5 · `gate` | 258 / 448 | 420 | Painel completo sobe junto; intervalos entre barras são transparentes |
+
+As proporções dos destroços são sugestões para manter o zoom da peça original. O renderer pode deliberadamente reduzir sua presença depois da destruição. `openingEnvelope` da grade é apenas um retângulo aproximado dentro da abertura visual; não é uma máscara de colisão nem um contorno exato do arco.
+
+O PNG tem alpha real: cerca de 70% dos pixels são totalmente transparentes. Amostras dos intervalos entre as barras têm alpha 0. Os limites sólidos, medidos com alpha > 64, ficam dentro das seis células; as linhas de separação têm no máximo alpha 1/255, sem desenho atravessando. Há antialiasing suave nas bordas. O fundo escuro da prévia não é um retângulo opaco incorporado.
+
+Fonte do atlas: `exec-95e480c7-46d1-43b8-a05d-e3a60c828fde.png`. Não houve recorte, limpeza ou alteração de desenho por script. A descida, a destruição, o bloqueio e a abertura ainda dependem do código do jogo; esta entrega não declara essas ações testadas no navegador.
+
+### Prompts completos desta entrega
+
+#### Segunda sala
+
+```text
+Use case: precise environment reskin edit for a shipped 2D game.
+Edit the supplied illustrated dungeon room into a second chamber called the Gallery of Lost Names: an ancient ELVEN FUNERARY ARCHIVE. Return a finished full-frame background, no text of any kind. Preserve the input full framing and aspect ratio (approximately 1600x1000 logical pixels), with the SAME CAMERA, perspective, horizon, floor footprint and playable architecture. The player movement and collisions already use this exact geometry. This is a material-and-wall-decoration reskin, not a redesigned level.
+STRICT GEOMETRY TO KEEP: the large open stone lower floor occupies the entire lower half; the diagonal narrow staircase remains at exactly its present position, width, angle, step count and landing height on the right; the upper-right gallery retains exactly its floor polygon, front lip, front wall and supporting shape. Keep all room structural pillars in exactly the same positions. Keep the lower foreground stone edge. Keep the left altar platform and its front ledge in their original positions and silhouettes. All three torch locations stay fixed. Do not crop, zoom, rotate, shift, add a new opening, add steps or change any walkable surface.
+ART DIRECTION: same original hand-painted dark fantasy illustration, confident dark ink outlines, faceted cel-shaded worn stone, restrained painted texture, adult fantasy mood. Replace the teal-green masonry feel with charcoal/slate and muted cold violet, balanced by the same warm amber torches. Readable light on the playable floor, no black fog hiding it. Preserve individual floor stone positions and perspective seams; recolor them slightly toward cool violet without adding floor clutter.
+FUNERARY ARCHIVE DETAILS: transform ONLY back-wall decorative areas between the existing structural supports into shallow orderly burial/name niches. Each niche holds an old stone memorial tablet whose markings have been worn completely away: blank scarred stone with a few non-linguistic scratch marks, absolutely no readable letters, inscriptions, symbols resembling text, labels or numbers. Slightly pointed elven niche shapes, modest carved leaf/diamond stonework. The left shrine becomes a wall of a few recessed pale memorial slabs, still behind the same existing altar. Keep the two left hanging banners in their exact locations, but make them visibly old and torn, faded dusty violet with subtle blank embroidery. Additional shallow memorial niches in the central wall panel are allowed; they must be FLAT WALL DECORATION, not projecting shelves or obstacles.
+UPPER RIGHT: keep the narrow irregular organic black/plum vertical tear in reality in exactly its existing place, around logical x1300,y220. The Fenda is jagged and asymmetric, embedded in torn stone wall, not a constructed doorway. No circular portal, no rings, no arch frame around it, no futuristic light, no swirl, no particles, no glowing core. Static near-black fissure only; the runtime will animate the magic. It must not expand onto the stairs or gallery floor.
+Do not add any freestanding column, urn, bookshelf, statue, tomb, crate, rubble pile, braziers, plant, obstacle or prop to the lower floor or walkable gallery. No characters, creatures, weapons, UI, game logo, typography, watermark or overlay. The result must be a clean usable game background that preserves this room's existing collision layout.
+```
+
+#### Objetos
+
+```text
+Use case: original transparent 2D game environment sprite atlas, borrowing only the illustrated stone/iron art style from the supplied room reference.
+Create one finished game-ready sprite sheet of EXACTLY SIX isolated environment props arranged in a strict invisible grid: 3 equal-width columns by 2 equal-height rows, wide 3:2 canvas, six equal SQUARE cells. Reading order left to right, then next row. Each object entirely within its own cell, generous transparent padding at least 8% on all sides, no touching another cell. TRUE TRANSPARENT BACKGROUND throughout; no checkerboard painted into the image, no page, no scene, no labels, no grid lines, no framing, no text. Do not draw the supplied room.
+Style: original hand-inked painted 2D dark fantasy matching the reference's strong dark contours, faceted cel shading, weathered charcoal/slate stone, muted bronze/iron and small cool violet accents. NOT 3D render, not pixel art, not glossy toy models, not photorealistic. Consistent three-quarter frontal view slightly from above: top ellipses/planes visible; objects face the viewer and slightly right, matching the room floor perspective. Small restrained contact shading only, no large oval black ground shadow. Every complete object fully visible.
+FRAME 0, upper-left: a LOW BROKEN ELVEN STONE COLUMN used as physical cover. A thick squat chipped octagonal shaft and broken jagged top, about waist height to an adult character, on a broad oval/octagonal perspective base. Ancient shallow nonlinguistic elven groove ornament, dark slate with warm worn edges. Clear substantial blocking silhouette. One object, no duplicate.
+FRAME 1, upper-middle: the destroyed state of EXACTLY that column: the same octagonal base broken into a compact low pile, 5–7 chunky pieces with the same chipped ornament and slate material. Keep the same apparent scale and footprint as frame0, not enlarged to fill the cell's height. It is a low rubble pile resting on the common baseline.
+FRAME 2, upper-right: a HEAVY STONE-AND-IRON HANGING BRAZIER TRAP. A thick shallow stone bowl with heavy iron binding, a few dull amber coals (no flame plume or glow cloud), suspended by two short side chains joining a central vertical chain above it. The chain is fully drawn up toward the top padding. Total chain+bowl height about 78% of cell; bowl itself about one-third of that height and two-thirds of cell width. Strong readable chain links. The bowl's flat lowest base sits on the same visual baseline as the column base; chain rises ABOVE the bowl. No ceiling hook, beam, room or background. Do not make a lantern or tall standing brazier.
+FRAME 3, lower-left: the fallen and shattered state of EXACTLY that heavy brazier: the same stone bowl cracked on its side, broken iron bands, a few short fallen chain links and small amber coal pieces in a compact low rubble pile. Same apparent object scale as frame2, not enlarged. No burning floor or smoke.
+FRAME 4, lower-middle: a SEALED RUNIC ANCHOR on a small solid elven stone pedestal. Dark stone octagonal plinth, pointed bevels and inset opaque amethyst/violet stone in a rigid angular clamp. Small subdued engraved diamond/star grooves are okay, but no writing or readable runes. The anchor looks inert and sealed: no magic ring, no energy trails, no particles, no luminous aura. Runtime will supply active magic.
+FRAME 5, lower-right: one freestanding detached medieval elven PORTCULLIS GATE PANEL: arched upper silhouette, dark iron with worn bronze braces and five vertical heavy blade-tipped bars. Two simple outer upright rails integrated into the panel, no doorway wall, no broad stone arch, no room floor. Clearly cut-out around and BETWEEN the bars. Suitable for being raised as a whole to open a passage. Slight matching three-quarter perspective. All bars and blade tips complete within cell padding.
+CONSISTENT LAYOUT: center each prop in its cell horizontally. Their lowest solid base or blade tips align around 88% cell height in both rows. The two debris props are naturally lower in height and must not be zoomed up. The hanging brazier's base, not chain-top, is its placement pivot. Keep the six silhouettes widely separated, no blended shadows between cells. Only these six props, no extra weapon, person, decorative icon or illustration in empty cells. Deliver the transparent sprite sheet itself, not a mockup.
+```

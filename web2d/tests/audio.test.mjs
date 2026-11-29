@@ -135,7 +135,7 @@ test('engine event aliases resolve to their distinct SFX and duplicate wave even
 test('all main effects schedule sources on SFX, and finished sources disconnect',async()=>{
   const audio=makeAudio();await audio.unlock();audio._stopScheduler();
   for(const source of [...audio._sources])source.finish();
-  const effects=['sword','wave','hit','parry','block','break','dodge','jump','land','hurt','heal','reward','portal','enemyattack','enemydeath','telegraph','death','victory','shadow','denied','confirm'];
+  const effects=['sword','wave','lightning','stone','collapse','hit','parry','block','break','dodge','jump','land','hurt','heal','reward','portal','enemyattack','enemydeath','telegraph','death','victory','shadow','denied','confirm'];
   for(const effect of effects){
     audio.ctx.currentTime+=2;assert.equal(audio.play(effect),true,effect);assert.ok(audio._sources.size>0,effect);
     const sources=[...audio._sources];assert.ok(sources.every(source=>source._riftGroup==='sfx'),effect);

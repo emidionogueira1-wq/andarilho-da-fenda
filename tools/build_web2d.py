@@ -17,13 +17,14 @@ if destination in (root, root / 'web2d'):
     raise SystemExit('A saída deve ser uma pasta de distribuição separada.')
 destination.mkdir(parents=True, exist_ok=True)
 source = root / 'web2d'
-modules = ['engine.mjs','input.mjs','audio.mjs','animation.mjs','blessing-ui.mjs','magic-fx.mjs','game.mjs']
+modules = ['engine.mjs','input.mjs','audio.mjs','animation.mjs','blessing-ui.mjs','magic-fx.mjs','environment-renderer.mjs','game.mjs']
 for name in modules:
     subprocess.run(['node', '--check', str(source / name)], check=True)
 files = [(source / name, name) for name in ['index.html','style.css',*modules]]
 files += [(source / 'assets' / name, 'assets/' + name) for name in [
     'room.webp','room-fenda.webp','title.webp','hero-sheet.webp','enemies-sheet.webp','sprites.json',
-    'hero-move.webp','enemy-move-a.webp','enemy-move-b.webp','animation-atlases.json']]
+    'hero-move.webp','enemy-move-a.webp','enemy-move-b.webp','animation-atlases.json',
+    'room-echoes.webp','environment-props.webp','environment-props.json']]
 files += [(root / 'web/test-recorder.mjs','test-recorder.mjs'),(root / 'web/recorder.css','recorder.css')]
 fingerprint = hashlib.sha256()
 for path, relative in files:
@@ -32,7 +33,7 @@ for path, relative in files:
     fingerprint.update(relative.encode())
     fingerprint.update(path.read_bytes())
 build_id = fingerprint.hexdigest()[:12]
-manifest = {'version':'0.4.0-2d','buildId':build_id,'renderer':'Canvas 2D','files':[]}
+manifest = {'version':'0.5.0-2d','buildId':build_id,'renderer':'Canvas 2D','files':[]}
 # A normal reload can keep a fresh module from a preceding Pages deployment.
 # Version every local runtime reference together so code and art remain aligned.
 references = re.compile(r'''(["'])\./([^"'\s?]+\.(?:mjs|css|webp|json))\1''')

@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "file": "environment-props.webp",
+  "width": 1536,
+  "height": 1024,
+  "columns": 3,
+  "rows": 2,
+  "coordinateSystem": "rect uses atlas pixels; anchorX, footY and bounds use local cell pixels; heightReference is painted height including hanging chain",
+  "boundsAlphaThreshold": 64,
+  "frameOrder": [
+    "coverwhole",
+    "coverrubble",
+    "hanging",
+    "fallenrubble",
+    "wardpedestal",
+    "gate"
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "id": "coverwhole",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchorX": 255,
+      "footY": 485,
+      "heightReference": 372,
+      "bounds": {
+        "x": 99,
+        "y": 113,
+        "width": 313,
+        "height": 372
+      }
+    },
+    {
+      "index": 1,
+      "id": "coverrubble",
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchorX": 251,
+      "footY": 484,
+      "heightReference": 216,
+      "bounds": {
+        "x": 62,
+        "y": 268,
+        "width": 378,
+        "height": 216
+      },
+      "sourceIntactFrame": 0,
+      "recommendedHeightRatio": 0.580645
+    },
+    {
+      "index": 2,
+      "id": "hanging",
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchorX": 257,
+      "footY": 489,
+      "heightReference": 457,
+      "bodyHeightReference": 165,
+      "bodyTop": 324,
+      "chainTop": 32,
+      "bounds": {
+        "x": 95,
+        "y": 32,
+        "width": 325,
+        "height": 457
+      }
+    },
+    {
+      "index": 3,
+      "id": "fallenrubble",
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchorX": 259,
+      "footY": 452,
+      "heightReference": 194,
+      "bounds": {
+        "x": 73,
+        "y": 258,
+        "width": 377,
+        "height": 194
+      },
+      "sourceIntactFrame": 2,
+      "recommendedHeightRatio": 0.424508
+    },
+    {
+      "index": 4,
+      "id": "wardpedestal",
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchorX": 252,
+      "footY": 455,
+      "heightReference": 395,
+      "bounds": {
+        "x": 95,
+        "y": 60,
+        "width": 313,
+        "height": 395
+      }
+    },
+    {
+      "index": 5,
+      "id": "gate",
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchorX": 258,
+      "footY": 448,
+      "heightReference": 420,
+      "bounds": {
+        "x": 75,
+        "y": 28,
+        "width": 367,
+        "height": 420
+      },
+      "openingEnvelope": {
+        "x": 112,
+        "y": 105,
+        "width": 289,
+        "height": 332
+      },
+      "openingEnvelopeApproximate": true,
+      "raiseWholeSprite": true
+    }
+  ],
+  "validation": {
+    "transparentBackground": true,
+    "gateGapsTransparent": true,
+    "maxAlphaAtCellBoundary": 1,
+    "allSolidPixelsInsideCells": true,
+    "renderedInGame": false
+  },
+  "sourcePng": "exec-95e480c7-46d1-43b8-a05d-e3a60c828fde.png"
+}
