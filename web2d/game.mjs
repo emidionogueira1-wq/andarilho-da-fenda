@@ -2,7 +2,7 @@ import { Dungeon, WORLD, floorAt } from './engine.mjs';
 import { InputController } from './input.mjs';
 import { RiftAudio } from './audio.mjs';
 
-const VERSION = '0.3.0-2d';
+const VERSION = '0.3.1-2d';
 const SAVE_KEY = 'andarilho_fenda_2d_v1';
 const AUDIO_KEY = 'andarilho.2d.audio.v1';
 const $ = id => document.getElementById(id);

@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 
@@ -18,19 +19,29 @@ destination.mkdir(parents=True, exist_ok=True)
 source = root / 'web2d'
 for name in ['engine.mjs', 'input.mjs', 'audio.mjs', 'game.mjs']:
     subprocess.run(['node', '--check', str(source / name)], check=True)
-files = [source / name for name in ['index.html','style.css','engine.mjs','input.mjs','audio.mjs','game.mjs']]
-files += [source / 'assets' / name for name in ['room.webp','title.webp','hero-sheet.webp','enemies-sheet.webp','sprites.json']]
-manifest = {'version':'0.3.0-2d','renderer':'Canvas 2D','files':[]}
-for path in files:
+files = [(source / name, name) for name in ['index.html','style.css','engine.mjs','input.mjs','audio.mjs','game.mjs']]
+files += [(source / 'assets' / name, 'assets/' + name) for name in ['room.webp','title.webp','hero-sheet.webp','enemies-sheet.webp','sprites.json']]
+files += [(root / 'web/test-recorder.mjs','test-recorder.mjs'),(root / 'web/recorder.css','recorder.css')]
+fingerprint = hashlib.sha256()
+for path, relative in files:
     if not path.is_file():
         raise SystemExit(f'Recurso ausente: {path.relative_to(root)}')
-    relative = path.relative_to(source)
+    fingerprint.update(relative.encode())
+    fingerprint.update(path.read_bytes())
+build_id = fingerprint.hexdigest()[:12]
+manifest = {'version':'0.3.1-2d','buildId':build_id,'renderer':'Canvas 2D','files':[]}
+# A normal reload can keep a fresh module from a preceding Pages deployment.
+# Version every local runtime reference together so code and art remain aligned.
+references = re.compile(r'''(["'])\./([^"'\s?]+\.(?:mjs|css|webp|json))\1''')
+for path, relative in files:
     target = destination / relative
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(path, target)
-    manifest['files'].append({'path':relative.as_posix(),'bytes':target.stat().st_size,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
-for src, name in [('web/test-recorder.mjs','test-recorder.mjs'),('web/recorder.css','recorder.css')]:
-    shutil.copyfile(root / src, destination / name)
+    if path.suffix in {'.html','.css','.mjs'}:
+        text = references.sub(lambda m: f'{m[1]}./{m[2]}?v={build_id}{m[1]}', path.read_text())
+        target.write_text(text)
+    else:
+        shutil.copyfile(path, target)
+    manifest['files'].append({'path':relative,'bytes':target.stat().st_size,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
 (destination / '.nojekyll').write_text('')
 (destination / 'build-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 print(json.dumps({'output':str(destination),'files':len(manifest['files']),'bytes':sum(x['bytes'] for x in manifest['files'])}))
