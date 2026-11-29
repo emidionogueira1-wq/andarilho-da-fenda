@@ -45,7 +45,7 @@ function labelFor(prop){
   if(prop.state==='broken')return '';
   if(prop.state==='falling')return '';
   if(typeof prop.name==='string'&&prop.name)return prop.name;
-  if(prop.type==='ward')return prop.key==='ward_west'?'Selo oeste':prop.key==='ward_east'?'Selo leste':'Selo rúnico';
+  if(prop.type==='ward')return prop.key==='ward_west'?'Âncora do Poente':prop.key==='ward_east'?'Âncora do Silêncio':'Âncora rúnica';
   if(prop.type==='gate')return prop.state==='open'?'Passagem aberta':'Grade selada';
   if(prop.type==='hanging')return 'Corrente frágil';
   return 'Cobertura destrutível';

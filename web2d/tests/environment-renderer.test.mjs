@@ -102,7 +102,7 @@ test('health appears only after damage and the two wards have distinct direction
   const healthy=render(drawEnvironmentProp,cover,1,options);
   const damaged=render(drawEnvironmentProp,Object.freeze({...cover,hp:45}),1,options);
   assert.equal(operations(healthy,'fillRect').length,0);assert.equal(operations(damaged,'fillRect').length,2);
-  for(const [key,label] of [['ward_west','Selo oeste'],['ward_east','Selo leste']]){
+  for(const [key,label] of [['ward_west','Âncora do Poente'],['ward_east','Âncora do Silêncio']]){
     const calls=render(drawEnvironmentProp,Object.freeze({...cover,key,type:'ward',height:88}),1,options);
     assert.ok(operations(calls,'fillText').some(row=>row[1]===label));
     assert.deepEqual(operations(calls,'drawImage')[0].slice(2,6),frames[4].rect);
