@@ -4,7 +4,7 @@ Piloto de ação **2D ilustrado**, versão **0.5.0-2d**, feito em JavaScript com
 
 **[Endereço público do projeto](https://emidionogueira1-wq.github.io/andarilho-da-fenda/)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-**Revisão de 29/11/2026:** a expansão 0.5.0 acrescenta uma segunda sala, cobertura destrutível, queda de estrutura, âncoras e portão, raio rúnico e um diário narrativo. Também corrige a direção durante a preparação da espada, a curva curta da esquiva e a mira com câmera em movimento. Passaram **94 testes automatizados**, e o pacote local contém 25 arquivos de runtime com cerca de 5,7 MB. Os resultados locais, a publicação e a inspeção real estão no [registro de validação](docs/VALIDACAO_2D.md).
+**Revisão de 29/11/2026, publicada e percorrida até a vitória:** a expansão 0.5.0 acrescenta uma segunda sala, cobertura destrutível, queda de estrutura, âncoras e portão, raio rúnico e um diário narrativo. Também corrige a direção durante a preparação da espada, a curva curta da esquiva e a mira com câmera em movimento. Passaram **94 testes automatizados**, build e deploy. A execução real no navegador concluiu as duas salas, os 32 adversários, as quatro bênçãos, os objetivos e o Diário, incluindo recarga e continuação na segunda sala. O pacote tem 25 arquivos de runtime com cerca de 5,7 MB. Evidências e limites estão no [registro de validação](docs/VALIDACAO_2D.md).
 
 ## Escopo atual
 

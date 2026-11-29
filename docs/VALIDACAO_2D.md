@@ -6,21 +6,21 @@ A revisão responde ao novo teste do usuário: acompanhar inimigos durante os at
 
 **Verificação local:** 94 testes aprovados, zero falhas/ignorados. São 22 do motor, 12 de missão/migração, 20 de expansão, 5 de animação, 9 de desenho ambiental/magia, 9 de áudio, 9 de entrada e 8 do gravador. Sintaxe dos oito módulos principais válida, IDs HTML sem duplicatas, referências de runtime presentes e `git diff --check` sem erros.
 
-O build local reúne **25 arquivos de runtime**, com **5.681.047 bytes** (cerca de 5,7 MB), além do manifesto. Identificação inicial: `3de5bd47565a`. A publicação e os resultados de interação no navegador serão preenchidos depois da execução; os testes automatizados não substituem essa etapa.
+O build publicado reúne **25 arquivos de runtime**, com **5.681.067 bytes** (cerca de 5,7 MB), além do manifesto. Identificação: `2db00bf8a39a`. Build e deploy concluíram com sucesso no [run 46275721351](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46275721351), commit de runtime `dd9b5ef0306860f14b3c55e08185f80d36dd76d4`. A incursão publicada foi concluída pelas entradas reais de teclado e mouse, conforme o registro abaixo.
 
 | Mudança | Verificação realizada | Limite |
 | --- | --- | --- |
 | Direção da espada | Preparação pode acompanhar movimento/mira; direção liberada fica fixa; próximo golpe aceita nova direção | A sensação de controle físico precisa de retorno do jogador |
 | Esquiva | Curva limitada ao cone; duração, distância, recarga e invulnerabilidade não aumentam | Não é teste com um Xbox conectado |
-| Mira | Cursor é reprojetado quando a câmera anda; J encerra mira antiga de mouse | Teclado/mouse reais entram na inspeção publicada |
+| Mira | Cursor é reprojetado quando a câmera anda; J encerra mira antiga de mouse; ataques em direções diferentes exercitados na partida | A troca de dispositivo e o controle físico têm cobertura automatizada, sem homologação física |
 | Espaço | Geometria, spawns, alvos e navegação multiplicados por 1,25; tamanhos e velocidades base preservados | Não equivale a novo layout autoral para cada sala |
-| Cobertura | Intercepta projéteis e golpes dos dois lados, inclusive no impacto que a destrói; NPC contorna | Arte e colisão ainda precisam ser observadas juntas |
+| Cobertura | Intercepta projéteis e golpes dos dois lados, inclusive no impacto que a destrói; NPC contorna; destruição e destroços observados no navegador | O bloqueio exato de todos os ângulos tem cobertura de simulação, sem percurso manual exaustivo |
 | Pouso sobre objetos | Salto pousa no topo, recarga conserva apoio, saída/quebra devolvem queda ao piso | Correção do travamento identificado pela revisão independente |
 | Estrutura suspensa | Aviso de 0,8 s, impacto único nos dois lados e destroços atravessáveis | Tempo de reação deve ser avaliado pelo jogador |
 | Raio | Custo, recarga, colisão contínua, diferença de altura e um encadeamento livre de obstáculo | Desempenho e timbre não foram medidos por esses testes |
 | Objetivos/expansão | Somente jogador quebra âncoras; grade/Nome/Selo respeitam ordem; duas salas acabam em 32 inimigos | Reutiliza os quatro arquétipos; não são dois biomas completos |
 | Persistência | Saves v1/v2 validados antes da migração; v3 conserva sala, perigos, objetos, raio e recursos | LocalStorage segue restrito ao navegador/origem |
-| Menu e história | Diário deriva fragmentos recolhidos; Tab navega na pausa; foco e imports revisados | Aparência real entra na inspeção publicada |
+| Menu e história | Tab abriu a pausa e navegou até o Diário; fragmentos ocultos antes da coleta e três textos desbloqueados depois | Texto narrativo implementado; não há dublagem dos fragmentos |
 
 ### Correções encontradas durante a revisão
 
@@ -28,7 +28,25 @@ A segunda leitura detectou que um salto podia terminar dentro de uma coluna. O m
 
 ### Publicação e execução 0.5.0
 
-Aguardando execução da revisão publicada. Nenhum teste de navegador desta seção deve ser inferido dos resultados históricos abaixo.
+Versão e identificação dos módulos confirmadas no [jogo público 0.5.0](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=0.5.0). Ambiente: Chrome remoto, janela de **1363 × 936**, teclado e mouse. O percurso usou somente os controles da interface; não houve injeção ou alteração do estado interno da partida.
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Abertura, pausa e Diário | Novo jogo abriu o Santuário ampliado. Tab abriu a pausa; três Tab e Enter abriram o Diário. As três memórias estavam ocultas. Escape voltou à pausa e à partida. |
+| Espada e magia | Cliques sustentados executaram combos, alternando alvos à esquerda, direita e em altura. E soltou a onda e R acionou o raio com indicador de recarga. Cura Q e Sombra C continuaram funcionando. |
+| Ambiente | Colunas foram destruídas e deixaram destroços. Na Galeria, R atingiu a corrente: o aviso de impacto apareceu, o braseiro caiu e eliminou o arqueiro da escadaria. |
+| Primeiro percurso | Três ondas e 17 adversários concluídos. Pacto da Fenda e Vigor Ancestral escolhidos; vida máxima passou a 155. F recolheu o Eco no oeste, depois restaurou o Selo em altura, completando 2/2. |
+| Transição | A primeira Fenda levou à Galeria dos Nomes Perdidos, com missão 0/4 e âncoras 0/2. A vida passou de 94 para 125 e os frascos de dois para três. |
+| Salvamento entre salas | Recarregar mostrou Continuar. A retomada preservou a segunda sala, as bênçãos, 125/155 de vida, três frascos e quatro adversários na primeira onda. |
+| Segundo percurso | Três ondas de 4, 5 e 6 adversários concluídas. Lâmina Luminosa e Maré Rúnica foram as terceira e quarta escolhas da incursão. |
+| Objetivos da Galeria | Ataques romperam cada âncora, atualizando 1/2 e 2/2. A grade abriu visualmente. F recolheu o Nome Perdido além da passagem, completando 3/4. |
+| História | O Diário exibiu O juramento, As âncoras do esquecimento e Naev. As legendas corresponderam aos eventos de recuperação e restauração. |
+| Encerramento | F restaurou o Selo, completando 4/4. Atravessar a Fenda abriu “Um nome voltou à luz”, com **32 adversários derrotados**. Voltar ao início retornou ao título sem incursão pendente. |
+| Console | Nenhum erro de origem do jogo apareceu nos logs consultados. As mensagens da extensão do ambiente foram separadas. |
+
+Evidências reais: [combate na Galeria](evidencias/andarilho-050-galeria-combate.jpg), [aviso da queda acionada pelo raio](evidencias/andarilho-050-raio.jpg), [Diário desbloqueado](evidencias/andarilho-050-diario.jpg) e [vitória com 32 adversários](evidencias/andarilho-050-vitoria.jpg).
+
+**Limites:** a sessão confirma que o percurso pode ser concluído e que os novos fluxos principais funcionam. Não mede FPS, duração representativa ou sensação de um controle Xbox físico. A audição humana, a captura real de microfone/vídeo e diferentes equipamentos permanecem sem homologação nesta rodada. Pouso em cada objeto e todas as combinações de colisão não foram repetidos manualmente; os casos de regressão estão na suíte. As duas salas usam a mesma topologia e os quatro arquétipos existentes. As 20 horas de campanha continuam como meta, não como conteúdo entregue.
 
 ---
 
