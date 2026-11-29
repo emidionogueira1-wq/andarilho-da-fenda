@@ -2,6 +2,10 @@
 
 Action roguelite 3D para navegador, em desenvolvimento. Godot 4.7.2, GDScript e modelos originais gerados por Python no Blender 4.3.2.
 
+**[Abrir a versão de desenvolvimento no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/)** · [Publicação verificada](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46231192666)
+
+O GitHub Pages publicou a versão em 29/11/2026. A tela inicial foi aberta por HTTPS. O navegador remoto de QA não disponibiliza WebGL2 e impediu iniciar o motor; a partida publicada, o áudio e o salvamento Web ainda precisam de teste em um computador compatível. Esta é uma distribuição para testes, não uma versão final homologada.
+
 Esta versão estabelece uma incursão completa, com Santuário, quatro biomas encadeados, chefe opcional e progressão persistente. **Ainda não representa uma campanha de 20 horas.** Os biomas compartilham a planta principal; os personagens e as animações têm acabamento de piloto. Desempenho, equilíbrio, câmera e controles precisam de sessões de jogo na versão publicada.
 
 ## Conteúdo atual
@@ -19,9 +23,11 @@ Esta versão estabelece uma incursão completa, com Santuário, quatro biomas en
 
 ## Jogar e abrir o projeto
 
-O pacote de entrega inclui `projeto/` e `web/`. Abra `projeto/project.godot` no **Godot 4.7.2 Standard** e aguarde a importação. Os GLBs já acompanham esse pacote; Blender não é necessário para jogar ou abrir a cópia completa.
+Para jogar, abra o link acima em um navegador com WebGL2 e clique em **ATRAVESSAR A FENDA**. Não é necessário instalar Godot ou Blender. A primeira versão usa teclado/mouse ou controle; não há comandos por toque.
 
-A pasta `web/` contém a exportação estática. Ela precisa ser servida por HTTP/HTTPS, como no GitHub Pages; abrir `index.html` por `file://` não é uma forma suportada de iniciar o jogo. O preset Web usa Compatibility e uma única thread.
+Para editar uma cópia deste repositório, execute `python tools/unpack_assets.py`, abra `project.godot` no **Godot 4.7.2 Standard** e aguarde a importação. O conjunto validado de GLBs acompanha o repositório; Blender só é necessário para modificar e reconstruir os modelos.
+
+A pasta `web/` deste repositório contém o shell HTML e o gravador. A exportação estática completa é produzida pelo workflow em `dist/` e publicada no Pages. Ela precisa ser servida por HTTP/HTTPS; abrir `index.html` por `file://` não é uma forma suportada de iniciar o jogo. O preset Web usa Compatibility e uma única thread.
 
 Ao abrir o jogo, confirme uma classe no Santuário. O menu fecha automaticamente. Atravesse o portal azul ou use a opção de iniciar a incursão. O progresso pertence ao navegador e à origem do site usados. Limpar os dados do site remove esse progresso; não existe sincronização em nuvem nesta versão.
 
@@ -77,7 +83,7 @@ A exportação deve manter todos os arquivos gerados, incluindo `.wasm`, `.pck`,
 
 ## Verificação e continuidade
 
-Consulte `docs/VALIDACAO.md` para os testes realizados e seus limites, e `docs/ESCOPO_E_PRODUCAO.md` para os próximos marcos. As pranchas em `docs/arte/` mostram os modelos efetivamente gerados, e não imagens conceituais prometendo um resultado futuro.
+Consulte `docs/VALIDACAO.md` para os testes realizados e seus limites, e `docs/ESCOPO_E_PRODUCAO.md` para os próximos marcos. As pranchas geradas em `docs/arte/` no pacote de desenvolvimento mostram os modelos efetivamente produzidos; podem ser reconstruídas pelos scripts de arte.
 
 O jogo foi desenvolvido em uma cópia separada do projeto recuperado. A pasta original do usuário não deve ser sobrescrita por scripts de instalação ou publicação.
 

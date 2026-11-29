@@ -17,7 +17,9 @@ Ambiente: Godot `4.7.2.stable.official.ed1daf0bf`, host Linux e execução nativ
 | Contrato visual | 27/27 | [visual_contract_test.gd](../tests/visual_contract_test.gd) | Os modelos, equipamentos, clipes e estados visuais exercitados respeitam o contrato; não avalia qualidade artística. |
 | Total de asserções | **359/359** | Relatórios dos grupos | Soma de verificações de contratos; não representa 359 sessões de jogo ou cobertura total do código. |
 
-O preset e os arquivos de uma exportação Web foram produzidos no fluxo de integração. **A execução em navegador ainda não havia sido testada no fechamento desta revisão.** Empacotar HTML/WASM/PCK não valida carregamento, áudio, controle, desempenho ou persistência Web.
+O preset e os arquivos de uma exportação Web foram produzidos no fluxo de integração. Em 29/11/2026, a [execução 46231192666](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46231192666), do commit `699fdf7517a12391128306657a94f9b7529b49c1`, concluiu construção e deploy com sucesso. A rotina repetiu fluxo, travessia e os seis testes Node do gravador, extraiu os modelos validados e exportou o jogo.
+
+A [página pública](https://emidionogueira1-wq.github.io/andarilho-da-fenda/) respondeu HTTP 200 e exibiu a tela inicial. O clique para iniciar encontrou a mensagem de recurso ausente **WebGL2** no navegador remoto de QA. O motor não iniciou nesse ambiente; não houve teste de partida por comandos manuais, de áudio, captura real ou salvamento Web. Não foram alteradas as configurações de segurança do navegador. Essa limitação do ambiente não comprova falha no computador do jogador, nem autoriza afirmar compatibilidade sem teste.
 
 ## Como reproduzir
 
@@ -95,7 +97,8 @@ Execuções headless muito curtas emitiram avisos de objetos `AudioStreamPlaybac
 
 | Verificação | Procedimento de aceite | Situação nesta revisão |
 |---|---|---|
-| Carregamento real | Abrir a build por HTTP/HTTPS, concluir o carregamento e entrar na partida sem erro de script no console. | Pendente |
+| Publicação e tela inicial | Abrir a URL HTTPS retornada pelo deploy e confirmar a tela inicial. | Confirmado: deploy concluído, HTTP 200 e tela inicial visível |
+| Carregamento real | Abrir a build por HTTP/HTTPS, concluir o carregamento e entrar na partida sem erro de script no console. | Bloqueado no navegador remoto por ausência de WebGL2; pendente em computador compatível |
 | Jogabilidade completa | Vencer a sequência com comandos normais; repetir morte, retomada, trial e encerramento pelo menu. | Pendente |
 | Persistência Web | Recarregar a página em encontros parciais, bênçãos pendentes e trial; reabrir o navegador e comparar os dados. | Pendente |
 | Falha de armazenamento | Verificar a mensagem legível e a continuidade da sessão quando o navegador recusar o save. | Pendente |

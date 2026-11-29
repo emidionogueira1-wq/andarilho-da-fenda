@@ -46,7 +46,13 @@ button.addEventListener('click',async()=>{
  button.disabled=true;
  button.textContent='ABRINDO A FENDA…';
  const missing=Engine.getMissingFeatures({threads:false});
- if(missing.length){document.querySelector('#notice').textContent='Seu navegador não oferece um recurso necessário: '+missing.join(', ');button.disabled=false;return;}
+ if(missing.length){
+  const needsGraphics=missing.some(feature=>feature.includes('WebGL2'));
+  document.querySelector('#notice').textContent=needsGraphics
+   ? 'O navegador não disponibilizou WebGL2, necessário para o jogo 3D. Abra este link no Chrome, Edge ou Firefox atualizado em um computador com suporte a WebGL2. O jogo ainda não foi iniciado.'
+   : 'Não foi possível iniciar: falta um recurso do navegador. '+missing.join(', ');
+  button.disabled=false;button.textContent='TENTAR NOVAMENTE';return;
+ }
  try{
   await engine.startGame({onProgress:(current,total)=>{
    if(total>0){const percent=Math.round(current/total*100);document.querySelector('#bar').style.width=percent+'%';document.querySelector('#progress').setAttribute('aria-valuenow',String(percent));}
