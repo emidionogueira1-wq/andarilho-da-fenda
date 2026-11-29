@@ -1,0 +1,175 @@
+{
+  "seed": 23,
+  "fps": 24,
+  "files": [
+    "elfo_eclipse_animated.glb",
+    "elfa_eclipse_animated.glb"
+  ],
+  "new_clips": {
+    "attack_02": {
+      "frames": 27,
+      "loop": false,
+      "impact_frame": 13,
+      "description": "Horizontal backhand sweep, clear lateral silhouette.",
+      "duration_seconds": 1.125,
+      "impact_seconds": 0.5416666666666666
+    },
+    "attack_03": {
+      "frames": 34,
+      "loop": false,
+      "impact_frame": 18,
+      "description": "Overhead wind-up followed by descending heavy strike.",
+      "duration_seconds": 1.4166666666666667,
+      "impact_seconds": 0.75
+    },
+    "block": {
+      "frames": 40,
+      "loop": true,
+      "description": "Sustained shield guard in front of the chest.",
+      "duration_seconds": 1.6666666666666667
+    },
+    "parry": {
+      "frames": 20,
+      "loop": false,
+      "impact_frame": 7,
+      "description": "Short shield-arm outward counter with fast recovery.",
+      "duration_seconds": 0.8333333333333334,
+      "impact_seconds": 0.2916666666666667
+    },
+    "cast": {
+      "frames": 32,
+      "loop": false,
+      "impact_frame": 18,
+      "description": "Staff raised while the free hand channels forward.",
+      "duration_seconds": 1.3333333333333333,
+      "impact_seconds": 0.75
+    },
+    "bow_shot": {
+      "frames": 34,
+      "loop": false,
+      "impact_frame": 22,
+      "description": "Raise bow, draw hand towards cheek, release and lower.",
+      "duration_seconds": 1.4166666666666667,
+      "impact_seconds": 0.9166666666666666
+    },
+    "plunge": {
+      "frames": 30,
+      "loop": false,
+      "impact_frame": 17,
+      "description": "Airborne compact knees and downward weapon strike; no root motion.",
+      "duration_seconds": 1.25,
+      "impact_seconds": 0.7083333333333334
+    },
+    "ladder": {
+      "frames": 40,
+      "loop": true,
+      "description": "Alternating hands and feet in place; hide weapons during traversal.",
+      "duration_seconds": 1.6666666666666667
+    }
+  },
+  "preserved": [
+    "idle",
+    "run",
+    "attack_01",
+    "dash",
+    "jump",
+    "hit",
+    "death"
+  ],
+  "notes": [
+    "No root motion; controller owns displacement.",
+    "Hide all equipment during ladder.",
+    "Bow string is rigid; no arrow mesh or release VFX is included.",
+    "Animations use analytic two-bone posing baked into existing 19-bone rig."
+  ],
+  "files_verified": [
+    {
+      "file": "elfo_eclipse_animated.glb",
+      "bytes": 1924924,
+      "sha256": "19d226d9139cfd17eb4542133df66d0ee2f89f50926a7157d462913c6aaf3021",
+      "meshes": 10,
+      "materials": 16,
+      "skins": 1,
+      "bones": 19,
+      "clips": [
+        "attack_01",
+        "attack_02",
+        "attack_03",
+        "block",
+        "bow_shot",
+        "cast",
+        "dash",
+        "death",
+        "hit",
+        "idle",
+        "jump",
+        "ladder",
+        "parry",
+        "plunge",
+        "run"
+      ],
+      "duration_seconds": {
+        "attack_01": 0.958333,
+        "attack_02": 1.125,
+        "attack_03": 1.416667,
+        "block": 1.666667,
+        "bow_shot": 1.416667,
+        "cast": 1.333333,
+        "dash": 0.708333,
+        "death": 1.791667,
+        "hit": 0.708333,
+        "idle": 2.458333,
+        "jump": 1.208333,
+        "ladder": 1.666667,
+        "parry": 0.833333,
+        "plunge": 1.25,
+        "run": 0.958333
+      },
+      "destination": "assets/models/elfo_eclipse_animated.glb"
+    },
+    {
+      "file": "elfa_eclipse_animated.glb",
+      "bytes": 2059680,
+      "sha256": "3e0ba3cd0eaefcf6b7ee6ee6ec629e98cc7dd062a7a5ef183c13c77a19565de0",
+      "meshes": 10,
+      "materials": 16,
+      "skins": 1,
+      "bones": 19,
+      "clips": [
+        "attack_01",
+        "attack_02",
+        "attack_03",
+        "block",
+        "bow_shot",
+        "cast",
+        "dash",
+        "death",
+        "hit",
+        "idle",
+        "jump",
+        "ladder",
+        "parry",
+        "plunge",
+        "run"
+      ],
+      "duration_seconds": {
+        "attack_01": 0.958333,
+        "attack_02": 1.125,
+        "attack_03": 1.416667,
+        "block": 1.666667,
+        "bow_shot": 1.416667,
+        "cast": 1.333333,
+        "dash": 0.708333,
+        "death": 1.791667,
+        "hit": 0.708333,
+        "idle": 2.458333,
+        "jump": 1.208333,
+        "ladder": 1.666667,
+        "parry": 0.833333,
+        "plunge": 1.25,
+        "run": 0.958333
+      },
+      "destination": "assets/models/elfa_eclipse_animated.glb"
+    }
+  ]
+}

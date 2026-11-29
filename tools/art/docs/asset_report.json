@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Rift_Elf_Male",
+    "vertices": 6313,
+    "triangles": 11964,
+    "materials": 14,
+    "bones": 19,
+    "clips": [
+      "Rift_Elf_Male__idle",
+      "Rift_Elf_Male__run",
+      "Rift_Elf_Male__attack_01",
+      "Rift_Elf_Male__dash",
+      "Rift_Elf_Male__jump",
+      "Rift_Elf_Male__hit",
+      "Rift_Elf_Male__death"
+    ],
+    "status": "Authored art pilot; silhouette/rig needs in-engine review; no claim of final reference fidelity."
+  },
+  {
+    "name": "Rift_Elf_Female",
+    "vertices": 6937,
+    "triangles": 13180,
+    "materials": 14,
+    "bones": 19,
+    "clips": [
+      "Rift_Elf_Female__idle",
+      "Rift_Elf_Female__run",
+      "Rift_Elf_Female__attack_01",
+      "Rift_Elf_Female__dash",
+      "Rift_Elf_Female__jump",
+      "Rift_Elf_Female__hit",
+      "Rift_Elf_Female__death"
+    ],
+    "status": "Authored art pilot; silhouette/rig needs in-engine review; no claim of final reference fidelity."
+  }
+]

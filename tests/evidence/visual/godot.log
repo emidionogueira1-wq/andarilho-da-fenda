@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Masculino: fifteen imported animation clips ["attack_01", "attack_02", "attack_03", "block", "bow_shot", "cast", "dash", "death", "hit", "idle", "jump", "ladder", "parry", "plunge", "run"]
+PASS Masculino: only idle/run/block/ladder loop <null>
+PASS Masculino: all fifteen clips resolve their node/bone tracks and play <null>
+PASS Masculino: six exact equipment sets { "Guerreiro": ["weapon_sword_runic"], "Tanque": ["weapon_mace", "weapon_shield"], "Arqueiro": ["weapon_bow"], "Mago": ["weapon_staff"], "Bruxo": ["weapon_chains", "weapon_grimoire"], "Demônio": ["weapon_claws_l", "weapon_claws_r"] }
+PASS Masculino: six class attack/power mappings stay within clip duration <null>
+PASS Masculino: three palettes reach cloth, hair and rune shaders <null>
+PASS Feminino: fifteen imported animation clips ["attack_01", "attack_02", "attack_03", "block", "bow_shot", "cast", "dash", "death", "hit", "idle", "jump", "ladder", "parry", "plunge", "run"]
+PASS Feminino: only idle/run/block/ladder loop <null>
+PASS Feminino: all fifteen clips resolve their node/bone tracks and play <null>
+PASS Feminino: six exact equipment sets { "Guerreiro": ["weapon_sword_runic_001"], "Tanque": ["weapon_mace_001", "weapon_shield_001"], "Arqueiro": ["weapon_bow_001"], "Mago": ["weapon_staff_001"], "Bruxo": ["weapon_chains_001", "weapon_grimoire_001"], "Demônio": ["weapon_claws_l_001", "weapon_claws_r_001"] }
+PASS Feminino: six class attack/power mappings stay within clip duration <null>
+PASS Feminino: three palettes reach cloth, hair and rune shaders <null>
+PASS Held block loops without restarting each locomotion update 0.2
+PASS Releasing block restores idle <null>
+PASS Ladder hides both tank weapons and preserves loop position 0.2
+PASS Stationary ladder freezes the climbing pose <null>
+PASS Climbing state survives a locomotion refresh <null>
+PASS Leaving ladder restores the exact equipment and playback speed <null>
+PASS Death resists locomotion replacement <null>
+PASS Model replacement clears stale death animation lock 0.0
+PASS Reset restores an actor after death <null>
+PASS Enemy model/equipment/fallback/windup: sentinel { "path": "res://assets/models/enemy_sentinel.glb", "equipment": ["weapon_sword_runic_002"], "windup": "idle" }
+PASS Enemy model/equipment/fallback/windup: archer { "path": "res://assets/models/enemy_archer.glb", "equipment": ["weapon_bow_002"], "windup": "idle" }
+PASS Enemy model/equipment/fallback/windup: veteran { "path": "res://assets/models/enemy_veteran.glb", "equipment": ["weapon_mace_002", "weapon_shield_002"], "windup": "idle" }
+PASS Enemy model/equipment/fallback/windup: guardian { "path": "res://assets/models/enemy_guardian.glb", "equipment": ["weapon_sword_runic_003"], "windup": "idle" }
+PASS Enemy model/equipment/fallback/windup: architect { "path": "res://assets/models/enemy_architect.glb", "equipment": ["weapon_grimoire_002"], "windup": "idle" }
+PASS Older pilot retains fallback sword when staff is absent ["weapon_sword_runic"]
+VISUAL_RESULTS passed=27 failed=0

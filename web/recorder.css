@@ -1,0 +1,12 @@
+#test-tools[hidden],#test-tools [hidden]{display:none!important}
+#test-tools{position:fixed;z-index:20;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;align-items:flex-start;font:14px/1.5 system-ui,sans-serif;max-width:95vw}
+#test-tools summary,#test-tools button{font:14px/1.35 system-ui,sans-serif;letter-spacing:0;padding:8px 12px;background:#0b1c25ee;color:#e2f0ed;border:1px solid #527c7b;cursor:pointer;white-space:nowrap}
+#test-tools summary::marker{color:#91c8c0}
+#test-tools .record-content{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:340px;max-width:92vw;padding:16px;background:#0b1823f5;border:1px solid #527c7b;box-shadow:0 12px 32px #0008;border-radius:5px}
+#test-tools p{margin:10px 0;color:#c0cfd3;font-size:14px}
+#test-tools label{display:flex;gap:8px;align-items:center;margin:10px 0}
+#test-tools input{accent-color:#71ccc0;width:18px;height:18px}
+#test-tools a{color:#8de4d5;display:inline-block;margin:6px 12px 0 0}
+#test-tools #record-stop{color:#ffc8ba;border-color:#b47f75}
+#test-tools button:focus-visible,#test-tools summary:focus-visible,#test-tools a:focus-visible{outline:2px solid #9be4da;outline-offset:2px}
+@media(max-width:800px){#test-tools{top:auto;bottom:120px}#test-tools .record-content{top:auto;bottom:42px}#test-tools summary,#test-tools button{font-size:12px;padding:7px}}

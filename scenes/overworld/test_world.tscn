@@ -1,0 +1,192 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/test_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Shader" path="res://assets/shaders/toon_stylized.gdshader" id="3_toon"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+shader = ExtResource("3_toon")
+shader_parameter/base_color = Color(0.3, 0.7, 0.2, 1)
+shader_parameter/shadow_color = Color(0.12, 0.34, 0.19, 1)
+shader_parameter/shadow_threshold = 0.5
+shader_parameter/shadow_softness = 0.05
+shader_parameter/rim_color = Color(1, 0.95, 0.7, 1)
+shader_parameter/rim_threshold = 0.4
+shader_parameter/rim_softness = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("ShaderMaterial_ground")
+size = Vector3(80, 1, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ruin"]
+shader = ExtResource("3_toon")
+shader_parameter/base_color = Color(0.6, 0.65, 0.7, 1)
+shader_parameter/shadow_color = Color(0.2, 0.25, 0.3, 1)
+shader_parameter/shadow_threshold = 0.5
+shader_parameter/shadow_softness = 0.05
+shader_parameter/rim_color = Color(1, 0.95, 0.7, 1)
+shader_parameter/rim_threshold = 0.4
+shader_parameter/rim_softness = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_ruin"]
+material = SubResource("ShaderMaterial_ruin")
+size = Vector3(4, 8, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_portal"]
+shader = ExtResource("3_toon")
+shader_parameter/base_color = Color(0.1, 0.6, 0.8, 1)
+shader_parameter/shadow_color = Color(0.05, 0.2, 0.3, 1)
+shader_parameter/shadow_threshold = 0.5
+shader_parameter/shadow_softness = 0.05
+shader_parameter/rim_color = Color(0.2, 0.9, 1, 1)
+shader_parameter/rim_threshold = 0.3
+shader_parameter/rim_softness = 0.15
+
+[sub_resource type="TorusMesh" id="TorusMesh_portal"]
+material = SubResource("ShaderMaterial_portal")
+inner_radius = 2.5
+outer_radius = 3.0
+
+[node name="TestWorld" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.500001, 0.866025, -0.5, -0.75, 0.433013, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="RuinsPillar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4, -15)
+mesh = SubResource("BoxMesh_ruin")
+
+[node name="RuinsPillar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4, -15)
+mesh = SubResource("BoxMesh_ruin")
+
+[node name="PortalArch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -15)
+mesh = SubResource("TorusMesh_portal")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="UI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Panel" type="Panel" parent="CanvasLayer/UI"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 340.0
+offset_bottom = 530.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/UI"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 25.0
+offset_right = 325.0
+offset_bottom = 515.0
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "RPG Toon - Módulo 1"
+
+[node name="ClassLabel" type="Label" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Classe Atual: Guerreiro"
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+
+[node name="ClassesTitle" type="Label" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "Escolher Classe:"
+
+[node name="BtnGuerreiro" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "1. Guerreiro"
+
+[node name="BtnTanque" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "2. Tanque"
+
+[node name="BtnArqueiro" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "3. Arqueiro"
+
+[node name="BtnMago" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "4. Mago"
+
+[node name="BtnBruxo" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "5. Bruxo"
+
+[node name="BtnDemonio" type="Button" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "6. Demônio"
+
+[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+
+[node name="AudioTitle" type="Label" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "Volume Master:"
+
+[node name="AudioContainer" type="HBoxContainer" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+
+[node name="MasterSlider" type="HSlider" parent="CanvasLayer/UI/VBoxContainer/AudioContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MuteCheck" type="CheckBox" parent="CanvasLayer/UI/VBoxContainer"]
+layout_mode = 2
+text = "Mudo"
+
+[node name="Instructions" type="Label" parent="CanvasLayer/UI"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -140.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 14
+text = "Controles:
+WASD / Setas: Mover
+Espaço: Pular
+Shift: Dash / Drift
+Botão Esquerdo: Atacar
+Botão Direito (Segurar) + Mouse: Câmera"

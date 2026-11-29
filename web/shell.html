@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b111b">
+<title>Andarilho da Fenda</title>
+<link rel="stylesheet" href="recorder.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080f17;color:#dce9ed;font-family:Georgia,serif}#canvas{width:100%;height:100%;display:block;outline:0}#gate{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#173844 0%,#0c1824 42%,#060a11 80%);z-index:10}.panel{position:relative;text-align:center;width:min(680px,90vw);padding:54px 30px}.sigil{font-size:68px;color:#5eead4;text-shadow:0 0 36px #5eead4aa;line-height:1;margin-bottom:32px}.eyebrow{font:11px/1.7 system-ui,sans-serif;letter-spacing:.34em;color:#9caeb5;text-transform:uppercase}.title{font-size:clamp(34px,6vw,62px);font-weight:400;letter-spacing:.08em;line-height:1.05;margin:20px 0;color:#eef2ed}.title span{display:block;color:#8cd4cb;font-size:.7em;letter-spacing:.16em;margin-top:12px}.rule{height:1px;background:linear-gradient(90deg,transparent,#b6a16e,transparent);margin:28px 0}.subtitle{font:15px/1.8 system-ui,sans-serif;color:#9aadb7;max-width:440px;margin:0 auto 28px}button{padding:15px 34px;border:1px solid #8dbab6;color:#e5f9f4;background:#15363b;font:13px system-ui,sans-serif;letter-spacing:.18em;cursor:pointer;transition:.15s}button:hover,button:focus-visible{background:#24595b;outline:2px solid #5eead4;outline-offset:4px}button:disabled{opacity:.6;cursor:wait}.controls{font:12px/1.8 system-ui,sans-serif;color:#728891;margin-top:24px}#progress{height:3px;background:#142c35;margin-top:26px;overflow:hidden}#bar{background:#5eead4;width:0;height:100%;transition:width .15s}#notice{font:13px/1.6 system-ui,sans-serif;color:#e8bf96;margin-top:16px;white-space:pre-line}footer{position:absolute;bottom:20px;width:100%;text-align:center;font:10px system-ui,sans-serif;color:#586d79;letter-spacing:.18em}.corner{position:absolute;inset:22px;pointer-events:none;border:1px solid #50717633}.corner:before,.corner:after{content:"";position:absolute;width:45px;height:45px;border:1px solid #709e9833;transform:rotate(45deg);top:calc(50% - 22px);left:-23px}.corner:after{left:auto;right:-23px}@media(max-width:700px){.panel{padding:28px 20px}.sigil{font-size:48px;margin-bottom:18px}.controls{font-size:11px}}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Andarilho da Fenda">Este navegador precisa oferecer suporte a Canvas.</canvas>
+<div id="gate"><div class="corner"></div><main class="panel">
+<div class="sigil" aria-hidden="true">◇</div>
+<div class="eyebrow">Um pacto. Quatro mundos. Uma fenda.</div>
+<h1 class="title">ANDARILHO<span>DA FENDA</span></h1>
+<div class="rule"></div>
+<p class="subtitle">Atravesse as ruínas. Domine as runas.<br>Encontre o que permaneceu do outro lado.</p>
+<button id="start">ATRAVESSAR A FENDA</button>
+<div class="controls">WASD · mover &nbsp; Espaço · pular &nbsp; J · atacar<br>Shift · esquivar &nbsp; K · aparar &nbsp; E · poder &nbsp; Tab · menu<br>Controle: A · pular &nbsp; X · atacar &nbsp; B · esquivar &nbsp; Start · menu</div>
+<div id="progress" role="progressbar" aria-label="Carregando jogo"><div id="bar"></div></div>
+<div id="notice" role="status"></div>
+</main><footer>VERSÃO DE DESENVOLVIMENTO · 3D · PROGRESSO SALVO NESTE NAVEGADOR</footer></div>
+<aside id="test-tools" aria-label="Gravação do teste" hidden>
+ <details id="record-panel"><summary id="record-summary">Gravar teste</summary><div class="record-content">
+  <strong>Comente enquanto joga</strong>
+  <p>Escolha a aba do jogo para gravar. O vídeo fica no seu navegador até você salvá-lo.</p>
+  <label><input id="record-mic" type="checkbox" checked> Incluir meu microfone</label>
+  <button id="record-start" type="button">Iniciar gravação</button>
+  <p id="record-status" role="status">Trechos de até 15 minutos. F8 marca o instante de um erro.</p>
+  <div id="record-results" hidden><a id="record-video">Salvar vídeo</a><a id="record-report">Salvar marcações</a></div>
+ </div></details>
+ <button id="record-mark" type="button" hidden>Marcar erro · F8</button>
+ <button id="record-stop" type="button" hidden>Parar</button>
+</aside>
+<noscript>Ative o JavaScript para jogar.</noscript>
+<script type="module" src="test-recorder.mjs"></script>
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG=$GODOT_CONFIG;
+const engine=new Engine(GODOT_CONFIG);
+const button=document.querySelector('#start');
+button.addEventListener('click',async()=>{
+ button.disabled=true;
+ button.textContent='ABRINDO A FENDA…';
+ const missing=Engine.getMissingFeatures({threads:false});
+ if(missing.length){document.querySelector('#notice').textContent='Seu navegador não oferece um recurso necessário: '+missing.join(', ');button.disabled=false;return;}
+ try{
+  await engine.startGame({onProgress:(current,total)=>{
+   if(total>0){const percent=Math.round(current/total*100);document.querySelector('#bar').style.width=percent+'%';document.querySelector('#progress').setAttribute('aria-valuenow',String(percent));}
+  }});
+  document.querySelector('#gate').remove();
+  document.querySelector('#canvas').focus();
+  window.__andarilhoReady=true;
+  document.querySelector('#test-tools').hidden=false;
+ }catch(error){
+  document.querySelector('#notice').textContent='Não foi possível iniciar. '+String(error.message||error);
+  button.disabled=false;button.textContent='TENTAR NOVAMENTE';
+ }
+});
+document.querySelector('#canvas').addEventListener('contextmenu',event=>event.preventDefault());
+</script>
+</body></html>

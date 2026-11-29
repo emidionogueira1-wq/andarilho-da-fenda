@@ -1,0 +1,376 @@
+{
+	"checks": [
+		{
+			"label": "Masculino: fifteen imported animation clips",
+			"passed": true,
+			"value": [
+				"attack_01",
+				"attack_02",
+				"attack_03",
+				"block",
+				"bow_shot",
+				"cast",
+				"dash",
+				"death",
+				"hit",
+				"idle",
+				"jump",
+				"ladder",
+				"parry",
+				"plunge",
+				"run"
+			]
+		},
+		{
+			"label": "Masculino: only idle/run/block/ladder loop",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Masculino: all fifteen clips resolve their node/bone tracks and play",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Masculino: six exact equipment sets",
+			"passed": true,
+			"value": {
+				"Arqueiro": [
+					"weapon_bow"
+				],
+				"Bruxo": [
+					"weapon_chains",
+					"weapon_grimoire"
+				],
+				"Demônio": [
+					"weapon_claws_l",
+					"weapon_claws_r"
+				],
+				"Guerreiro": [
+					"weapon_sword_runic"
+				],
+				"Mago": [
+					"weapon_staff"
+				],
+				"Tanque": [
+					"weapon_mace",
+					"weapon_shield"
+				]
+			}
+		},
+		{
+			"label": "Masculino: six class attack/power mappings stay within clip duration",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Masculino: three palettes reach cloth, hair and rune shaders",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Feminino: fifteen imported animation clips",
+			"passed": true,
+			"value": [
+				"attack_01",
+				"attack_02",
+				"attack_03",
+				"block",
+				"bow_shot",
+				"cast",
+				"dash",
+				"death",
+				"hit",
+				"idle",
+				"jump",
+				"ladder",
+				"parry",
+				"plunge",
+				"run"
+			]
+		},
+		{
+			"label": "Feminino: only idle/run/block/ladder loop",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Feminino: all fifteen clips resolve their node/bone tracks and play",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Feminino: six exact equipment sets",
+			"passed": true,
+			"value": {
+				"Arqueiro": [
+					"weapon_bow_001"
+				],
+				"Bruxo": [
+					"weapon_chains_001",
+					"weapon_grimoire_001"
+				],
+				"Demônio": [
+					"weapon_claws_l_001",
+					"weapon_claws_r_001"
+				],
+				"Guerreiro": [
+					"weapon_sword_runic_001"
+				],
+				"Mago": [
+					"weapon_staff_001"
+				],
+				"Tanque": [
+					"weapon_mace_001",
+					"weapon_shield_001"
+				]
+			}
+		},
+		{
+			"label": "Feminino: six class attack/power mappings stay within clip duration",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Feminino: three palettes reach cloth, hair and rune shaders",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Held block loops without restarting each locomotion update",
+			"passed": true,
+			"value": 0.2
+		},
+		{
+			"label": "Releasing block restores idle",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Ladder hides both tank weapons and preserves loop position",
+			"passed": true,
+			"value": 0.2
+		},
+		{
+			"label": "Stationary ladder freezes the climbing pose",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Climbing state survives a locomotion refresh",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Leaving ladder restores the exact equipment and playback speed",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Death resists locomotion replacement",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Model replacement clears stale death animation lock",
+			"passed": true,
+			"value": 0.0
+		},
+		{
+			"label": "Reset restores an actor after death",
+			"passed": true,
+			"value": null
+		},
+		{
+			"label": "Enemy model/equipment/fallback/windup: sentinel",
+			"passed": true,
+			"value": {
+				"equipment": [
+					"weapon_sword_runic_002"
+				],
+				"path": "res://assets/models/enemy_sentinel.glb",
+				"windup": "idle"
+			}
+		},
+		{
+			"label": "Enemy model/equipment/fallback/windup: archer",
+			"passed": true,
+			"value": {
+				"equipment": [
+					"weapon_bow_002"
+				],
+				"path": "res://assets/models/enemy_archer.glb",
+				"windup": "idle"
+			}
+		},
+		{
+			"label": "Enemy model/equipment/fallback/windup: veteran",
+			"passed": true,
+			"value": {
+				"equipment": [
+					"weapon_mace_002",
+					"weapon_shield_002"
+				],
+				"path": "res://assets/models/enemy_veteran.glb",
+				"windup": "idle"
+			}
+		},
+		{
+			"label": "Enemy model/equipment/fallback/windup: guardian",
+			"passed": true,
+			"value": {
+				"equipment": [
+					"weapon_sword_runic_003"
+				],
+				"path": "res://assets/models/enemy_guardian.glb",
+				"windup": "idle"
+			}
+		},
+		{
+			"label": "Enemy model/equipment/fallback/windup: architect",
+			"passed": true,
+			"value": {
+				"equipment": [
+					"weapon_grimoire_002"
+				],
+				"path": "res://assets/models/enemy_architect.glb",
+				"windup": "idle"
+			}
+		},
+		{
+			"label": "Older pilot retains fallback sword when staff is absent",
+			"passed": true,
+			"value": [
+				"weapon_sword_runic"
+			]
+		}
+	],
+	"enemies": {
+		"archer": {
+			"equipment": [
+				"weapon_bow_002"
+			],
+			"path": "res://assets/models/enemy_archer.glb",
+			"windup": "idle"
+		},
+		"architect": {
+			"equipment": [
+				"weapon_grimoire_002"
+			],
+			"path": "res://assets/models/enemy_architect.glb",
+			"windup": "idle"
+		},
+		"guardian": {
+			"equipment": [
+				"weapon_sword_runic_003"
+			],
+			"path": "res://assets/models/enemy_guardian.glb",
+			"windup": "idle"
+		},
+		"sentinel": {
+			"equipment": [
+				"weapon_sword_runic_002"
+			],
+			"path": "res://assets/models/enemy_sentinel.glb",
+			"windup": "idle"
+		},
+		"veteran": {
+			"equipment": [
+				"weapon_mace_002",
+				"weapon_shield_002"
+			],
+			"path": "res://assets/models/enemy_veteran.glb",
+			"windup": "idle"
+		}
+	},
+	"failed": 0,
+	"heroes": {
+		"Feminino": {
+			"classes": {
+				"Arqueiro": [
+					"weapon_bow_001"
+				],
+				"Bruxo": [
+					"weapon_chains_001",
+					"weapon_grimoire_001"
+				],
+				"Demônio": [
+					"weapon_claws_l_001",
+					"weapon_claws_r_001"
+				],
+				"Guerreiro": [
+					"weapon_sword_runic_001"
+				],
+				"Mago": [
+					"weapon_staff_001"
+				],
+				"Tanque": [
+					"weapon_mace_001",
+					"weapon_shield_001"
+				]
+			},
+			"clips": [
+				"attack_01",
+				"attack_02",
+				"attack_03",
+				"block",
+				"bow_shot",
+				"cast",
+				"dash",
+				"death",
+				"hit",
+				"idle",
+				"jump",
+				"ladder",
+				"parry",
+				"plunge",
+				"run"
+			],
+			"path": "res://assets/models/elfa_eclipse_animated.glb"
+		},
+		"Masculino": {
+			"classes": {
+				"Arqueiro": [
+					"weapon_bow"
+				],
+				"Bruxo": [
+					"weapon_chains",
+					"weapon_grimoire"
+				],
+				"Demônio": [
+					"weapon_claws_l",
+					"weapon_claws_r"
+				],
+				"Guerreiro": [
+					"weapon_sword_runic"
+				],
+				"Mago": [
+					"weapon_staff"
+				],
+				"Tanque": [
+					"weapon_mace",
+					"weapon_shield"
+				]
+			},
+			"clips": [
+				"attack_01",
+				"attack_02",
+				"attack_03",
+				"block",
+				"bow_shot",
+				"cast",
+				"dash",
+				"death",
+				"hit",
+				"idle",
+				"jump",
+				"ladder",
+				"parry",
+				"plunge",
+				"run"
+			],
+			"path": "res://assets/models/elfo_eclipse_animated.glb"
+		}
+	},
+	"passed": 27
+}

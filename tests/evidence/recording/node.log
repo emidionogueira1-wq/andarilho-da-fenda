@@ -1,0 +1,14 @@
+✔ no automatic capture; denied microphone releases the authorized screen (2.289728ms)
+✔ explicit opt-out, duplicate start, timestamped marks and repeated recordings (1.566469ms)
+✔ late screen/microphone grants are closed after cancellation and cannot replace a newer session (5.848938ms)
+✔ mixer records one combined audio track, closes every source, and reports fallback honestly (1.776536ms)
+✔ memory ceiling reserves the final chunk and never offers an incomplete oversized video (0.711532ms)
+✔ native error waits for final data; an exception in stop still closes capture (0.583819ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.029735
