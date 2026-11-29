@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "file": "boss-campaign.webp",
+  "width": 1254,
+  "height": 1254,
+  "columns": 4,
+  "rowCount": 4,
+  "rows": {
+    "forge_keeper": 0,
+    "veil_weaver": 1,
+    "rift_sovereign": 2,
+    "architect": 3
+  },
+  "columnOrder": [
+    "idle",
+    "windup",
+    "strike",
+    "hurt"
+  ],
+  "referenceHeight": 208,
+  "referenceHeights": {
+    "forge_keeper": 185,
+    "veil_weaver": 208,
+    "rift_sovereign": 216,
+    "architect": 192
+  },
+  "coordinates": "rect uses atlas pixels; anchorX,footY,bounds are local to the frame. Use frame.referenceHeight or referenceHeights[boss] for constant anatomy scale within a row.",
+  "frames": [
+    {
+      "index": 0,
+      "boss": "forge_keeper",
+      "pose": "idle",
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "anchorX": 188,
+      "footY": 284,
+      "referenceHeight": 185,
+      "bounds": {
+        "x": 87,
+        "y": 99,
+        "width": 168,
+        "height": 185
+      }
+    },
+    {
+      "index": 1,
+      "boss": "forge_keeper",
+      "pose": "windup",
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "anchorX": 190,
+      "footY": 284,
+      "referenceHeight": 185,
+      "bounds": {
+        "x": 90,
+        "y": 64,
+        "width": 160,
+        "height": 219
+      }
+    },
+    {
+      "index": 2,
+      "boss": "forge_keeper",
+      "pose": "strike",
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "anchorX": 150,
+      "footY": 284,
+      "referenceHeight": 185,
+      "bounds": {
+        "x": 55,
+        "y": 124,
+        "width": 199,
+        "height": 158
+      }
+    },
+    {
+      "index": 3,
+      "boss": "forge_keeper",
+      "pose": "hurt",
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "anchorX": 166,
+      "footY": 284,
+      "referenceHeight": 185,
+      "bounds": {
+        "x": 68,
+        "y": 112,
+        "width": 160,
+        "height": 172
+      }
+    },
+    {
+      "index": 4,
+      "boss": "veil_weaver",
+      "pose": "idle",
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "anchorX": 173,
+      "footY": 258,
+      "referenceHeight": 208,
+      "bounds": {
+        "x": 93,
+        "y": 50,
+        "width": 162,
+        "height": 208
+      }
+    },
+    {
+      "index": 5,
+      "boss": "veil_weaver",
+      "pose": "windup",
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "anchorX": 170,
+      "footY": 258,
+      "referenceHeight": 208,
+      "bounds": {
+        "x": 84,
+        "y": 51,
+        "width": 161,
+        "height": 207
+      }
+    },
+    {
+      "index": 6,
+      "boss": "veil_weaver",
+      "pose": "strike",
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "anchorX": 145,
+      "footY": 258,
+      "referenceHeight": 208,
+      "bounds": {
+        "x": 54,
+        "y": 56,
+        "width": 200,
+        "height": 202
+      }
+    },
+    {
+      "index": 7,
+      "boss": "veil_weaver",
+      "pose": "hurt",
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "anchorX": 160,
+      "footY": 258,
+      "referenceHeight": 208,
+      "bounds": {
+        "x": 67,
+        "y": 62,
+        "width": 162,
+        "height": 195
+      }
+    },
+    {
+      "index": 8,
+      "boss": "rift_sovereign",
+      "pose": "idle",
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "anchorX": 172,
+      "footY": 244,
+      "referenceHeight": 216,
+      "bounds": {
+        "x": 88,
+        "y": 28,
+        "width": 167,
+        "height": 216
+      }
+    },
+    {
+      "index": 9,
+      "boss": "rift_sovereign",
+      "pose": "windup",
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "anchorX": 162,
+      "footY": 244,
+      "referenceHeight": 216,
+      "bounds": {
+        "x": 78,
+        "y": 29,
+        "width": 159,
+        "height": 215
+      }
+    },
+    {
+      "index": 10,
+      "boss": "rift_sovereign",
+      "pose": "strike",
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "anchorX": 148,
+      "footY": 244,
+      "referenceHeight": 216,
+      "bounds": {
+        "x": 51,
+        "y": 34,
+        "width": 209,
+        "height": 209
+      }
+    },
+    {
+      "index": 11,
+      "boss": "rift_sovereign",
+      "pose": "hurt",
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "anchorX": 150,
+      "footY": 244,
+      "referenceHeight": 216,
+      "bounds": {
+        "x": 71,
+        "y": 56,
+        "width": 162,
+        "height": 188
+      }
+    },
+    {
+      "index": 12,
+      "boss": "architect",
+      "pose": "idle",
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "anchorX": 176,
+      "footY": 222,
+      "referenceHeight": 192,
+      "bounds": {
+        "x": 108,
+        "y": 29,
+        "width": 133,
+        "height": 192
+      }
+    },
+    {
+      "index": 13,
+      "boss": "architect",
+      "pose": "windup",
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "anchorX": 160,
+      "footY": 222,
+      "referenceHeight": 192,
+      "bounds": {
+        "x": 74,
+        "y": 31,
+        "width": 161,
+        "height": 190
+      }
+    },
+    {
+      "index": 14,
+      "boss": "architect",
+      "pose": "strike",
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "anchorX": 142,
+      "footY": 222,
+      "referenceHeight": 192,
+      "bounds": {
+        "x": 39,
+        "y": 40,
+        "width": 222,
+        "height": 182
+      }
+    },
+    {
+      "index": 15,
+      "boss": "architect",
+      "pose": "hurt",
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "anchorX": 156,
+      "footY": 222,
+      "referenceHeight": 192,
+      "bounds": {
+        "x": 72,
+        "y": 34,
+        "width": 156,
+        "height": 187
+      }
+    }
+  ],
+  "sourcePng": "exec-198ce899-1a2d-499c-89cf-20b059d11f0e.png",
+  "sourceInitialPng": "exec-ee5e0ba4-6f79-4144-ba0c-1315e14ae763.png",
+  "validation": {
+    "alphaPreserved": true,
+    "boundsAlphaThreshold": 64,
+    "maxAlphaAtCellBoundary": 2,
+    "allSolidPixelsInsideCells": true,
+    "renderedInGame": false,
+    "posesOnly": true,
+    "noWalkCycle": true
+  }
+}

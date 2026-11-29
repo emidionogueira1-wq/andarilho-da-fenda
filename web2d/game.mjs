@@ -1,4 +1,8 @@
-import { Dungeon, WORLD, LIGHTNING, getRoomDefinition, getMissionView, floorAt } from './engine.mjs';
+import { Dungeon, WORLD, getRoomDefinition, getMissionView, getMissionTargets, floorAt } from './engine.mjs';
+import * as Catalog from './campaign.mjs';
+import { PROFILE_KEY, createProfile, normalizeProfile, buyUpgrade, customizeProfile, toggleAmulet, settleRun, mergeDiscoveries, optionsForRun } from './profile.mjs';
+import { createCampaignUI } from './campaign-ui.mjs';
+import { createHeroPaletteCache, drawCampaignHero, drawCampaignBoss, drawHazards, drawCampaignProjectile, drawCampaignObjective } from './campaign-renderer.mjs';
 import { InputController } from './input.mjs';
 import { RiftAudio } from './audio.mjs';
 import { MotionAnimator } from './animation.mjs';
@@ -6,7 +10,7 @@ import { renderBlessingChoices } from './blessing-ui.mjs';
 import { drawFissure, drawMagicWave, drawMagicSlash, drawRunicLightning, drawRunicChain } from './magic-fx.mjs';
 import { drawEnvironmentProp, drawEnvironmentGround } from './environment-renderer.mjs';
 
-const VERSION = '0.5.0-2d';
+const VERSION = '1.0.0-campaign';
 const ROOM_SCALE = WORLD.width / 1600;
 const SAVE_KEY = 'andarilho_fenda_2d_v1';
 const AUDIO_KEY = 'andarilho.2d.audio.v1';
@@ -17,7 +21,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const TAU = Math.PI * 2;
 const art = {};
-let sprites, motionSprites, environmentSprites, animator, input, audio;
+let sprites, motionSprites, environmentSprites, campaignSprites, bossSprites, animator, input, audio, campaignUI;
+const heroPalettes={};
+let profile=createProfile(Catalog), terminalReward=0;
 let game = new Dungeon();
 let loaded = false, inGame = false, overlay = '', returnOverlay = '';
 let saved = null, saveFailed = false, savedAt = 0;
@@ -48,12 +54,28 @@ function readSave() {
     return value;
   } catch { return null; }
 }
+function readProfile() {
+  try { return normalizeProfile(JSON.parse(localStorage.getItem(PROFILE_KEY)||'null'),Catalog); }
+  catch { return createProfile(Catalog); }
+}
+function writeProfile(value=profile) {
+  profile=normalizeProfile(value,Catalog);
+  try { localStorage.setItem(PROFILE_KEY,JSON.stringify(profile)); }
+  catch { if(!saveFailed)toast('O navegador não permitiu guardar o progresso. A sessão continua disponível.',7);saveFailed=true; }
+  return profile;
+}
+function settleProgress(state=game.state) {
+  const result=settleRun(profile,state,Catalog);
+  if(result.ok){terminalReward=result.earned;writeProfile(result.profile);}
+  return result;
+}
 function persist() {
   if (!inGame || !['playing', 'paused', 'blessing'].includes(game.state.status)) return;
   try {
     const value = game.serialize();
     localStorage.setItem(SAVE_KEY, JSON.stringify(value));
     saved = value; savedAt = clock;
+    writeProfile(mergeDiscoveries(profile,game.state,Catalog));
   } catch {
     if (!saveFailed) toast('O navegador não permitiu salvar. Você pode continuar esta partida.', 7);
     saveFailed = true;
@@ -104,6 +126,7 @@ function imageLoad(name, url) {
 
 function closePanels() {
   ['pause-panel','controls-panel','settings-panel','journal-panel','blessing-panel','result-panel'].forEach(id => show(id, false));
+  campaignUI?.close();
   overlay = '';
 }
 function focusCanvas() { input?.clear(); canvas.focus({ preventScroll: true }); }
@@ -111,7 +134,12 @@ function openPanel(name) {
   returnOverlay = inGame ? (game.state.status === 'paused' ? 'pause' : '') : 'title';
   if (inGame && game.state.status === 'playing') game.pause();
   closePanels(); overlay = name;
-  if(name==='journal')renderJournal();
+  if(name==='journal'||name==='map'){
+    profile=mergeDiscoveries(profile,game.state,Catalog);
+    if(name==='journal')campaignUI.renderJournal(profile,Catalog);
+    else campaignUI.renderMap(game.state,Catalog,{profile});
+    input?.clear();return;
+  }
   show(`${name}-panel`, true);
   const button = $(`${name}-panel`)?.querySelector('button,input'); button?.focus({ preventScroll: true });
   input?.clear();
@@ -125,35 +153,59 @@ function closeAuxiliary() {
 function togglePause() {
   if (!inGame) {
     if (['controls','settings','journal'].includes(overlay)) closeAuxiliary();
+    else if(overlay==='hub')titleScreen();
     return;
   }
-  if (['controls','settings','journal'].includes(overlay)) { closeAuxiliary(); return; }
+  if (['controls','settings','journal','map'].includes(overlay)) { closeAuxiliary(); return; }
   if (game.state.status === 'playing') {
     game.pause(); persist(); overlay = 'pause'; show('pause-panel', true); $('resume-button')?.focus();
   } else if (game.state.status === 'paused') { closePanels(); game.resume(); focusCanvas(); }
 }
-function renderJournal() {
-  const s=game.state, foundOath=s.roomIndex>0||s.mission.echoRecovered;
-  const foundName=s.roomIndex===1&&s.mission.echoRecovered;
-  const entries=[
-    {title:'O juramento',found:foundOath,place:'Santuário das Marés Rúnicas',
-      text:'“Guardei esta passagem até a Fenda apagar meu nome. Leve meu juramento ao selo; ainda resta uma lembrança além dele.”',
-      hint:'Uma lembrança aguarda junto à parede oeste do Santuário.'},
-    {title:'As âncoras do esquecimento',found:s.roomIndex===1,place:'Galeria dos Nomes Perdidos',
-      text:'A Fenda devora os nomes que ligam a memória ao corpo. As âncoras desta galeria foram erguidas para impedir que alguém lembrasse. Rompê-las abre o caminho até a memória aprisionada.',
-      hint:'Há outras lembranças além da primeira Fenda.'},
-    {title:foundName?'Naev':'Um nome perdido',found:foundName,place:'A memória do Vigia',
-      text:'“Naev. Esse era meu nome. Enquanto alguém o guardar, a Fenda não terá levado tudo.” Ao devolver o nome ao Selo, você preserva o que restou do Vigia.',
-      hint:'A memória aprisionada na galeria ainda não foi ouvida.'},
-  ];
-  const target=$('journal-entries');target.replaceChildren();
-  for(const entry of entries){
-    const card=document.createElement('article');card.className=`journal-entry${entry.found?'':' journal-unheard'}`;
-    const place=document.createElement('span');place.className='journal-place';place.textContent=entry.found?entry.place:'Memória não encontrada';
-    const title=document.createElement('h3');title.textContent=entry.title;
-    const body=document.createElement('p');body.textContent=entry.found?entry.text:entry.hint;
-    card.append(place,title,body);target.append(card);
-  }
+function openHub(message='') {
+  if(inGame){game.pause();persist();}
+  inGame=false;closePanels();overlay='hub';
+  show('title-screen',true);show('hud',false);show('subtitle',false);show('toast',false);
+  campaignUI.renderHub(profile,Catalog,{canContinue:Boolean(saved),runSummary:saved?.state||null,message});
+  audio?.setIntensity?.(0);input?.clear();
+}
+function renderHeroPreview({preview,profile:selection}) {
+  if(!preview||!campaignSprites)return;
+  const c=preview.getContext('2d');if(!c)return;
+  const width=preview.width,height=preview.height;
+  c.clearRect(0,0,width,height);
+  const palette=Catalog.getPaletteDefinition(selection.paletteId);
+  const glow=c.createRadialGradient(width*.5,height*.52,10,width*.5,height*.52,width*.46);
+  glow.addColorStop(0,palette.rune+'27');glow.addColorStop(1,palette.rune+'00');c.fillStyle=glow;c.fillRect(0,0,width,height);
+  c.save();c.translate(width*.45,height*.85);c.scale(1.8,1.8);
+  c.fillStyle='#020b16aa';c.beginPath();c.ellipse(0,5,39,9,0,0,TAU);c.fill();
+  drawCampaignHero(c,{x:0,y:0,z:0,anim:'idle'}, {mirror:1},selection,
+    {manifest:campaignSprites,images:heroPalettes,time:clock,preview:true});c.restore();
+}
+function showCampaignEnding() {
+  closePanels();overlay='ending';
+  campaignUI.showEnding({state:game.state,profile,catalog:Catalog,ending:Catalog.CAMPAIGN.ending,earned:terminalReward,
+    onComplete:()=>openHub('A campanha foi concluída. Um novo nível de Corrupção está disponível.')});
+}
+function setupCampaignUI() {
+  campaignUI=createCampaignUI({
+    onStart:()=>{
+      activateAudio();
+      if(profile.seenIntro)begin(false);
+      else {overlay='prologue';campaignUI.showPrologue({onComplete:()=>begin(false)});}
+    },
+    onContinue:()=>begin(true),
+    onSelectClass:id=>writeProfile(customizeProfile(profile,{classId:id},Catalog)),
+    onCustomize:changes=>writeProfile(customizeProfile(profile,changes,Catalog)),
+    onBuyUpgrade:id=>{const result=buyUpgrade(profile,id,Catalog);if(result.ok)writeProfile(result.profile);return result;},
+    onToggleAmulet:id=>{const result=toggleAmulet(profile,id,Catalog);if(result.ok)writeProfile(result.profile);return result;},
+    onSelectCorruption:corruption=>writeProfile(customizeProfile(profile,{corruption},Catalog)),
+    onReplayIntro:()=>campaignUI.showPrologue({replay:true,onComplete:()=>openHub()}),
+    onRender:renderHeroPreview,
+    onClose:({view})=>{
+      if(inGame&&['map','journal'].includes(view)){closePanels();overlay='pause';show('pause-panel',true);$('resume-button')?.focus();}
+      else titleScreen();
+    },
+  });
 }
 async function activateAudio() {
   try {
@@ -165,15 +217,22 @@ async function activateAudio() {
 function begin(continuing = false) {
   if (!loaded) { toast(bootError || 'A arte ainda está carregando. Aguarde um instante.'); return; }
   activateAudio();
-  game = new Dungeon({ seed: 0xF3DA, saved: continuing ? saved : null });
-  if (!continuing) forgetSave();
+  if(!continuing&&saved){
+    const abandoned=new Dungeon({saved});
+    if(abandoned.restored)settleProgress(abandoned.state);
+  }
+  const runId=globalThis.crypto?.randomUUID?.()||`run-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const seed=globalThis.crypto?.getRandomValues?.(new Uint32Array(1))?.[0]||Date.now();
+  game = new Dungeon({ seed, ...optionsForRun(profile,Catalog), runId, saved: continuing ? saved : null });
+  if (!continuing) { forgetSave();writeProfile({...profile,seenIntro:true}); }
+  terminalReward=0;
   closePanels(); inGame = true; cachedStatus = ''; rewardKey = '';
   particles = []; ghosts = []; numbers = []; shake = 0;
   show('title-screen', false); show('hud', true); show('test-tools', true);
   game.start(); animator.reset(game.state); updateCamera(1, true); focusCanvas();
   window.__andarilhoReady = true;
-  subtitle(continuing ? 'A Fenda se lembra. Sua incursão continua.' : 'Mavi vemi. Navo zavu.\nRecorde suas origens. Escolha seu caminho.', 5);
-  if (!continuing) toast('Espada J / X · Onda E / Y · Raio R / RT · Esquiva Shift / B', 7);
+  subtitle(continuing ? 'A Fenda se lembra. Sua incursão continua.' : 'Vael en na.\nUm nome lembrado ainda encontra o caminho de volta.', 6);
+  if (!continuing) toast('Ataque J / X · Poder E / Y · Magia R / RT · Suprema T / R3', 7);
   persist();
 }
 function titleScreen() {
@@ -185,22 +244,24 @@ function titleScreen() {
 }
 
 function bindUI() {
-  $('start-button')?.addEventListener('click', () => begin(false));
+  $('start-button')?.addEventListener('click', () => {activateAudio();openHub();});
   $('continue-button')?.addEventListener('click', () => begin(true));
   $('controls-button')?.addEventListener('click', () => { activateAudio(); openPanel('controls'); });
   $('settings-button')?.addEventListener('click', () => { activateAudio(); openPanel('settings'); });
+  $('credits-button')?.addEventListener('click',()=>{closePanels();overlay='credits';campaignUI.showCredits({onComplete:titleScreen});});
   $('close-controls')?.addEventListener('click', closeAuxiliary);
   $('close-settings')?.addEventListener('click', closeAuxiliary);
   $('close-journal')?.addEventListener('click', closeAuxiliary);
   $('resume-button')?.addEventListener('click', () => { closePanels(); game.resume(); activateAudio(); focusCanvas(); });
-  $('restart-button')?.addEventListener('click', () => begin(false));
+  $('restart-button')?.addEventListener('click', () => openHub());
   $('menu-button')?.addEventListener('click', titleScreen);
-  $('retry-button')?.addEventListener('click', () => begin(false));
+  $('retry-button')?.addEventListener('click', () => openHub());
   $('result-menu-button')?.addEventListener('click', titleScreen);
   $('pause-button')?.addEventListener('click', togglePause);
   $('pause-settings')?.addEventListener('click', () => openPanel('settings'));
   $('pause-controls')?.addEventListener('click', () => openPanel('controls'));
   $('pause-journal')?.addEventListener('click', () => openPanel('journal'));
+  $('pause-map')?.addEventListener('click', () => openPanel('map'));
   $('record-close')?.addEventListener('click', () => { $('record-panel').open = false; });
   $('record-panel')?.addEventListener('toggle', () => {
     if (!$('record-panel').open) return;
@@ -257,6 +318,8 @@ const SFX = {
   lightning: 'lightning', lightning_chain: 'lightning',
   prop_hit: 'stone', prop_break: 'break', prop_fall: 'break',
   gate_open: 'portal', room_enter: 'portal',
+  ultimate: 'magic', fury: 'magic', objective_complete: 'blessing',
+  artifact_obtained: 'blessing', hazard_impact: 'collapse', mechanism_activated:'stone', rune_activated:'blessing', rune_reset:'denied',
 };
 function processEvents() {
   for (const e of game.drainEvents()) {
@@ -269,7 +332,7 @@ function processEvents() {
     if (e.type === 'hurt') { shake = 6; spawnParticles(e.x,e.y,e.z,'#f18b98',12,80); }
     if (e.type === 'enemy_death') spawnParticles(e.x,e.y,e.z,'#a2a9ef',26,140);
     if (e.type === 'heal') { spawnParticles(e.x,e.y,e.z,'#9df7c6',25,65); toast('A vida se recompõe.'); }
-    if (e.type === 'shadow') toast(e.active ? 'Sombra invocada: a essência fortalece seus golpes.' : 'Sombra recolhida. Derrote adversários para recuperar essência.');
+    if (e.type === 'shadow') toast(e.active ? 'Sombra invocada: recupera 2 de vida por segundo enquanto houver essência.' : 'Sombra recolhida. Sua reserva volta a se recompor.');
     if (e.type === 'shadow_empty') toast('A Sombra precisa descansar.');
     if (e.type === 'denied') toast(e.message || 'Aguarde a energia se recuperar.', 2);
     if (e.type === 'wave_start') { toast(`Onda ${e.wave} · ${e.count} adversários`, 3); persist(); }
@@ -287,6 +350,9 @@ function processEvents() {
       persist();
     }
     if (e.type === 'lore' && e.text) subtitle(e.text,9);
+    if (e.type === 'ultimate' || e.type === 'fury') {spawnParticles(e.x,e.y,e.z,Catalog.getPaletteDefinition(game.state.paletteId).rune,36,180);toast('Fúria despertada · seus golpes ganham força e você recebe menos dano.',5);}
+    if (e.type === 'artifact_obtained') {spawnParticles(e.x,e.y,e.z,'#d6a5ff',40,90);subtitle('A obra do Arquiteto fortalece sua vida, seus passos e o alcance da magia.',8);persist();}
+    if (['objective_complete','rune_activated','rune_reset','mechanism_activated'].includes(e.type)) {if(e.text)toast(e.text,5);persist();}
     if (e.type === 'blessing' || e.type === 'blessing_chosen') persist();
     if (e.type === 'mission_update' && e.text && game.state.status === 'playing') toast(e.text, 6);
     if (e.type === 'echo_recovered' || e.type === 'seal_restored') {
@@ -295,7 +361,7 @@ function processEvents() {
       persist();
     }
     if (e.type === 'portal_open') { toast('A Fenda despertou. Atravesse a ruptura na galeria.', 8); persist(); }
-    if (e.type === 'victory' || e.type === 'death') forgetSave();
+    if (e.type === 'victory' || e.type === 'death') {settleProgress();forgetSave();}
   }
 }
 
@@ -306,9 +372,31 @@ function updateUI() {
   if ($('energy-fill')) $('energy-fill').style.width = `${p.energy / p.maxEnergy * 100}%`;
   if ($('health-text')) $('health-text').textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
   if ($('potion-count')) $('potion-count').textContent = `${p.potions}`;
+  const heroClass=Catalog.getClassDefinition(s.classId);
+  if($('hero-class'))$('hero-class').textContent=heroClass.name;
+  if($('skill-special-name'))$('skill-special-name').textContent=heroClass.special.name;
+  if($('skill-lightning-name'))$('skill-lightning-name').textContent=heroClass.secondary.name;
+  if($('control-special-name'))$('control-special-name').textContent=heroClass.special.name;
+  if($('control-secondary-name'))$('control-secondary-name').textContent=heroClass.secondary.name;
+  if($('fury-fill'))$('fury-fill').style.width=`${clamp(p.fury/(p.maxFury||100),0,1)*100}%`;
+  if($('fury-text'))$('fury-text').textContent=p.furyTimer>0?`${p.furyTimer.toFixed(1)} s`:`${Math.floor(p.fury||0)}%`;
+  const ultimate=$('skill-ultimate');
+  if(ultimate){
+    ultimate.classList.toggle('on-cooldown',p.fury<(p.maxFury||100)&&!(p.furyTimer>0));
+    const key=ultimate.querySelector('kbd');if(key)key.textContent=input.lastDevice==='gamepad'?'R3':'T';
+    const label=ultimate.querySelector('.cooldown');if(label)label.textContent=p.furyTimer>0?'Ativa':p.fury>=(p.maxFury||100)?'Pronta':'Carregando';
+  }
+  const boss=s.enemies.find(e=>e.bossId&&!e.dead);
+  show('boss-hud',Boolean(boss));
+  if(boss){
+    if($('boss-name'))$('boss-name').textContent=Catalog.BOSSES.find(b=>b.id===boss.bossId)?.name||'Guardião';
+    if($('boss-phase'))$('boss-phase').textContent=`Fase ${boss.phase||1}`;
+    if($('boss-health-fill'))$('boss-health-fill').style.width=`${clamp(boss.hp/boss.maxHp,0,1)*100}%`;
+    if($('boss-health-text'))$('boss-health-text').textContent=`${Math.ceil(boss.hp)} / ${boss.maxHp}`;
+  }
   const mission = getMissionView(s);
   const room=getRoomDefinition(s), remaining=Math.max(0,s.waveEnemyTotal-s.waveKills);
-  if ($('room-name')) $('room-name').textContent = `${s.roomIndex+1}/2 · ${room.name}`;
+  if ($('room-name')) $('room-name').textContent = `${room.optional?'Câmara secreta':`${s.roomIndex+1}/${Catalog.CAMPAIGN.mainRoomCount}`} · ${room.name}`;
   if ($('wave-text')) $('wave-text').textContent = s.waveCleared && s.wave === room.enemyCounts.length
     ? 'A sala foi liberta' : `Onda ${s.wave || 1} de ${room.enemyCounts.length} · ${remaining} ${remaining===1?'adversário':'adversários'}`;
   if ($('mission-title')) $('mission-title').textContent = mission.title;
@@ -331,7 +419,7 @@ function updateUI() {
   }
   if ($('shadow-fill')) $('shadow-fill').style.width = `${p.shadowEssence / p.maxShadowEssence * 100}%`;
   if ($('shadow-state')) $('shadow-state').textContent = p.shadow ? 'Sombra invocada' : 'Sombra recolhida';
-  for(const [name,cost] of [['special',s.blessings.includes('keen_edge')?25:35],['lightning',LIGHTNING.cost],['dash',0]]) {
+  for(const [name,cost] of [['special',s.blessings.includes('keen_edge')?Math.max(0,heroClass.special.cost-10):heroClass.special.cost],['lightning',heroClass.secondary.cost],['dash',0]]) {
     const skill=$(`skill-${name}`);if(!skill)continue;
     const cooldown=p.cooldowns[name]||0, unavailable=cooldown>0||p.energy<cost;
     skill.classList.toggle('on-cooldown',unavailable);
@@ -355,11 +443,11 @@ function updateUI() {
   if (cachedStatus !== s.status) {
     cachedStatus = s.status;
     if (s.status === 'dead' || s.status === 'won') {
+      settleProgress();forgetSave();
+      if(s.status==='won') {showCampaignEnding();return;}
       closePanels(); overlay = 'result';
-      $('result-title').textContent = s.status === 'won' ? 'Um nome voltou à luz' : 'A Fenda ainda espera';
-      $('result-description').textContent = s.status === 'won'
-        ? `Você atravessou o Santuário e a Galeria dos Nomes Perdidos, rompeu as âncoras e preservou a memória do Vigia. ${s.kills} adversários derrotados. A Fenda guarda outros nomes — a próxima travessia ainda será construída.`
-        : `${s.kills} adversários derrotados. Use a cobertura contra os arqueiros, derrube a estrutura quando o inimigo passar e combine a espada, a onda e o raio rúnico.`;
+      $('result-title').textContent = 'A Fenda ainda espera';
+      $('result-description').textContent = `${s.kills} adversários derrotados. ${terminalReward} essências foram guardadas no Santuário. Suas melhorias permanentes e as memórias encontradas continuam com você. Prepare uma nova incursão e retome a travessia.`;
       show('result-panel', true); $('retry-button')?.focus();
     }
   }
@@ -373,6 +461,8 @@ function shadow(a, size = 35, opacity = .5) {
 }
 function actorSprite(a, hero = false, alpha = 1, ghost = false, savedPose = null) {
   const pose = savedPose || animator.pose(a,hero);
+  if(hero&&drawCampaignHero(ctx,a,pose,game.state,{manifest:campaignSprites,images:heroPalettes,time:clock,alpha,ghost}))return;
+  if(!hero&&drawCampaignBoss(ctx,a,pose,{manifest:bossSprites,image:art.campaignBosses,time:clock}))return;
   const meta = pose.source === 'animation' ? motionSprites.atlases[pose.atlas] : sprites[pose.atlas];
   const frame = meta?.frames[pose.index];
   if(!frame) return;
@@ -391,7 +481,7 @@ function actorSprite(a, hero = false, alpha = 1, ghost = false, savedPose = null
 function healthBar(a) {
   if (a.dead || (a.hp === a.maxHp && a.state !== 'windup' && a.type !== 'warden')) return;
   const size=a.type==='warden'?100:48;
-  const height={sentinel:150,archer:150,brute:168,warden:224}[a.type]||150;
+  const height=a.bossId?({forge_keeper:235,veil_weaver:235,rift_sovereign:250,architect:245}[a.bossId]||224):({sentinel:150,archer:150,brute:168,warden:224}[a.type]||150);
   const x=a.x-size/2, y=a.y-a.z-height-12;
   ctx.fillStyle='#07121cdd';ctx.fillRect(x-2,y-2,size+4,8);
   ctx.fillStyle=a.type==='warden'?'#c49afa':'#cc7286';ctx.fillRect(x,y,size*a.hp/a.maxHp,4);
@@ -434,15 +524,18 @@ function drawEffects() {
   }
 }
 function missionProps() {
-  const s=game.state, flags=s.mission || {}, targets=getRoomDefinition(s).mission.targets;
-  const props=[{...targets.seal,kind:'seal',restored:flags.sealRestored}];
-  const echoVisible=s.roomIndex===1?(s.props||[]).filter(p=>p.type==='ward').every(p=>p.state==='broken'):
-    s.wave>=2 || (s.wave===1 && s.waveCleared);
-  if(echoVisible && !flags.echoRecovered)props.push({...targets.echo,kind:'echo'});
-  return props;
+  return getMissionTargets(game.state).filter(t=>!['ward','portal'].includes(t.type)&&
+    (t.type==='seal'||t.type==='rune'||t.type==='valve'||t.active)&&(!t.complete||['seal','rune','valve'].includes(t.type)))
+    .map(t=>({...t,kind:t.type,restored:t.complete}));
 }
 function drawMissionProp(prop) {
   const view=getMissionView(game.state), selected=view.target?.id===prop.id;
+  if(prop.type==='side_portal'){
+    ctx.save();ctx.filter='hue-rotate(95deg)';
+    drawFissure(ctx,clock,{active:true,reducedMotion,x:prop.x,y:prop.y-prop.z-85,scale:.6});ctx.restore();
+    ctx.save();ctx.textAlign='center';ctx.font='14px Georgia';ctx.fillStyle='#dcc2f5';ctx.fillText('Oficina do Arquiteto',prop.x,prop.y+25);ctx.restore();return;
+  }
+  if(drawCampaignObjective(ctx,prop,clock,{selected,reducedMotion}))return;
   const x=prop.x,y=prop.y-prop.z, pulse=reducedMotion?1:.88+Math.sin(clock*2.3)*.12;
   ctx.save();ctx.translate(x,y);
   const color=prop.kind==='echo'?'#bea3ed':prop.restored?'#86e9d2':'#c9af7c';
@@ -486,10 +579,12 @@ function drawMissionProp(prop) {
 }
 function ambient() {
   const torches=[[300,230],[870,240],[1530,230]].map(([x,y])=>[x*ROOM_SCALE,y*ROOM_SCALE]);
+  const biome=getRoomDefinition(game.state).biomeIndex;
+  const flame=biome===2?'#b4c5ff':biome===3?'#efb4e5':'#f2bd74';
   for(const [x,y] of torches){
     ctx.save();ctx.globalCompositeOperation='screen';const radius=95+Math.sin(clock*5+x)*9;
-    const g=ctx.createRadialGradient(x,y,3,x,y,radius);g.addColorStop(0,'#ffbd5a18');g.addColorStop(1,'#ff872000');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);ctx.restore();
-    for(let i=0;i<6;i++){const k=(clock*(12+i*2)+i*21)%110;ctx.globalAlpha=(1-k/110)*.65;ctx.fillStyle='#f2bd74';ctx.fillRect(x+Math.sin(k*.08+i)*12,y-k,1.5,2.5);}ctx.globalAlpha=1;
+    const g=ctx.createRadialGradient(x,y,3,x,y,radius);g.addColorStop(0,flame+'18');g.addColorStop(1,flame+'00');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);ctx.restore();
+    for(let i=0;i<6;i++){const k=(clock*(12+i*2)+i*21)%110;ctx.globalAlpha=(1-k/110)*.65;ctx.fillStyle=flame;ctx.fillRect(x+Math.sin(k*.08+i)*12,y-k,1.5,2.5);}ctx.globalAlpha=1;
   }
   for(let i=0;i<23;i++){
     const x=(i*89.6+Math.sin(clock*.19+i)*21)%WORLD.width, y=160+(i*121.4-clock*(2+i%3))%(WORLD.height-200);
@@ -502,12 +597,16 @@ function render(dt) {
   updateCamera(dt);
   const j=reducedMotion?0:shake; const sx=(Math.random()-.5)*j,sy=(Math.random()-.5)*j;
   ctx.translate(camera.x+sx,camera.y+sy);ctx.scale(camera.scale,camera.scale);
-  ctx.drawImage(game.state.roomIndex===1?art.echoes:art.room,0,0,WORLD.width,WORLD.height);
+  const currentRoom=getRoomDefinition(game.state);
+  const roomArt=game.state.roomIndex===1?art.echoes:game.state.roomIndex===11?art.crypt:
+    ({1:art.forges,2:art.crypt,3:art.throne}[currentRoom.biomeIndex]||art.room);
+  ctx.drawImage(roomArt,0,0,WORLD.width,WORLD.height);
   // Replace only the former doorway. The approved floor, stairs, torches and
   // room framing continue to come from the original illustration.
   if(game.state.roomIndex===0)ctx.drawImage(art.riftWall,1105/1600*art.riftWall.width,0,390/1600*art.riftWall.width,335/1000*art.riftWall.height,1105*ROOM_SCALE,0,390*ROOM_SCALE,335*ROOM_SCALE);
   drawFissure(ctx,clock,{active:game.state.portalActive,reducedMotion,x:WORLD.portal.x,y:225*ROOM_SCALE,scale:ROOM_SCALE});ambient();
   drawEnvironmentGround(ctx,game.state.props||[],clock,{reducedMotion});
+  drawHazards(ctx,game.state.hazards,clock,{reducedMotion});
   const p=game.state.player;
   for(const e of game.state.enemies)drawTelegraph(e);
   if(game.state.status==='playing'&&p.dashTimer>0&&clock-lastGhost>.025){lastGhost=clock;ghosts.push({ actor:{...p,facing:{...p.facing},attackFacing:{...p.attackFacing}},pose:animator.pose(p,true),life:.2 });}
@@ -519,9 +618,14 @@ function render(dt) {
     if(a.kind){drawMissionProp(a);continue;}
     shadow(a,a.isHero?31:a.type==='warden'?46:31);actorSprite(a,!!a.isHero);if(!a.isHero)healthBar(a);
   }
-  drawSpirit(p);drawMagicSlash(ctx,p,clock,{reducedMotion});
+  drawSpirit(p);
+  if(['warrior','tank','demon'].includes(game.state.classId))drawMagicSlash(ctx,p,clock,{reducedMotion});
   for(const projectile of game.state.projectiles){
-    if(projectile.type==='wave')drawMagicWave(ctx,projectile,clock,{reducedMotion});
+    if(drawCampaignProjectile(ctx,projectile,clock,{reducedMotion}))continue;
+    if(projectile.type==='wave'){
+      ctx.save();if(projectile.element==='shadow')ctx.filter='hue-rotate(95deg)';else if(projectile.element==='fire')ctx.filter='hue-rotate(200deg)';
+      drawMagicWave(ctx,projectile,clock,{reducedMotion});ctx.restore();
+    }
     else if(projectile.type==='lightning')drawRunicLightning(ctx,projectile,clock,{reducedMotion});
     else drawBolt(projectile);
   }
@@ -561,17 +665,26 @@ function animate(now) {
 async function boot() {
   if(!ctx)throw new Error('Este navegador não disponibilizou Canvas 2D.');
   audio=new RiftAudio();input=new InputController(canvas,toWorld);input.onPause=togglePause;
+  profile=readProfile();setupCampaignUI();
   window.__riftGameAudio=()=>audio.getCaptureStream?.();
   bindUI();resize();saved=readSave();updateContinue();
   const metadata=fetch('./assets/sprites.json').then(r=>{if(!r.ok)throw new Error('Metadados da arte indisponíveis.');return r.json();});
   const motionMetadata=fetch('./assets/animation-atlases.json').then(r=>{if(!r.ok)throw new Error('Metadados da animação indisponíveis.');return r.json();});
   const environmentMetadata=fetch('./assets/environment-props.json').then(r=>{if(!r.ok)throw new Error('Metadados do cenário indisponíveis.');return r.json();});
+  const campaignMetadata=fetch('./assets/hero-campaign.json').then(r=>{if(!r.ok)throw new Error('Metadados dos protagonistas indisponíveis.');return r.json();});
+  const bossMetadata=fetch('./assets/boss-campaign.json').then(r=>{if(!r.ok)throw new Error('Metadados dos chefes indisponíveis.');return r.json();});
   await Promise.all([
     imageLoad('room','./assets/room.webp'),imageLoad('riftWall','./assets/room-fenda.webp'),imageLoad('hero','./assets/hero-sheet.webp'),imageLoad('enemies','./assets/enemies-sheet.webp'),
     imageLoad('heroMove','./assets/hero-move.webp'),imageLoad('enemyMoveA','./assets/enemy-move-a.webp'),imageLoad('enemyMoveB','./assets/enemy-move-b.webp'),
     imageLoad('echoes','./assets/room-echoes.webp'),imageLoad('environment','./assets/environment-props.webp'),
-    metadata.then(data=>{sprites=data;}),motionMetadata.then(data=>{motionSprites=data;}),environmentMetadata.then(data=>{environmentSprites=data;})
+    imageLoad('forges','./assets/room-forges.webp'),imageLoad('crypt','./assets/room-crypt.webp'),imageLoad('throne','./assets/room-throne.webp'),
+    imageLoad('male','./assets/hero-campaign-male.webp'),imageLoad('female','./assets/hero-campaign-female.webp'),
+    imageLoad('campaignBosses','./assets/boss-campaign.webp'),
+    metadata.then(data=>{sprites=data;}),motionMetadata.then(data=>{motionSprites=data;}),environmentMetadata.then(data=>{environmentSprites=data;}),
+    campaignMetadata.then(data=>{campaignSprites=data;}),bossMetadata.then(data=>{bossSprites=data;})
   ]);
+  heroPalettes.male=createHeroPaletteCache(art.male,Catalog.PALETTES);
+  heroPalettes.female=createHeroPaletteCache(art.female,Catalog.PALETTES);
   animator=new MotionAnimator(motionSprites);animator.reset(game.state);
   loaded=true;$('start-button').disabled=false;
   if($('loading-status'))$('loading-status').textContent='Uma nova travessia espera por você.';

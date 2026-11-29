@@ -138,3 +138,16 @@ test('Tab opens pause from gameplay and remains available for keyboard menu navi
   assert.equal(key('keydown','Tab').defaultPrevented,false);assert.equal(pauses,1);
   assert.equal(key('keydown','Escape').defaultPrevented,true);assert.equal(pauses,2);
 });
+
+test('T and R3 request the ultimate once per press and never leak from a menu',()=>{
+  key('keydown','KeyT');assert.equal(input.read().ultimatePressed,true);
+  key('keydown','KeyT');assert.equal(input.read().ultimatePressed,false);
+  key('keyup','KeyT');
+  const pad={index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))};
+  gamepads=[pad];input._pollGamepad(0);input.read();
+  pad.buttons[11]={pressed:true,value:1};input._pollGamepad(16);
+  let state=input.read();assert.equal(state.ultimatePressed,true);assert.equal(state.lightningPressed,false);
+  input._pollGamepad(32);assert.equal(input.read().ultimatePressed,false);
+  details.open=true;key('keydown','KeyT');assert.equal(input.read().ultimatePressed,false);
+  details.open=false;assert.equal(input.read().ultimatePressed,false);
+});

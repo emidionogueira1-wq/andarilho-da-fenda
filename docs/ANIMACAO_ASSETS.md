@@ -212,3 +212,206 @@ FRAME 4, lower-middle: a SEALED RUNIC ANCHOR on a small solid elven stone pedest
 FRAME 5, lower-right: one freestanding detached medieval elven PORTCULLIS GATE PANEL: arched upper silhouette, dark iron with worn bronze braces and five vertical heavy blade-tipped bars. Two simple outer upright rails integrated into the panel, no doorway wall, no broad stone arch, no room floor. Clearly cut-out around and BETWEEN the bars. Suitable for being raised as a whole to open a passage. Slight matching three-quarter perspective. All bars and blade tips complete within cell padding.
 CONSISTENT LAYOUT: center each prop in its cell horizontally. Their lowest solid base or blade tips align around 88% cell height in both rows. The two debris props are naturally lower in height and must not be zoomed up. The hanging brazier's base, not chain-top, is its placement pivot. Keep the six silhouettes widely separated, no blended shadows between cells. Only these six props, no extra weapon, person, decorative icon or illustration in empty cells. Deliver the transparent sprite sheet itself, not a mockup.
 ```
+
+## Campanha — cenários, corpos modulares e quatro chefes
+
+Esta produção acrescenta sete WebPs e dois JSONs. Todos os arquivos anteriores permanecem preservados. O material foi criado para uso real no jogo; a integração e a publicação pertencem ao runtime.
+
+### Entregas
+
+| Arquivo | Dimensões | Bytes | Conteúdo |
+|---|---:|---:|---|
+| `room-forges.webp` | 1585 × 992 | 383486 | Forjas de Obsidiana: metal, fuligem, cobre e fornos na parede |
+| `room-crypt.webp` | 1585 × 992 | 374098 | Cripta dos Ecos: prata, azul e luz fria |
+| `room-throne.webp` | 1585 × 992 | 364268 | Trono da Fenda: coroa em relevo e tecido violeta rasgado |
+| `hub-sanctuary.webp` | 1585 × 992 | 444530 | Santuário pacífico, com relevo de árvore e pedra restaurada |
+| `hero-campaign-male.webp` | 1122 × 1402 | 1088092 | Eclipse masculino desarmado, 20 poses |
+| `hero-campaign-female.webp` | 1122 × 1402 | 1099284 | Eclipse feminina desarmada, 20 poses |
+| `boss-campaign.webp` | 1254 × 1254 | 897360 | Quatro chefes originais, quatro poses por chefe |
+
+`hero-campaign.json` contém o registro dos protagonistas. `boss-campaign.json` contém o registro dos chefes. Somando os sete WebPs e dois manifests, a entrega ocupa 4680714 bytes.
+
+### Geometria dos fundos
+
+Os quatro cenários usam a composição da Galeria como referência. O piso inferior, a escada diagonal e a galeria continuam nas mesmas posições visuais. A galeria lógica em y430–480 com altura110 é projetada em y320–370; os prompts distinguem essas coordenadas para não deslocar o patamar. Os fundos podem ser desenhados em 2000 × 1250 pelo runtime.
+
+Não foram pintados obstáculos soltos nas áreas jogáveis. A arquitetura e as texturas do fundo são estáticas; cobertura, destrutíveis e personagens ficam em camadas separadas. A Cripta possui tochas frias: o renderer deve escolher a cor da luz ambiente pelo tema para não sobrepor um brilho âmbar incompatível.
+
+A inspeção visual e a comparação local de gradientes com `room-echoes.webp` encontraram deslocamentos estimados entre −1 e −2 pixels horizontais e 0 vertical nos contornos da escada e da frente da galeria. Não há promessa de equivalência pixel a pixel: as superfícies foram redesenhadas. A verificação de colisão acontece no jogo.
+
+### Protagonistas desarmados
+
+Os dois atlases têm 4 colunas × 5 linhas. Como a largura é1122 e a altura1402, algumas células medem280 pixels e outras281. O renderer deve usar os `rect` inteiros do JSON, não presumir células de280 pixels.
+
+| Índices | Uso |
+|---|---|
+| 0–7 | Corrida: oito poses |
+| 8 | Idle / pronto |
+| 9 | Guarda |
+| 10 | Dano |
+| 11 | Esquiva |
+| 12–15 | Preparação, golpe, continuação e recuperação do ataque |
+| 16–19 | Impulso, ápice, queda e aterrissagem |
+
+Contrato: `atlases.male` e `atlases.female` têm `file`, `width`, `height`, `columns`, `rows`, `referenceHeight`, `portraitRect` e `frames`. Cada quadro tem `rect`, `anchorX`, `footY`, `bounds`, `handX` e `handY`. Os pontos do quadro são locais à célula; `portraitRect` usa coordenadas absolutas do atlas.
+
+A referência anatômica escolhida é232pixels para ambos os gêneros. Para um corpo de165unidades do mundo, usar fator165/232 constante. Não normalizar a altura de cada pose: crouch, esquiva e salto devem conservar a anatomia. Os apoios da corrida e do salto são raízes virtuais registradas, não o pixel mais baixo de cada quadro; isso preserva os momentos em que os pés estão suspensos.
+
+Os centros de mão são uma calibração visual inicial e estão dentro da máscara sólida dos40quadros. O encaixe e a rotação de cada arma precisam ser conferidos no runtime. Não há espada, arco, cajado ou outra arma incorporada nos corpos. Há20poses genéricas por gênero, não um conjunto independente para cada classe.
+
+Os oito quadros de corrida representam fases visíveis, mas algumas fases opostas continuam próximas. Essa entrega não afirma polimento temporal final de animação. Os recortes de retrato são: masculino[83,582,145,175] e feminino[76,573,162,182], ambos a partir do idle de índice8.
+
+### Chefes
+
+O atlas tem4colunas×4linhas. As colunas são `idle`, `windup`, `strike` e `hurt`.
+
+| Linha / ID | Identidade | Altura de referência |
+|---|---|---:|
+| 0 · `forge_keeper` | Ferrador do Sol Partido, ferreiro de obsidiana com martelo | 185 |
+| 1 · `veil_weaver` | Tecelã do Véu, entidade funerária feminina com fios | 208 |
+| 2 · `rift_sovereign` | O Nome Vazio, rei sem rosto com coroa e cordas de memória | 216 |
+| 3 · `architect` | O Arquiteto da Ausência, sábio de pedra com instrumento de medição | 192 |
+
+`rows` mapeia IDs para linhas. `referenceHeights` contém as quatro alturas; cada quadro repete sua `referenceHeight`. Usar uma escala fixa por chefe conserva a diferença natural entre preparação, ataque e dano. O `referenceHeight` geral208 serve apenas como fallback.
+
+O primeiro resultado tinha duas invasões de margem: coroa do rei e ponta do instrumento. Uma segunda edição pela ferramenta de imagens corrigiu o espaçamento. O resultado escolhido mantém todas as16figuras completas dentro de suas células. **Estes chefes têm quatro poses; não foi produzido um ciclo de caminhada para eles.** O Guardião Rúnico antigo continua com sua arte aprovada.
+
+### Origem e verificações
+
+Fontes visuais: referências élficas fornecidas para o projeto, atlases originais já produzidos nesta conversa e o fundo original da Galeria. Não foram importados assets de jogos comerciais nem pacotes de arte externos. Licenças de arte de terceiros incorporadas nesta entrega: nenhuma; não foi atribuída automaticamente uma licençaCC0 aos resultados.
+
+A geração e a correção raster usaram a ferramenta de imagens. FFmpeg somente converteu os quatro fundos para WebP opaco em qualidade90 e os três atlases para WebP lossless. As análises com Pillow/NumPy foram somente leitura; não houve recorte, pintura, limpeza, redimensionamento ou montagem de bitmap por script.
+
+O alpha dos três WebPs de personagens é idêntico ao PNG escolhido, pixel por pixel. Todos os limites sólidos, medidos com alpha>64, cabem nos respectivos quadros. O alpha máximo nas bordas de célula é3/255 nos protagonistas e2/255 nos chefes. As cores RGB presentes em pixels transparentes podem aparecer em visualizadores que ignoram o alpha; não constituem um fundo opaco no asset.
+
+Nenhum desses resultados é uma prova de integração, colisão, encaixe de arma ou animação em navegador. Essas verificações pertencem à etapa seguinte do jogo.
+
+### Fontes PNG e prompts completos
+
+#### room-forges
+
+PNG escolhido: `exec-14218514-768d-4979-a3b3-d8254e881bfe.png`.
+
+```text
+Precise environment reskin EDIT of the supplied original illustrated 2D game background. Make a finished new chamber in the SAME hand-inked dark fantasy cel-shaded painted style. Preserve the ENTIRE frame, camera, perspective, structural silhouette and exact walkable geometry of the reference. Logical image coordinates are1600x1000. Do not crop, zoom, pan, widen the room, move pillars or change floor/step/landing geometry.
+GEOMETRY LOCK: preserve the broad open lower floor, the entire lower foreground stone lip, and the positions/seams of the floor paving. Keep the diagonal narrow staircase at exactly the same place and angle: its lower end is around x920,y580 and its top meets the right gallery at x1050,projected y350. Keep the right gallery floor at projected y320..370, its front lip and its complete front masonry face. Ground-space gallery coordinates y430..480 have elevation110, so DO NOT mistakenly move the visible gallery down by110pixels. Keep the three torch/light attachment positions near x300,y230; x870,y240; x1530,y230.
+Keep the jagged, asymmetric vertical dark Fenda tear on the upper-right wall around x1300,y225, with no constructed frame. It is an organic wound in stone/reality: no circular portal, no ellipse, no gateway arch, no glowing ring, no spiral or machinery. Its core remains dark; the runtime adds active magic.
+All new theme details must be BACK-WALL material, shallow niches, wall reliefs, hanging flat banners or changes of lighting. Do not introduce any freestanding furniture, rocks, tombs, rubble piles, statues, crates, weapons, braziers, columns, lava pools, pits or barriers on the lower floor, staircase or gallery walkway. The runtime will place real interactive objects. Keep the playable floor readable with restrained texture and no cloud/fog hiding its borders. No characters, monsters, portraits, text, letters, numbers, readable runes, logo, interface, screenshot frame or watermarks. Full finished background at the reference aspect ratio, approximately1586x992.
+THEME: FORGES OF OBSIDIAN. An ancient elven metalworking hall, black glassy volcanic masonry, heavily hammered dark iron braces fitted FLUSH over the existing structural supports, aged bronze seams and ember-copper edge light. Convert the left wall shrine recess into a sealed ancient forge furnace set INSIDE THE WALL, keeping the existing altar ledge in place. Small bright orange magma/fire glimpses behind narrow wall ventilation slits are allowed, all above the floor and contained in masonry. Heat-tinted bronze ornament replaces funeral leaves; subdued soot-red hanging banners at the existing positions. Existing floor and stairs remain solid black/slate flagstone, subtly warm-lit, with NO glowing ground cracks suggesting danger or new collision. Three existing torch positions remain warm amber/orange. Keep the composition clean, readable and richly illustrated, not a photorealistic industrial factory.
+```
+
+#### room-crypt
+
+PNG escolhido: `exec-82e7acfc-c6e4-4d4a-8b95-2ae321ab7aff.png`.
+
+```text
+Precise environment reskin EDIT of the supplied original illustrated 2D game background. Make a finished new chamber in the SAME hand-inked dark fantasy cel-shaded painted style. Preserve the ENTIRE frame, camera, perspective, structural silhouette and exact walkable geometry of the reference. Logical image coordinates are1600x1000. Do not crop, zoom, pan, widen the room, move pillars or change floor/step/landing geometry.
+GEOMETRY LOCK: preserve the broad open lower floor, the entire lower foreground stone lip, and the positions/seams of the floor paving. Keep the diagonal narrow staircase at exactly the same place and angle: its lower end is around x920,y580 and its top meets the right gallery at x1050,projected y350. Keep the right gallery floor at projected y320..370, its front lip and its complete front masonry face. Ground-space gallery coordinates y430..480 have elevation110, so DO NOT mistakenly move the visible gallery down by110pixels. Keep the three torch/light attachment positions near x300,y230; x870,y240; x1530,y230.
+Keep the jagged, asymmetric vertical dark Fenda tear on the upper-right wall around x1300,y225, with no constructed frame. It is an organic wound in stone/reality: no circular portal, no ellipse, no gateway arch, no glowing ring, no spiral or machinery. Its core remains dark; the runtime adds active magic.
+All new theme details must be BACK-WALL material, shallow niches, wall reliefs, hanging flat banners or changes of lighting. Do not introduce any freestanding furniture, rocks, tombs, rubble piles, statues, crates, weapons, braziers, columns, lava pools, pits or barriers on the lower floor, staircase or gallery walkway. The runtime will place real interactive objects. Keep the playable floor readable with restrained texture and no cloud/fog hiding its borders. No characters, monsters, portraits, text, letters, numbers, readable runes, logo, interface, screenshot frame or watermarks. Full finished background at the reference aspect ratio, approximately1586x992.
+THEME: CRYPT OF ECHOES. An ancient elven memorial vault in midnight slate, silver-blue moonlit stone and faint cold opalescent mineral veins. Replace back-wall tablet decoration with shallow sealed burial niches and silver-edged erased memorial reliefs, no readable writing. A few ghostlike abstract wisp engravings are carved in the walls, not actual characters or floating spirits. Existing hanging banners become faded storm-blue and silver. Existing wall lights become cool pale blue-white ghostfire at their unchanged attachment points, balanced by modest warmer reflected stone highlights; no huge blooms. The left altar remains in its exact silhouette but has silver filigree shallowly carved into its front. Lower floor remains open, solid and fully visible, with restrained cool light. The fissure is dark navy-black. Elegiac, quiet and unsettling, not a bright ice cave.
+```
+
+#### room-throne
+
+PNG escolhido: `exec-fde1d316-e87a-4bfb-b1ce-274eb5774f84.png`.
+
+```text
+Precise environment reskin EDIT of the supplied original illustrated 2D game background. Make a finished new chamber in the SAME hand-inked dark fantasy cel-shaded painted style. Preserve the ENTIRE frame, camera, perspective, structural silhouette and exact walkable geometry of the reference. Logical image coordinates are1600x1000. Do not crop, zoom, pan, widen the room, move pillars or change floor/step/landing geometry.
+GEOMETRY LOCK: preserve the broad open lower floor, the entire lower foreground stone lip, and the positions/seams of the floor paving. Keep the diagonal narrow staircase at exactly the same place and angle: its lower end is around x920,y580 and its top meets the right gallery at x1050,projected y350. Keep the right gallery floor at projected y320..370, its front lip and its complete front masonry face. Ground-space gallery coordinates y430..480 have elevation110, so DO NOT mistakenly move the visible gallery down by110pixels. Keep the three torch/light attachment positions near x300,y230; x870,y240; x1530,y230.
+Keep the jagged, asymmetric vertical dark Fenda tear on the upper-right wall around x1300,y225, with no constructed frame. It is an organic wound in stone/reality: no circular portal, no ellipse, no gateway arch, no glowing ring, no spiral or machinery. Its core remains dark; the runtime adds active magic.
+All new theme details must be BACK-WALL material, shallow niches, wall reliefs, hanging flat banners or changes of lighting. Do not introduce any freestanding furniture, rocks, tombs, rubble piles, statues, crates, weapons, braziers, columns, lava pools, pits or barriers on the lower floor, staircase or gallery walkway. The runtime will place real interactive objects. Keep the playable floor readable with restrained texture and no cloud/fog hiding its borders. No characters, monsters, portraits, text, letters, numbers, readable runes, logo, interface, screenshot frame or watermarks. Full finished background at the reference aspect ratio, approximately1586x992.
+THEME: THRONE OF THE FENDA. The innermost royal hall of a ruined elven sovereign, obsidian-black stone, bruised violet and aged pale gold. Back-wall shallow reliefs suggest an elongated crown and thornlike elven ornament, with NO physical throne placed on any walkable floor. The existing left wall shrine recess becomes a tall FLAT carved throne/crown memorial relief behind the unchanged altar ledge. Existing torn banners become long black-plum ceremonial cloth with ragged edges. Small folds of torn magical fabric are incorporated as subtle flat veil-like textures against the upper back wall; they must not obscure geometry or look like solid new obstacles. The same upper-right irregular fissure is near-black with very restrained violet edge tint and torn wall texture, no animated trails. The three existing lights remain ember-amber with small violet reflections nearby. The broad open floor and stairs are solid purple-black stone with pale worn edges and the same seams. A climactic dark-fantasy room, high craftsmanship, no neon sci-fi.
+```
+
+#### hub-sanctuary
+
+PNG escolhido: `exec-e6f914db-cd9f-4cd2-a716-bb0149cc82f2.png`.
+
+```text
+Precise environment reskin EDIT of the supplied original illustrated 2D game background. Make a finished new chamber in the SAME hand-inked dark fantasy cel-shaded painted style. Preserve the ENTIRE frame, camera, perspective, structural silhouette and exact walkable geometry of the reference. Logical image coordinates are1600x1000. Do not crop, zoom, pan, widen the room, move pillars or change floor/step/landing geometry.
+GEOMETRY LOCK: preserve the broad open lower floor, the entire lower foreground stone lip, and the positions/seams of the floor paving. Keep the diagonal narrow staircase at exactly the same place and angle: its lower end is around x920,y580 and its top meets the right gallery at x1050,projected y350. Keep the right gallery floor at projected y320..370, its front lip and its complete front masonry face. Ground-space gallery coordinates y430..480 have elevation110, so DO NOT mistakenly move the visible gallery down by110pixels. Keep the three torch/light attachment positions near x300,y230; x870,y240; x1530,y230.
+Keep the jagged, asymmetric vertical dark Fenda tear on the upper-right wall around x1300,y225, with no constructed frame. It is an organic wound in stone/reality: no circular portal, no ellipse, no gateway arch, no glowing ring, no spiral or machinery. Its core remains dark; the runtime adds active magic.
+All new theme details must be BACK-WALL material, shallow niches, wall reliefs, hanging flat banners or changes of lighting. Do not introduce any freestanding furniture, rocks, tombs, rubble piles, statues, crates, weapons, braziers, columns, lava pools, pits or barriers on the lower floor, staircase or gallery walkway. The runtime will place real interactive objects. Keep the playable floor readable with restrained texture and no cloud/fog hiding its borders. No characters, monsters, portraits, text, letters, numbers, readable runes, logo, interface, screenshot frame or watermarks. Full finished background at the reference aspect ratio, approximately1586x992.
+THEME: PEACEFUL SANCTUARY HUB. A restored ancient elven refuge in warm pale slate, muted sage/petroleum blue, soft silver ornament and gentle amber light. Preserve the same hall and all its walkable geometry. The existing left shrine niche becomes a calm blank carved tree/leaf memorial relief behind the same fixed altar ledge. Existing wall banners become repaired dusty teal fabric with modest geometric leaf embroidery, no words. A few small carved stone leaves and very shallow moss along non-walkable back-wall seams suggest care and renewal, but NO vegetation, vases or objects on the open floor. Keep the upper-right organic fissure in the same place but narrow, dormant and almost closed, a dark hairline wound with a faint desaturated silver edge; not a portal door. Clean readable floor, no hostile corruption, no monsters, no NPCs; they will be placed by the game. Serene hand-painted lighting and a safe rest-place mood, keeping the same visual universe.
+```
+
+#### hero-campaign-male
+
+PNG escolhido: `exec-95d9d3a5-f928-477d-bcce-9c4043a78a31.png`.
+
+```text
+Create a finished ORIGINAL GAME SPRITE ATLAS, not an illustration board. Use the supplied original hero sprite sheet as the exact clothing, anatomy, palette and rendering reference. Remove every weapon from the character in every frame. This is a modular UNARMED animation body for attaching six different weapons later in game code.
+OUTPUT: TRUE transparent background, portrait4:5 canvas, EXACTLY4equal columns by5equal rows =20 SQUARE invisible cells. Approx1280x1600 if available. Uniform camera and anatomical scale in every cell. Every complete figure remains inside its own cell with generous transparent padding (at least8% sides,10%top/bottom). No text, labels, grids, arrows, extra figures or scene. Transparent pixels outside the figures, no baked shadow ellipses or checkerboard.
+STYLE/DESIGN: original adult elf, silver hair, long pointed ears, pale ash skin, sharp mature face, blackened asymmetrical plate shoulder armor, engraved silver bracers and greaves, dark petrol-blue fitted tunic and torn cape, small restrained cyan details. Strong dark ink contours, rich hand-painted cel shading, same illustrated2D game style as reference; NOT3D rendering, not pixel art, not chibi, not a child, not green tunic. Same face, hair, ear length, proportions, armor pieces, cape length and boot design through all20frames. Face and body look to screen-RIGHT in a consistent three-quarter frontal view. Do not turn the character around or mirror the costume halfway through the cycle.
+ABSOLUTELY NO SWORD, BLADE, DAGGER, STAFF, BOW, SHIELD, SCABBARD OR HELD OBJECT anywhere. No weapon strapped on the back, no sword hilt, no blade-shaped magic, no slash trail, particles or spell effect. Both hands visible and EMPTY, naturally curled fingers with a plausible grip opening for a future weapon added by the renderer. The figure must still read as an experienced armored warrior. Do not let the input reference's sword survive in any frame.
+EXACT FRAME LAYOUT in reading order:
+ROW1, cells0..3: first HALF of an eight-frame RUN CYCLE.0right-leg forward contact with rear foot back;1down/recoil with forward knee flexed under body;2passing with rear knee swinging through;3up/push-off with brief airborne phase. Natural shoulder/hip counter-rotation and arm swing, no costume changes.
+ROW2, cells4..7: SECOND HALF of that same RUN CYCLE, opposite legs.4left-leg forward contact;5down/recoil on left leg;6opposite passing;7up/push-off. It must alternate the two legs, not repeat the same four drawings. Keep the torso root horizontally registered within each cell, with only modest natural vertical run motion; cape follows and never extends into other cells.
+ROW3, cells8..11:8standing ready idle with hands empty near the waist;9braced guard with both empty forearms raised at chest height;10hurt recoil with torso leaning back;11low forward dash to the right, cape flowing behind.
+ROW4, cells12..15: four phases of ONE MELEE ATTACK using an empty dominant hand where a separate weapon can be attached.12anticipation, dominant fist raised near/above rear shoulder;13diagonal strike toward the right, dominant arm extending;14follow-through with body weight forward and hand reaching right;15recovery, empty hand returning toward waist. Make the attack phases visibly different while preserving anatomy and camera. Do not paint an invisible-weapon outline, slash arc or effect.
+ROW5, cells16..19:16jump impulse/crouched launch;17airborne apex with legs tucked moderately;18descent with one leg preparing to land;19soft landing crouch. Anatomical size remains unchanged; crouched poses are naturally lower, never enlarged to fill the cell.
+Use a coherent animation cycle with stable head size and root placement, not twenty unrelated character illustrations.
+GENDER/IDENTITY: the same masculine Eclipse adult elf as the original gameplay sprites, with short swept-back silver hair, broad angular brow and athletic adult proportions. Keep his original silhouette and armor. References with weapons specify style only; every output hand is empty.
+```
+
+#### hero-campaign-female
+
+PNG escolhido: `exec-49fdab15-692a-4b19-a705-7e46442f7a16.png`.
+
+```text
+Create a finished ORIGINAL GAME SPRITE ATLAS, not an illustration board. Use the supplied original hero sprite sheet as the exact clothing, anatomy, palette and rendering reference. Remove every weapon from the character in every frame. This is a modular UNARMED animation body for attaching six different weapons later in game code.
+OUTPUT: TRUE transparent background, portrait4:5 canvas, EXACTLY4equal columns by5equal rows =20 SQUARE invisible cells. Approx1280x1600 if available. Uniform camera and anatomical scale in every cell. Every complete figure remains inside its own cell with generous transparent padding (at least8% sides,10%top/bottom). No text, labels, grids, arrows, extra figures or scene. Transparent pixels outside the figures, no baked shadow ellipses or checkerboard.
+STYLE/DESIGN: original adult elf, silver hair, long pointed ears, pale ash skin, sharp mature face, blackened asymmetrical plate shoulder armor, engraved silver bracers and greaves, dark petrol-blue fitted tunic and torn cape, small restrained cyan details. Strong dark ink contours, rich hand-painted cel shading, same illustrated2D game style as reference; NOT3D rendering, not pixel art, not chibi, not a child, not green tunic. Same face, hair, ear length, proportions, armor pieces, cape length and boot design through all20frames. Face and body look to screen-RIGHT in a consistent three-quarter frontal view. Do not turn the character around or mirror the costume halfway through the cycle.
+ABSOLUTELY NO SWORD, BLADE, DAGGER, STAFF, BOW, SHIELD, SCABBARD OR HELD OBJECT anywhere. No weapon strapped on the back, no sword hilt, no blade-shaped magic, no slash trail, particles or spell effect. Both hands visible and EMPTY, naturally curled fingers with a plausible grip opening for a future weapon added by the renderer. The figure must still read as an experienced armored warrior. Do not let the input reference's sword survive in any frame.
+EXACT FRAME LAYOUT in reading order:
+ROW1, cells0..3: first HALF of an eight-frame RUN CYCLE.0right-leg forward contact with rear foot back;1down/recoil with forward knee flexed under body;2passing with rear knee swinging through;3up/push-off with brief airborne phase. Natural shoulder/hip counter-rotation and arm swing, no costume changes.
+ROW2, cells4..7: SECOND HALF of that same RUN CYCLE, opposite legs.4left-leg forward contact;5down/recoil on left leg;6opposite passing;7up/push-off. It must alternate the two legs, not repeat the same four drawings. Keep the torso root horizontally registered within each cell, with only modest natural vertical run motion; cape follows and never extends into other cells.
+ROW3, cells8..11:8standing ready idle with hands empty near the waist;9braced guard with both empty forearms raised at chest height;10hurt recoil with torso leaning back;11low forward dash to the right, cape flowing behind.
+ROW4, cells12..15: four phases of ONE MELEE ATTACK using an empty dominant hand where a separate weapon can be attached.12anticipation, dominant fist raised near/above rear shoulder;13diagonal strike toward the right, dominant arm extending;14follow-through with body weight forward and hand reaching right;15recovery, empty hand returning toward waist. Make the attack phases visibly different while preserving anatomy and camera. Do not paint an invisible-weapon outline, slash arc or effect.
+ROW5, cells16..19:16jump impulse/crouched launch;17airborne apex with legs tucked moderately;18descent with one leg preparing to land;19soft landing crouch. Anatomical size remains unchanged; crouched poses are naturally lower, never enlarged to fill the cell.
+Use a coherent animation cycle with stable head size and root placement, not twenty unrelated character illustrations.
+GENDER/IDENTITY: an adult FEMALE Eclipse elf, based on the silver-haired woman at the LEFT of the attached female concept reference. Preserve her mature sharp elven face, pointed ears and practical full armor. Distinct medium-long silver hair gathered into a high ponytail with loose swept strands; the ponytail and cape follow movement coherently. Athletic female anatomy with slightly narrower shoulders than the masculine reference, fully covered chest/legs and the same practical armor language. Do not merely scale the male smaller, do not sexualize or change into a different costume. Match the gameplay sprite sheet's detail level and three-quarter right-facing camera. Use only the silver/petroleum/cyan palette; ignore the red and violet concept variants. References with weapons specify style only; all output hands empty.
+```
+
+
+#### boss-campaign — criação
+
+PNG inicial: `exec-ee5e0ba4-6f79-4144-ba0c-1315e14ae763.png`. Este resultado foi substituído pela correção de margens abaixo.
+
+```text
+Create a finished ORIGINAL transparent game sprite sheet containing FOUR DISTINCT DARK FANTASY BOSSES, matching the hand-inked painted cel-shaded 2D style of the supplied original enemy atlas. The supplied atlas is STYLE/CAMERA reference only: do not duplicate its four characters, weapons or costume designs. These are four new original major enemies for an elven fantasy action game.
+FORMAT: square canvas, STRICT invisible4columns×4rows =16equal square cells, reading order. Each row is one boss in4poses. Each complete figure, weapon, cape and ornament remains fully within its cell with at least8%transparent margin. Never overlap neighboring cells. TRUE alpha-transparent background, no checkerboard texture, no paper, no scene, no opaque colored backdrop, no large shadow oval. No typography, labels, grid lines, UI or watermarks.
+CAMERA: consistent three-quarter frontal view, facing screen RIGHT, same anatomical size across all4poses of each boss. Keep the support/root centered horizontally and near88%cell height; the same head/crown/shoulder proportions throughout each row. Bosses may have different anatomy across rows. Rich detailed contour ink, faceted painted shading, worn stone/metal/cloth, mature dark fantasy. Not3D, not pixel art, not chibi, not primitive boxes/capsules.
+COLUMNS FOR EVERY ROW:
+0idle: poised threatening full-body standing stance.
+1windup: unmistakable anticipation, weapon/arms raised, clear opening before the attack.
+2strike: committed attack or casting extension toward screen right, a distinct follow-through with readable torso and legs.
+3hurt: recoil with body leaning back or one knee flexing; same character and costume, no blood.
+Do not paint large attack arcs, lightning, flames, spell explosions, projectiles or particle clouds; the runtime creates those. Small intrinsic emissive details in eyes/armor are okay. Ensure each row is an animation set of the same design, not4variations of the character.
+
+ROW0 — FORGE_KEEPER / FERRADOR DO SOL PARTIDO:
+A colossal ancient elven master-smith, thick powerful adult proportions and visible pointed ears, ash-gray weathered face, short iron-gray beard. Broad layered armor forged from black obsidian plates and hammered dark iron, narrow bronze/copper joints, a heavy torn leather forging apron. A broken sun medallion on the chest is an original abstract split-disc engraving, no text. He carries one enormous angular smith's HAMMER with dark stone head, bronze bands, long iron handle and a very restrained ember seam. Both hands control the hammer consistently. Idle holds it low beside the body; windup raises it above the shoulder; strike drives it down-forward toward the right; hurt recoils while keeping the hammer. His body should occupy only about60–65%cell height so the raised hammer always fits. No molten lava puddle or fire plume.
+
+ROW1 — VEIL_WEAVER / TECELÃ DO VÉU:
+A tall spectral ADULT FEMALE elven funerary weaver, narrow elegant yet unnerving silhouette, pale silver-blue skin, elongated pointed ears and a calm severe adult face visible beneath a layered translucent dark blue veil. Fully clothed in a long, frayed midnight-blue robe with silver ceremonial lamellae, bone-white thread bobbins and knotted cords integrated into her belt/shoulders. Long slender EMPTY hands with just a few short fine silver threads stretched between the fingers; no floating frame, enormous web or background veil. Feet or pointed robe hem clearly define a stable ground root. Idle gathers her hands; windup lifts both forearms and draws the short threads taut; strike extends the leading arm strongly right; hurt folds back. Her female silhouette and veil must be clearly different from the armored masculine bosses, without sexualization.
+
+ROW2 — RIFT_SOVEREIGN / O NOME VAZIO:
+An unnaturally tall FACELESS ELVEN KING whose face is a deep black empty oval within a rigid angular dark crown. No visible eyes, mouth or ordinary skull face. The crown has a split central point and asymmetrical worn pale-gold prongs. Long black-plum royal robes over narrow obsidian ceremonial plate, layered torn mantle, and ROOT-LIKE memory cords wrapped around the lower robe and forearms. The cords are part of his costume, contained inside the sprite; no ground roots extending outside the cell. Hands appear as dark clawlike ceremonial gauntlets, no conventional sword. Idle upright and regal; windup draws one hand to the empty chest and raises the other; strike reaches strongly right with long gloved fingers; hurt bends and clutches the void. Intrinsic violet seams are tiny and muted. The main impression is a crowned absence, not a generic hooded mage or sci-fi alien.
+
+ROW3 — ARCHITECT / O ARQUITETO DA AUSÊNCIA:
+A colossal ancient WISE ELVEN STATUE animated into a solemn ritual combatant. Heavy carved gray-lilac stone body with a sculpted mature bearded face, long pointed stone ears, deep engraved angular robes and draped monumental stone cloth, some small worn fractures. The statue has two clear violet eyes and fine original geometric inlays. Distinct from the smith: broad dignified statue silhouette with long carved robe and bare stone hands, no forging armor/apron. Carries a ceremonial RUNIC MEASURING INSTRUMENT, an ancient oversized caliper/compass with two curved engraved stone/bronze arms and a central violet inset; it is an original fantasy surveying tool, not a staff or futuristic gadget. Idle holds the closed instrument low; windup lifts it open before his chest/shoulder; strike extends it right in a decisive geometric gesture; hurt recoils with it close to the body. Preserve the same instrument design in all4poses. NO huge magic circle, no ring around the statue, no floating diagrams or text.
+
+All16figures are fully visible and cleanly separated. Keep feet/root and zoom consistent in each row, including naturally shorter recoils. Original characters, no commercial game characters or logos. Deliver the usable atlas itself.
+```
+
+#### boss-campaign — correção selecionada
+
+PNG escolhido: `exec-198ce899-1a2d-499c-89cf-20b059d11f0e.png`.
+
+```text
+Precise sprite-sheet EDIT of the supplied4×4original boss atlas. Preserve ALL FOUR ORIGINAL CHARACTER DESIGNS, every costume/material/palette/face/weapon, the four poses per row, the illustrated ink/cel-shaded style and the transparent background. Do not redesign, swap, add or remove any boss.
+The only required correction is SPRITE PACKING SAFETY. Keep exactly4equal columns by4equal rows on the same square canvas. Every complete character AND its weapon/ornament must be contained within its own invisible cell with at least12%transparent padding on ALL FOUR SIDES. Scale down figures as necessary to fit; apply one consistent scale to all4poses in each row, preserving anatomical size through that row. Center their support roots horizontally; set standing foot/robe support baseline around84%of cell height, NOT at the cell edge. Leave generous clear transparent gutters between rows and columns. No invisible remnants/ghost copies in another cell.
+Specific defects to correct: the crowned faceless king at row3,column1 currently reaches through the top of its cell; give the entire crown clear top padding. The statue-architect at row4,column3 has a long compass/caliper instrument crossing the RIGHT cell boundary; make the COMPLETE instrument fit with generous right padding, and remove its stray tip from row4,column4. The smith's raised hammer and every robe/cape must also fit comfortably. Prefer a smaller complete figure to any clipped detail.
+Row1 remains the obsidian master-smith with hammer; row2 the pale female veil-weaver with fine short threads; row3 the empty-faced crowned king; row4 the wise bearded stone architect with measuring instrument. Columns remain idle,windup,strike,hurt. Do not add any animation trail, shadow disk, floor, background, text, labels or grid. TRUE transparent pixels outside the16clean complete sprites. Deliver the corrected usable atlas.
+```

@@ -1,12 +1,15 @@
-# Piloto 2D 0.5.0-2d — contratos de integração
+# Campanha 2D 1.0.0-campaign — contratos de integração
 
-Implementação em JavaScript com Canvas 2D. Esta rodada contém duas salas de uma mesma incursão, um herói Eclipse masculino, seis ondas e **32 inimigos**: 4/6/7 no Santuário das Marés Rúnicas e 4/5/6 na Galeria dos Nomes Perdidos. Há quatro escolhas de bênção em um conjunto de seis, ataque direcionável, raio encadeado, coberturas destrutíveis, braseiro suspenso e duas missões ligadas à memória do Vigia Naev. A gravação permanece opcional. A expansão não é apresentada como um bioma novo ou campanha completa de 20 horas. Saves 2D v1/v2 são migrados; o salvamento 3D não é migrado.
+Campanha com começo, progressão e encerramento: **quatro biomas, onze salas principais, 33 ondas e 167 adversários**. A Oficina do Arquiteto é um desvio opcional de uma onda e três adversários; com ele, a incursão soma **170 adversários**. As duas salas do piloto são a abertura da campanha. Seis classes, dois gêneros, três paletas, 24 bênçãos, melhorias permanentes e amuletos compõem as opções de progressão. A simulação é JavaScript puro; apresentação, áudio, gravação e perfil permanecem em módulos separados.
+
+A conclusão implementada não comprova vinte horas de duração. As salas compartilham a mesma topologia de piso/escada/galeria, mas variam objetos, encontros, tarefas e perigos. Esta documentação descreve o comportamento do motor; não substitui a validação manual de navegador, controle físico, áudio ou desempenho.
 
 ## Arquivos e distribuição
 
 | Origem | Responsabilidade |
 | --- | --- |
-| `engine.mjs`, `tests/engine.test.mjs`, `tests/mission.test.mjs`, `tests/expansion.test.mjs` | Simulação, combate, geometria, objetos, salas, missões e snapshots |
+| `engine.mjs`, `campaign.mjs`, testes de motor/missão/expansão/campanha | Simulação, combate, geometria, objetos, salas, missões e snapshots |
+| `profile.mjs`, `campaign-ui.mjs` | Perfil permanente, transações e interface do Santuário; externos ao motor |
 | `input.mjs` | Teclado, mouse, controle e navegação de menus |
 | `audio.mjs`, `tests/audio.test.mjs` | Música/SFX procedurais, volumes, retomada e captura da mistura |
 | `index.html`, `style.css` | Menu, HUD, pausa, controles, áudio, bênção e resultado |
@@ -43,56 +46,93 @@ O polígono da escada é `[(1075,725),(1225,725),(1387.5,575),(1237.5,575)]`. Pa
 
 `WORLD.obstacles=[]` não significa ausência de obstáculos: os objetos visíveis e dinâmicos estão em `state.props`. Não acrescentar colisões independentes no renderer.
 
-## Motor e estado
+## Catálogo, motor e estado
 
-Exports: `WORLD`, `ROOMS`, `MISSION`, `LIGHTNING`, `STEERING`, `getRoomDefinition`, `getMissionView`, `BLESSINGS`, `Dungeon`, `floorAt`, `groundHeightAt`, `segmentCylinderHit` e `validateSnapshot`.
+`campaign.mjs` exporta arrays profundamente congelados `CLASSES`, `PALETTES`, `AMULETS`, `UPGRADES`, `BIOMES`, `BOSSES`, `ROOMS` e `JOURNAL`; os objetos `MISSION` e `CAMPAIGN`; e os helpers `getClassDefinition(id)` / `getPaletteDefinition(id)`. `CAMPAIGN.ending` é o texto canônico do desfecho. O catálogo não consulta nem modifica armazenamento.
 
-Construção: `new Dungeon({seed=1,saved=null})`.
+O motor reexporta os catálogos e preserva `WORLD`, `LIGHTNING`, `STEERING`, `BLESSINGS`, `Dungeon`, `floorAt`, `groundHeightAt`, `segmentCylinderHit`, `validateSnapshot`, `getRoomDefinition`, `getMissionView`; acrescenta `getMissionTargets`.
 
-Métodos públicos: `start()`, `pause()`, `resume()`, `tick(dt,input)`, `chooseBlessing(id)`, `restart()`, `serialize()`, `drainEvents()`.
+Construção:
 
-`getRoomDefinition(state)` devolve metadados congelados da sala atual: `index,id,name,roomName,enemyCounts,waves,mission,props,lore`. `name` e `roomName` são aliases. `WORLD.enemyCounts` continua descrevendo a primeira sala; para a sala atual, usar a definição retornada.
+```js
+new Dungeon({
+  seed: 1, saved: null,
+  classId: 'warrior', gender: 'male', paletteId: 'eclipse',
+  corruption: 0, upgrades: {}, amulets: [], runId: 'id-unico-da-incursao'
+});
+```
 
-`state` contém:
+Um `saved` válido tem precedência sobre a configuração nova. IDs/configurações inválidas de uma partida nova recebem padrões seguros; configurações inconsistentes em um save são rejeitadas. A integração deve gerar `runId` único para cada incursão, pois o perfil usa esse campo para impedir crédito repetido. Sem ID fornecido, o motor usa um ID determinístico derivado da semente para testes. `restart({runId})` aceita novo ID; sem ele, acrescenta `:retry` ao anterior.
 
-- `status`: `ready`, `playing`, `paused`, `blessing`, `won` ou `dead`.
-- `time,roomIndex,roomName,roomKills,wave,kills,totalEnemies,waveEnemyTotal,waveKills,waveCleared,portalActive`.
-- `player,enemies,projectiles,effects,props,blessingChoices,blessings,message`.
-- `mission:{echoRecovered:boolean,sealRestored:boolean}`, reiniciada ao entrar na segunda sala.
-- `legacyCompleted:boolean`, reservado à preservação de um save antigo que já terminou a única sala disponível naquela versão.
+Métodos públicos: `start()`, `pause()`, `resume()`, `tick(dt,input)`, `chooseBlessing(id)`, `restart(options?)`, `serialize()`, `drainEvents()`. O motor nunca concede Essência diretamente ao perfil permanente.
 
-`roomIndex` usa 0/1; `wave` usa 1/2/3 dentro da sala. `roomKills` é local, `kills` é global e `totalEnemies=32`. A primeira sala soma 17; a segunda, 15.
+Campos de `state`:
 
-`player` conserva os campos de posição, recursos, colisão e animação. O renderer usa `facing,anim,animTime,attackTimer,attackElapsed,attackDuration,attackKind,attackFacing,dashTimer,hurtTimer,shadow,shadowEssence,cooldowns`. A expansão acrescenta `dashOrigin` e `cooldowns.lightning`. `attackKind` aceita `''|sword|special|lightning`; especial e raio usam `anim='cast'`.
+- Estado: `status=ready|playing|paused|blessing|won|dead`, `time`, `message`.
+- Identidade: `runId,classId,gender,paletteId,corruption,upgrades,amulets`.
+- Percurso: `roomIndex,roomName,roomKills,wave,kills,totalEnemies,waveEnemyTotal,waveKills,waveCleared,portalActive`.
+- Entidades: `player,enemies,projectiles,effects,props,hazards`.
+- Progressão: `blessingChoices,blessings,essenceEarned,journalIds,clearedRooms`.
+- Missão local: `mission:{echoRecovered,sealRestored,activated:Array<string>,runeIndex:0..3}`.
+- Desvio: `architectVisited,architectArtifact,optionalKills,returnRoom:null|{roomIndex,mission,props}`.
+- Conclusão: `campaignComplete:boolean,ending:null|{id,title,text,epilogue},legacyCompleted:boolean`.
 
-Inimigos usam `type=sentinel|archer|brute|warden` e os estados anteriores. Seus atributos base continuam iguais; a escala de HP por onda continua `1 + (wave-1)*0.06` em cada sala. A navegação usa a escada e desvia de coberturas sólidas, sem criar deslocamento instantâneo através delas.
+`roomIndex=0..10` descreve salas principais e `11` a Oficina. `clearedRooms` é um prefixo ordenado das salas principais atravessadas, sem o desvio 11; o perfil pode registrar a Oficina ao observar `architectArtifact`. `kills` é global, `roomKills` local, e `optionalKills` registra os três adversários opcionais. `totalEnemies` começa em 167 e passa a 170 ao entrar na Oficina. Só a passagem final da sala 10 produz `won`, `campaignComplete=true` e `ending`. O perfil deve conceder conclusão e desbloqueio de Corrupção somente para essa campanha terminada.
 
-`tick()` só avança em `playing` e subdivide o tempo em passos de no máximo 1/120 s. Não depende de DOM, Canvas, armazenamento, rede, áudio ou relógio externo. Uma transição de sala encerra os subpassos restantes daquele comando para não carregar o mesmo movimento/ataque para a entrada seguinte.
+`getRoomDefinition(state)` devolve a definição congelada: `index,id,name,roomName,biomeIndex,enemyCounts,waves,mission,props,hazards,lore,echoText,sealText,journalId`, mais `bossId`, `optional` ou `final` quando aplicáveis. `name`/`roomName` são aliases. `WORLD.enemyCounts` continua sendo a primeira sala; usar a definição da sala para HUD e contagens atuais.
 
-## Direcionamento e raio
+`tick()` só avança em `playing`, limita cada chamada a 0,25 s e subdivide em passos de até 1/120 s. Não há temporizadores externos. Uma transição encerra os subpassos restantes do comando atual, evitando levar o mesmo input à sala seguinte. Pausa conserva ações, perigos e recursos sem avançá-los.
 
-O movimento atualiza `player.facing` também durante ataques. Uma mira com `pointerActive=true` tem precedência; a integração só deve ativá-la quando há intenção real de mirar. O golpe ainda não liberado gira suavemente, até 18 rad/s. Após a liberação, `attackFacing` e o projétil permanecem fixos; o próximo golpe do combo aceita a nova direção.
+## Classes, aparência e progressão permanente
 
-O dash continua com velocidade 1000, duração 0,14 s e invulnerabilidade inicial de 0,18 s. O movimento pode curvar sua direção até 5 rad/s, limitado a um cone de ±45° em torno de `dashOrigin`; isso não amplia sua duração ou distância percorrida. A colisão lateral permite deslizar ao redor de peças circulares.
+| Classe / arma | Vida base / velocidade | Especial E/Y | Secundária R/RT |
+| --- | --- | --- | --- |
+| `warrior` / espada | 125 / ×1 | Onda larga que atravessa inimigos | Raio que encadeia um segundo alvo |
+| `tank` / martelo | 165 / ×0,90 | Impacto circular e atordoamento | Explosão frontal e proteção de 1,2 s |
+| `ranger` / arco | 105 / ×1,12 | Leque de cinco flechas | Flecha pesada perfurante |
+| `mage` / cajado | 95 / ×1 | Oito orbes em todas as direções | Lança de geada que desacelera |
+| `warlock` / grimório | 115 / ×1 | Onda espiritual com drenagem | Vínculo encadeado e sangramento |
+| `demon` / garras | 110 / ×1,15 | Explosão circular com queimadura | Projétil de fogo que explode |
 
-| Parâmetro do raio | Valor |
-| --- | --- |
-| Input | `lightningPressed` — integração R/RT |
-| Custo | 24 de energia |
-| Recarga | 1,6 s |
-| Dano inicial | 34, com o multiplicador normal da Sombra quando ativa |
-| Velocidade / duração máxima | 1100 / 0,85 s |
-| Raio horizontal / tolerância vertical | 12 / 16 |
-| Encadeamento | Um inimigo adicional, a até 140 unidades e diferença de altura até 76 |
-| Dano encadeado | 65% do dano do raio: 22,1 sem Sombra |
+Os básicos de Guerreiro/Guardião/Herdeiro usam corpo a corpo e ondas com elementos distintos; Arqueiro/Mago/Bruxo lançam flechas ou orbes. O terceiro disparo do combo das classes à distância atravessa inimigos. As janelas de ataque continuam 0,32/0,36/0,45 s, com liberação em 0,09/0,11/0,15 s. Especiais custam 35 de energia e recarregam em 3,2 s. Secundárias custam 24 e recarregam em 1,6 s; a Égide usa 2,4 s. Bênçãos podem alterar custo/recarga. Descrições e valores canônicos estão em `CLASSES`.
 
-O raio termina no primeiro inimigo ou objeto atingido. Só encadeia a partir de um inimigo e exige linha livre até o alvo seguinte. Coberturas, âncoras, portões e terreno bloqueiam a passagem. Não consome novamente o mesmo alvo nem encadeia indefinidamente.
+`gender=male|female`; `paletteId=eclipse|lunar|astral`. Aparência não muda atributos. `player.classId` e `player.weapon` repetem a identidade necessária à renderização. A integração escolhe a arte pela identidade, sem reconstruir a classe a partir da cor.
 
-Projéteis usam `type=wave|bolt|lightning` e `owner=player|enemy`; carregam `x,y,z,vx,vy,vz,ttl,damage,radius,heightRadius,hitIds,barrierIds,special,combo,sourceId`. O raio acrescenta `chainRemaining` e `chainRange`. A onda herda os IDs já atingidos pelo corte. `barrierIds` retém as coberturas atingidas por esse mesmo impacto para impedir que a onda atravesse imediatamente a peça que o próprio corte acabou de destruir.
+Melhorias externas entram como `upgrades:{vitality,power,flasks,slots}`: Vitalidade até 5 (+10 HP/nível), Força até 5 (+6% dano/nível), Frascos até 2 (+1/nível), Laços até 2 (+1 slot/nível, sobre um slot inicial). `UPGRADES` declara `maxLevel,baseCost,costStep`; o perfil compra e valida os custos.
+
+Amuletos: `ember_heart` +15 HP; `wind_knot` +6% movimento; `runic_lens` +10% dano de poderes; `iron_memory` −8% dano recebido; `deep_vessel` +20 energia; `oath_fragment` +15% geração de Fúria. `unlockRoom` determina o desbloqueio permanente; o motor recebe apenas os equipados, limitados aos slots.
+
+Essência de incursão aumenta a cada morte: inimigo comum `4 + 2*biomeIndex`, chefe `60 + 20*biomeIndex`, mais 100 no encerramento. O perfil credita `essenceEarned` ao liquidar morte, abandono ou vitória uma única vez por `runId`. Pausar, salvar e continuar não concede Essência adicional.
+
+## Movimento, Sombra, Fúria e projéteis
+
+O movimento atualiza `player.facing` durante ataques. Mira com `pointerActive=true` tem precedência; a integração só a ativa com intenção real de mirar. O golpe ainda não liberado gira até 18 rad/s. Após a liberação, `attackFacing` e projétil mantêm a direção. O próximo golpe aceita nova mira.
+
+Dash: velocidade 1000, duração 0,14 s, invulnerabilidade inicial 0,18 s; curva até 5 rad/s limitada a ±45° de `dashOrigin`, sem prolongar duração. Velocidade base de caminhada 265, multiplicada pela classe, amuletos e bônus. Pulo duplo, buffer de 0,14 s e coyote de 0,11 s continuam; cobertura sólida suporta pouso no topo e sua quebra provoca queda normal.
+
+Sombra Guia: `shadow` e `shadowEssence/maxShadowEssence`. Ativa, consome 16 essência/s, cura 2 HP/s, multiplica dano por 1,25 e recebido por 0,82. Recolhida, regenera 6 essência/s; cada eliminação dá 9. Capacidade base 100. Ao zerar, recolhe automaticamente e emite `shadow_empty`. Pausa e telas de bênção não regeneram recursos.
+
+Fúria: `player.fury/maxFury=100`, `furyTimer`, input `ultimatePressed` (T/R3). Carrega com dano direto, eliminações, dano recebido e aparadas. Ao atingir 100, a ativação consome a carga, dura 6 s, aumenta dano em 45% e reduz dano recebido em 30%; não gera carga enquanto ativa. `fury_flow` aumenta geração em 35% e duração em 2 s. `wardTimer` é a proteção temporária da Égide do Guardião e reduz dano recebido pela metade durante 1,2 s.
+
+Projéteis: `type=wave|bolt|lightning|arrow|orb`, `owner=player|enemy`; todos usam `id,x,y,z,vx,vy,vz,ttl,damage,radius,heightRadius,hitIds,barrierIds,special,combo,sourceId`. Os do jogador acrescentam `classId,element,color,piercing,drain,burn,bleed,slow,explosiveRadius,ricochetRemaining`. Elementos: `cyan,gold,nature,astral,frost,shadow,fire`. Status são durações em segundos. `attackKind=''|sword|special|lightning` permanece para compatibilidade da animação; básicos à distância também usam a janela `sword`, com arma identificada separadamente.
+
+O raio do Guerreiro usa os valores de `LIGHTNING`: dano 34, velocidade 1100, duração 0,85 s, raio 12, tolerância vertical 16, um salto adicional a até 140, causando 65% do dano. `chainRemaining/chainRange` também são usados pelo vínculo do Bruxo. O salto exige linha livre e nunca repete `hitIds`. `chain_master` acrescenta um salto; nas secundárias sem cadeia, aumenta dano em 20%.
+
+A onda herda os IDs atingidos pelo corte. `barrierIds` retém coberturas do impacto, impedindo que a onda atravesse a peça que o mesmo corte acabou de quebrar. Contatos são varridos e ordenados. Explosão também usa a oclusão anterior à quebra. Dano de área exige alcance, altura e linha livre; efeitos visuais não causam dano novamente.
+
+## Bênçãos
+
+Há 24 bênçãos únicas e 22 escolhas na rota principal: uma após a primeira e a segunda onda de cada sala. Cada oferta contém três opções ainda não obtidas; na última, restam exatamente três. A Oficina não concede escolha adicional. Ganhar uma bênção cura 12 HP e restaura 30 de energia, além do efeito da própria escolha, respeitando máximos.
+
+As seis anteriores permanecem: `cyan_surge,fleetfoot,vigor,lifesteal,shadow_well,keen_edge`. Novas: `explosive_dash,ricochet,parry_lightning,shadow_bleed,double_cast,fury_flow,arcane_reach,shield_echo,frost_bite,ember_edge,resilience,deep_reserve,potion_master,blood_rush,quicksilver,chain_master,executioner,last_stand`. Nomes e números exibidos devem vir de `BLESSINGS`.
+
+Os efeitos incluem explosão no fim do dash, ricochete real com colisão, raio em aparada perfeita, dano periódico de Sombra/Brasa, segundo especial a 45% da força, desaceleração, recursos e modificadores condicionais. Bênçãos não são apenas flags visuais. Sangramento causa 6/s; queimadura 4/s. Nenhum atordoamento pode substituir o estado de um inimigo já morto.
 
 ## Objetos, queda e cobertura
 
 Formato de cada objeto: `{id,key,type,x,y,z,radius,height,hp,maxHp,state,timer}`. `id` é numérico e globalmente único. `key` é estável por sala; `z` é a base no piso. Estados: `intact|falling|broken|open`.
+
+A tabela abaixo conserva o arranjo das duas primeiras salas. Os arranjos das demais salas estão em `ROOMS[index].props` e usam os mesmos tipos e regras.
 
 | Key / tipo | Posição | Raio / altura | Vida | Salas |
 | --- | --- | --- | --- | --- |
@@ -103,7 +143,7 @@ Formato de cada objeto: `{id,key,type,x,y,z,radius,height,hp,maxHp,state,timer}`
 | `ward_east` / `ward` | `(1660,950,0)` | 28 / 88 | 70 | Segunda |
 | `gallery_gate` / `gate` | `(1510,565,137.5)` | 30 / 130 | 1, não atacável | Segunda |
 
-Pilares e âncoras intactos bloqueiam corpos e ataques de ambos os lados. Inimigos podem danificar pilares e o tensor do braseiro; somente ataques com `owner='player'` danificam âncoras de história. O portão abre quando ambas as âncoras estão `broken`, passando a `state='open',hp=0`.
+Pilares e âncoras intactos bloqueiam corpos e ataques de ambos os lados. Inimigos podem danificar pilares e o tensor do braseiro; somente ataques com `owner='player'` danificam âncoras de história. Em missões de âncoras, o portão abre quando elas estão `broken`, passando a `state='open',hp=0`; a sala da Chave Solar exige recolher a chave.
 
 O braseiro não bloqueia corpos. O envelope atacável inclui corrente/tensor desde a base; o renderer mostra um elo frágil perto de 35 unidades de altura para corresponder à espada/onda. Campos adicionais: `dropHeight=185,fallDuration=0.8,damageRadius=120,damageEnemy=70,damagePlayer=24`.
 
@@ -111,24 +151,46 @@ Quando HP chega a zero, o braseiro passa a `falling` com `timer=0.8`. O renderer
 
 Contatos varridos são ordenados por distância. Um projétil que destrói cobertura termina no impacto. O corpo a corpo usa a oclusão anterior à quebra da peça, impedindo dano através dela no mesmo golpe. Dano de efeitos visuais nunca deve ser reaplicado pelo renderer.
 
-## Salas, missões e memória
+## Biomas, salas, missões e desfecho
 
-| Sala | Missão / sequência |
-| --- | --- |
-| 0 — Santuário das Marés Rúnicas | Primeira onda revela Eco; três ondas + Eco liberam restauração do Selo; a Fenda leva à sala 1 |
-| 1 — Galeria dos Nomes Perdidos | Quebrar duas âncoras abre o portão e libera o Nome; Nome + três ondas permitem restaurar o Selo; a Fenda final conclui a incursão |
+| Índices | Bioma / salas | Tarefas |
+| --- | --- | --- |
+| 0–1 | Santuário das Marés Rúnicas / Galeria dos Nomes Perdidos | Eco após primeira onda; duas âncoras; Nome de Naev; Selos |
+| 2–4 | Forjas de Obsidiana: Cisterna das Brasas, Coro das Cinzas, Bigorna do Sol Partido | Duas válvulas; romper prisão e libertar Ilyra; chave após combate |
+| 5–7 | Cripta dos Ecos: Limiar dos Ecos, Jardim Sem Voz, Observatório do Véu | Runas Lua→Maré→Nome; resgatar Oren; duas âncoras |
+| 8–10 | Trono da Fenda: Ponte dos Juramentos, Coração das Memórias, Trono do Nome Vazio | Dois nós; sequência de runas; primeira memória de Eiran após o combate final |
+| 11 opcional | Oficina do Arquiteto | Enfrentar o Arquiteto, recolher artefato e retornar |
 
-A primeira sala mantém 4/6/7 inimigos, começo imediato e as duas escolhas de bênção. A segunda usa 4/5/6, também com duas escolhas. As seis bênçãos são únicas por incursão: no quarto oferecimento ainda restam três opções. Os bônus anteriores das escolhas permanecem.
+A sala 0 conserva ondas 4/6/7; sala 1 conserva 4/5/6. As demais principais usam 4/5/6, e a Oficina usa uma onda de três. A primeira onda começa na entrada. Entre ondas há somente a escolha de bênção; não há interlúdio de regeneração. A travessia principal preserva recursos e bônus e concede uma vez 20% da vida máxima, 25 energia, 20 essência da Sombra e um frasco, limitados aos máximos. `room_enter.recovery` informa ganhos reais. O desvio opcional e seu retorno não concedem essa recuperação.
 
-A travessia preserva atributos, recursos e bênçãos, acrescentando uma recuperação única: **20% da vida máxima, 25 de energia, 20 de essência e um frasco**, respeitando cada máximo. Reinicia posição, ações, velocidades verticais e recargas; recolhe a Sombra e reinicia a missão local. A primeira onda da segunda sala começa imediatamente. `room_enter.recovery` informa os ganhos reais após os limites.
+Missão local: `kind=echo|wards|valves|rescue|key|runes|final|artifact`.
 
-Alvos da primeira sala: Eco `(350,750,0)`, Selo `(1493.75,562.5,137.5)`, Fenda `WORLD.portal`. Na segunda, o Eco se chama **Nome Perdido** e fica em `(1770,565,137.5)`; Selo e Fenda mantêm as posições. O Nome fica disponível assim que ambas as âncoras forem destruídas, inclusive durante a primeira onda. Não condicionar sua aparição apenas a `wave>=2`.
+- `echo`: Eco disponível após primeira onda; Eco + ondas completas permitem Selo.
+- `wards`: destruir as duas âncoras abre o portão; escutar o Nome e vencer ondas permitem Selo.
+- `valves`: F em dois mecanismos distintos interrompe perigos fixos da sala e recupera memória. A ordem é livre.
+- `rescue`: destruir a prisão com ataques libera F para escutar a memória.
+- `key`: a chave só fica disponível após as ondas; recolhê-la abre o portão.
+- `runes`: F na sequência Lua→Maré→Nome. Escolher uma runa futura fora de ordem reinicia a sequência, sem tirar vida. O progresso persiste.
+- `final`: depois do último chefe, escutar a Primeira Memória e restaurar o Selo libera a Fenda do encerramento.
+- `artifact`: depois da onda opcional, recolher a última obra abre diretamente a Fenda de retorno.
 
-F / direcional para cima interage a distância horizontal `<=70` e diferença de altura `<=35`, somente em `playing`. Eco/Nome e Selo não concedem recursos. A Fenda ativa exige distância horizontal `<35` e diferença de altura `<30`; F não aumenta esse alcance.
+Interação por F/direcional para cima exige distância horizontal ≤70, diferença de altura ≤35 e `playing`. Cada interação completa acontece uma vez. A travessia da Fenda principal exige distância <35 e altura <30. A Fenda roxa do oeste fica disponível após restaurar o Selo de uma das duas primeiras salas. Usa F, é opcional e só pode ser visitada uma vez. O retorno restaura exatamente a sala concluída, seus objetos e sua missão; não reinicia adversários nem repete bênçãos/recuperação.
 
-`getMissionView(state)` é puro e retorna `{title,roomTitle,objective,progress,step,target,canInteract,optional,secondary,extraObjectives}`. `progress` é `0/2..2/2` na primeira sala e `0/4..4/4` na segunda. `step` aceita `combat|wards|echo|seal|portal|complete`. `target` é uma cópia ou `null`; no passo `wards`, aponta à âncora intacta mais próxima e `canInteract=false`, pois exige ataque. `secondary` mostra `Âncoras x/2`; `extraObjectives` contém registros `{id,text,current,total,complete}` para âncoras e ondas.
+Artefato: +30% movimento, +80% duração/alcance dos projéteis, +40 HP máximo e redução de 40% **somente contra ataques do Nome Vazio**, o chefe final. A origem `bossId='rift_sovereign'` acompanha os projéteis/marcas, inclusive após a morte do chefe. Não reduz perigos ambientais ou ataques dos outros chefes. Obter novamente é impossível e os bônus não se acumulam em reload.
 
-Cânone: a Fenda devora os nomes que ligam memória e corpo; as âncoras impedem que a lembrança retorne. O juramento da primeira sala pertence ao Vigia **Naev**, cujo nome só é revelado na segunda. A fala de recuperação é: “Naev. Esse era meu nome. Enquanto alguém o guardar, a Fenda não terá levado tudo.” O Diário pode derivar seus desbloqueios dos flags locais e `roomIndex`; o motor não acrescenta um inventário de diário.
+`getMissionView(state)` retorna `{title,roomTitle,biomeTitle,objective,progress,step,target,canInteract,optional,secondary,extraObjectives}`. `step` inclui `combat,wards,echo,seal,portal,complete,valves,runes,rescue,key,artifact,side_portal`. Ao se aproximar da Fenda roxa ativa, `target` muda para ela e `canInteract=true`, permitindo mostrar F no HUD. `extraObjectives` usa `{id,text,current,total,complete}`.
+
+`getMissionTargets(state)` retorna cópias de todos os marcadores: `{id,name,x,y,z,action,type,active,complete,interactable,order?}`. Tipos: `echo,ward,valve,rune,rescue,key,artifact,seal,portal,side_portal`. Runas têm ordem 1/2/3. O renderer deve respeitar esses campos em vez de inferir disponibilidade pelo número da onda. Âncoras exigem ataque, não F. O catálogo fornece todas as posições e nomes.
+
+Cânone: Naev guarda o juramento; Ilyra devolve a voz ao fogo; Oren planta nomes; o Nome Vazio lembra que foi Eiran. O Arquiteto reconhece que sua medida de ausência estava errada. `journalIds` desbloqueia os fragmentos de `JOURNAL` ao recuperar memórias; `clearedRooms` marca travessias. O desfecho devolve os nomes ao mundo e encerra a história. Corrupção é uma possibilidade de novas incursões, não uma condição para ver o final.
+
+## Chefes, corrupção e perigos
+
+Todos os chefes conservam `type='warden'` para compatibilidade de renderização e têm `bossId`, `phase=1|2` e `patternIndex`. IDs: `runic_guardian,forge_keeper,veil_weaver,rift_sovereign,architect`. Passar de metade da vida inicia a segunda fase com aviso visual. Guardião usa cortes/leques; Ferrador marca quedas no chão; Tecelã usa leques cruzados e círculos de silêncio; Nome Vazio combina anéis, marcas e leques; Arquiteto alterna anéis e marcas. A segunda fase amplia padrões ou acelera recuperação.
+
+HP de inimigos: `round(baseHP * (1 + (wave-1)*0.06) * (1 + biomeIndex*0.12) * (1 + corruption*0.13))`. HP base especial dos chefes: 330/430/490/620/410 respectivamente. Corrupção 0..5 também aumenta dano em `+6%*nível`, movimento em `+2,5%*nível`, reduz o tempo de aviso em `2,5%*nível` e, a partir de 3, acrescenta dois projéteis aos anéis. Um novo inimigo nunca nasce dentro de objeto sólido: o motor procura deterministicamente um ponto próximo livre.
+
+`state.hazards`: `{id,key,type:'floor'|'boss',x,y,z,radius,color,state:'idle'|'warning'|'active',timer,period,windup,activeDuration,damage,enemyDamage,sourceId,oneShot,triggered,bossId?}`. `radius` é o alcance real. `warning` conta regressivamente a partir de `windup`; ao entrar em `active`, o dano é aplicado uma única vez em ambos os lados, se altura ≤65. `triggered=true` indica que esse pulso já aconteceu. Um perigo fixo volta a `idle`; marca `oneShot` desaparece. `type='boss'` não significa imunidade dos inimigos ao impacto. A pausa congela o ciclo; o save conserva sua fase. As válvulas concluídas desativam os perigos fixos da respectiva sala.
 
 ## Input
 
@@ -138,37 +200,27 @@ Input por frame:
 
 - `moveX,moveY`: eixos de movimento.
 - `aimX,aimY,pointerActive`: mira mundial, com intenção gerida pelo controlador.
-- `attackPressed,attackHeld,jumpPressed,dashPressed,blockHeld,specialPressed,lightningPressed,healPressed,shadowPressed,interactPressed`.
+- `attackPressed,attackHeld,jumpPressed,dashPressed,blockHeld,specialPressed,lightningPressed,healPressed,shadowPressed,interactPressed,ultimatePressed`.
 
-R/RT lança o raio; J/clique/X mantém espada; E/Y mantém onda; RB mantém cura; LT/LB permanece defesa. O motor não conhece dispositivos. `read()` limpa transições; perda de foco, ocultação e painéis limpam entradas retidas. Superfícies visíveis com `data-input-surface` recebem navegação e bloqueiam ações de combate.
+R/RT usa a secundária da classe; T/R3 ativa Fúria; J/clique/X mantém espada; E/Y mantém onda; RB mantém cura; LT/LB permanece defesa. O motor não conhece dispositivos. `read()` limpa transições; perda de foco, ocultação e painéis limpam entradas retidas. Superfícies visíveis com `data-input-surface` recebem navegação e bloqueiam ações de combate.
 
 ## Eventos e salvamento
 
-`drainEvents()` devolve e esvazia eventos com `type,x,y,z` e campos adicionais. Eventos anteriores continuam disponíveis: `start,wave_start,attack,sword_hit,wave,special,jump,land,dash,block,parry,guard_break,hurt,enemy_hurt,enemy_death,telegraph,bolt,heal,shadow,shadow_empty,blessing,blessing_chosen,portal_open,victory,death,denied,save_invalid,mission_update,echo_recovered,seal_restored`.
+`drainEvents()` devolve e esvazia dados `{type,x,y,z,...}` sem referências ao estado. Eventos de combate anteriores continuam. `room_enter` traz `roomIndex,roomName,text,recovery`. A integração limpa entradas/câmera/animação e persiste o estado após a transição. `wave_start` pode ocorrer antes de `room_enter`.
 
-Novos contratos:
+Eventos de campanha: `mechanism_activated`, `rune_activated`, `rune_reset`, `echo_recovered`, `seal_restored`, `mission_update`, `artifact_obtained`, `fury`, `hazard_warning`, `hazard_impact`, `ricochet`. Falas/avisos contêm `text`; hazards contêm `radius,duration,color` quando aplicável. `echo_recovered` inclui `journalId`; `enemy_death` inclui `bossId` e `essenceEarned`; `victory` inclui `ending,essenceEarned,kills`. `lightning`/`special` incluem `classId,ability` para apresentação. `mission_update` serve ao objetivo; recuperação de memória e Selo têm prioridade para legenda.
 
-| Evento | Campos adicionais relevantes |
-| --- | --- |
-| `room_enter` | `roomIndex,roomName,text,recovery:{hp,energy,shadowEssence,potions}` |
-| `lightning` | `facing,damage,radius` |
-| `lightning_chain` | `from:{x,y,z},to:{x,y,z},enemyId,damage` |
-| `prop_hit` | `propId,propType,damage,kind,owner` |
-| `prop_fall` | `propId,propType,radius,duration,text` |
-| `prop_break` | `propId,propType`; no impacto de queda, também `radius,impact:true` |
-| `gate_open` | `propId,text` |
+Efeitos novos de área: `earth_shatter,infernal_burst,shield_burst,dash_blast,fury`. O renderer pode usar `radius,facing,color,ttl,maxTtl`, sem causar dano. Encadeamentos permanecem `lightning_chain` com origem XYZ e `to:{x,y,z}` já na altura do torso. Os eventos `prop_hit,prop_fall,prop_break,gate_open` permanecem compatíveis; queda e impacto usam a física documentada acima.
 
-O arco também existe em `state.effects`: `{type:'lightning_chain',x,y,z,to,ttl:0.18,maxTtl:0.18,radius:0,facing,color,id}`. Origem e destino já estão à altura do torso; projetar por `y-z` sem acrescentar outra altura. A integração pode desenhá-lo sem manter uma segunda lista de eventos. O motor produz `fall_impact` como efeito de raio visual 120.
+`serialize()` gera **v4**: estado, semente, RNG e próximo ID. Validação cobre configuração, recursos máximos derivados, contagens locais/globais, bênçãos, IDs únicos, ações, inimigos, projéteis, geometria dos objetos, perigos, ordem de objetivos, portões, desvio/retorno e encerramento. Dados inválidos retornam partida pronta com `restored=false,loadError`; não são executados nem interpretados como código.
 
-`room_enter` permite reiniciar câmera, animator e inputs, salvar e exibir lore. `mission_update` pode atualizar objetivos/toast; `echo_recovered` e `seal_restored` têm prioridade para a legenda da fala. O motor não transmite dados nem executa captura.
+As regras originais v1/v2/v3 são aplicadas **antes** de qualquer migração. v1/v2 escala XYZ uma vez por 1,25, preservando velocidades, recursos e ações; v3 já usa a geometria atual. Novos campos recebem padrões compatíveis de Guerreiro masculino Eclipse, sem melhorias/amuletos. HP, frascos, energia, Sombra, inimigos, bênçãos, escolhas, IDs e RNG existentes são conservados. Um save do piloto que já estava `won` passa a `paused`, com `legacyCompleted=true`, recursos e portal abertos conservados: Continuar permite seguir à campanha ampliada. Não ganha vitória/corrupção de campanha. Ao continuar a rota ou concluir o final real, o flag legado é limpo.
 
-`serialize()` produz snapshot **v3** com estado, semente, RNG e próximo ID. A validação conserva IDs, ações, projéteis, obstáculos, queda pendente, missões e progresso global/local. Inconsistências de gate/âncoras, HP, contagens, timers ou IDs são rejeitadas.
-
-A validação original **v1/v2** roda antes da migração. As posições XYZ de atores, alvos de ataques, projéteis, efeitos e `lastSafe` são multiplicadas uma vez por 1,25. Velocidades, HP, energia, frascos, essência, inimigos vivos, temporizadores, bênçãos, escolhas e RNG não reiniciam. O cabeçalho recebe v3 e novos objetos/campos. Uma cobertura nova que sobreponha um ator antigo nasce quebrada, preservando a posição em vez de aprisioná-lo. Um portal antigo aberto mantém as flags concluídas. Um antigo save já `won` permanece terminal, marcado `legacyCompleted`; isso não simula a conclusão da sala nova.
-
-Saves em combate restauram em pausa; escolhas de bênção mantêm seu painel. Snapshots inválidos retornam uma partida pronta com `restored=false` e `loadError`. A integração mantém `andarilho_fenda_2d_v1` como chave do navegador para encontrar os arquivos anteriores; o motor não faz armazenamento.
+Saves ativos retomam em pausa; tela de escolha conserva escolhas; morte e vitória v4 permanecem terminais. Snapshot v4 não é escalado novamente. A integração mantém a chave antiga `andarilho_fenda_2d_v1` para localizar os saves. O perfil permanente é separado e usa transações idempotentes por `runId`; nenhum save/cache de jogador deve integrar o pacote publicado.
 
 ## Arte e renderização
+
+Os atlas abaixo são o suporte legado de animação. A integração pode escolher arte específica por gênero, bioma e `bossId`, mantendo os mesmos pés, direção e estados de combate. Arma e poder vêm de `classId/weapon`; trocar a imagem não altera colisão ou dano.
 
 | Asset | Dimensões | Organização |
 | --- | --- | --- |
@@ -211,6 +263,8 @@ Abrir o painel do gravador pausa o combate. O jogador escolhe a captura e o micr
 
 ## Validação e fonte de verdade
 
-O gate do motor tem 54 testes Node: 22 de combate/geometria, 12 de missão/migração e 20 de expansão. Inclui fixture real do motor v0.4, obstáculos, queda, direcionamento, raio, navegação e conclusão das duas salas. Os gates de integração, animação, entrada, renderer, áudio e gravador são contabilizados na validação agregada. O build versiona as referências locais com uma identificação de conteúdo. A validação visual da publicação e seus limites são registrados separadamente em [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md).
+O gate do motor tem **69 testes Node**: 22 combate/geometria, 12 missão/migração, 20 expansão e 15 campanha. Os testes percorrem as onze salas e a Oficina em Corrupção 0 e 5 com fixtures de encontro que usam a rotina de morte/recompensa; isso verifica o grafo e a integridade, não substitui uma partida humana. Outros casos exercitam ataques reais por input das seis classes, bênçãos, perigos bilaterais, snapshots em mecanismos/runas/Oficina, escolha sem repetição, fases e padrões de chefes, spawn livre e dados corrompidos.
 
-Alterações de geometria devem começar em `WORLD` e ser refletidas nesta documentação e na composição da sala. Alterações de APIs devem manter consumidores, testes e este contrato consistentes.
+Há fixtures do motor publicado v0.4 e três snapshots reais v3 produzidos pelo motor da v0.5 (`tests/fixtures/pilot-v3-saves.json`, com commit e SHA-256 de origem). Testes do perfil/UI/entrada/renderer/áudio/gravador são contabilizados pela integração separadamente. Validação manual e seus limites ficam em [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md); esta etapa do motor não afirma que a campanha inteira já foi jogada no navegador.
+
+Geometria muda primeiro em `WORLD`, depois na composição visual. Conteúdo de sala/classe/missão vem de `campaign.mjs`; progressão e dano vêm de `engine.mjs`. Alterar uma API exige manter consumidores, testes e este contrato consistentes.

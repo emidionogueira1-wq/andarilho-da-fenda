@@ -1,61 +1,123 @@
-# Andarilho da Fenda — memória e identidade
+# Andarilho da Fenda — os nomes que voltaram
 
-Direção narrativa do protótipo 2D. Revisão de 29/11/2026, para a expansão 0.5.0.
+**Edição narrativa e interface: `1.0.0-campaign`.** Este documento acompanha os dados de `web2d/campaign.mjs`, a apresentação de `web2d/campaign-ui.mjs` e as missões executadas pelo motor. A campanha tem onze salas principais, organizadas em quatro biomas, e uma oficina opcional. O identificador de versão não representa uma duração comprovada de vinte horas.
 
-## Premissa que já entra na partida
+## Premissa
 
-A Fenda apaga os nomes que ligam a memória ao corpo. As ruínas conservam juramentos, inscrições e fragmentos de pessoas que perderam essa ligação. O Andarilho consegue transportar uma lembrança pela ruptura e devolvê-la à pedra de um Selo.
+A Fenda apaga os nomes que ligam a memória ao corpo. Os edifícios permanecem, mas as pessoas esquecem por quem voltariam para casa. Nas ruínas, juramentos, canções e inscrições sobreviveram de maneiras incompletas.
 
-O primeiro personagem encontrado é o Vigia do Santuário. Ele não oferece uma lista abstrata de tarefas: seu juramento precisa atravessar a sala para abrir o caminho até a lembrança que lhe foi arrancada. O nome **Naev** só é revelado na segunda área.
+O Andarilho consegue ouvir essas lembranças e transportá-las até um Selo. O jogador começa com uma tarefa pequena e concreta: escutar um vigia sem nome e preservar sua promessa. O que parecia uma passagem abandonada leva a um sistema inteiro de aprisionamento, criado por pessoas que confundiram o controle da memória com a proteção contra a perda.
 
-## Percurso implementado
+As seis classes representam formas de enfrentar a mesma travessia. Gênero e paleta não mudam a história, a identidade das pessoas resgatadas ou o encerramento. A narrativa não depende de uma aparência específica do protagonista.
 
-| Lugar | Ação do jogador | Descoberta |
+## Prólogo apresentado antes da primeira incursão
+
+O prólogo tem três telas curtas, com avanço manual, texto legível e opção de pular. Ele pode ser revisto no Santuário. Não revela o nome do Vigia antes da Galeria.
+
+### I — Quando os nomes se apagaram
+
+**A lembrança que resistiu:**
+
+> A Fenda não tomou primeiro as muralhas. Tomou os nomes. As casas ficaram de pé, mas ninguém sabia por quem voltar.
+
+### II — Um juramento entre as pedras
+
+**O Vigia:**
+
+> No Santuário, alguém continuou a guardar a passagem. Esqueceu o rosto, a casa e a própria voz. Só a promessa permaneceu.
+
+### III — Leve uma lembrança consigo
+
+**A travessia:**
+
+> Você consegue ouvir o que ficou. Atravesse as ruínas, liberte suas vozes e devolva cada lembrança a um Selo. A primeira espera junto à parede oeste.
+
+O texto permanece até o jogador avançar. Pular não impede a entrada na campanha nem a leitura posterior das memórias encontradas.
+
+## O percurso principal
+
+A coluna de ações descreve as tarefas próprias de cada sala. O combate continua sendo condição para concluir a passagem; o Selo e a Fenda fazem a ligação com a sala seguinte. Os textos de missão, interações e diário têm como fonte o catálogo do motor.
+
+| Bioma e sala | Ação que torna a lembrança jogável | Descoberta narrativa |
 | --- | --- | --- |
-| Santuário das Marés Rúnicas | Vencer a primeira onda e escutar o Eco no oeste | O Vigia perdeu o próprio nome, mas conservou seu juramento |
-| Selo da Galeria | Vencer as três ondas e levar o juramento ao Selo | A pedra reconhece a promessa e a Fenda permite atravessar |
-| Galeria dos Nomes Perdidos | Romper duas âncoras que prendem o portão | Alguém construiu mecanismos para impedir que os nomes fossem lembrados |
-| Memória aprisionada | Atravessar a galeria e escutar o Nome | O Vigia se chamava Naev |
-| Segundo Selo | Vencer a resistência da sala e devolver o nome à pedra | A memória fica preservada; a travessia curta termina |
+| **I · Santuário das Marés Rúnicas** — Santuário | Escutar o Eco no oeste depois de abrir a primeira etapa do combate; levar o juramento ao Selo | O Vigia perdeu o próprio nome, mas manteve sua promessa |
+| **I** — Galeria dos Nomes Perdidos | Destruir as duas âncoras, abrir a passagem e recuperar a memória; enfrentar o Guardião Rúnico Corrompido | O Vigia se chamava **Naev**. As correntes impediam que alguém o recordasse |
+| **II · Forjas do Sol Partido** — Cisterna das Brasas | Girar duas válvulas entre os perigos da forja | Os nomes roubados alimentam as chamas. O fogo pode voltar a servir às pessoas |
+| **II** — Coro das Cinzas | Romper a prisão e libertar a memória de Ilyra | **Ilyra** preservava canções usadas para temperar o metal; sua voz foi transformada em combustível |
+| **II** — Bigorna do Sol Partido | Vencer o Ferrador, recuperar a Chave Solar e abrir a passagem | O Ferrador chamou de ordem o silêncio que impôs. A chave conserva o calor das mãos que a criaram |
+| **III · Cripta das Vozes** — Limiar dos Ecos | Ativar as runas na ordem **Lua → Maré → Nome** | A sequência reúne ver, voltar e permanecer. Recordar tem uma ordem que a pedra ainda conhece |
+| **III** — Jardim Sem Voz | Romper a prisão de Oren e libertar sua memória | **Oren** plantava uma pedra para cada nome devolvido. A própria lápide havia ficado vazia |
+| **III** — Observatório do Véu | Destruir as âncoras e vencer a Tecelã do Véu | Apagar os mortos não trouxe paz aos vivos. As vozes precisavam de alguém que as carregasse |
+| **IV · Trono da Fenda** — Ponte dos Juramentos | Desatar os dois nós que sustentam a corrente inversa | Os juramentos esquecidos viraram correntes; lembrados, podem conduzir de volta |
+| **IV** — Coração das Memórias | Reunir novamente Lua, Maré e Nome | Naev, Ilyra e Oren deixam de ser ecos isolados. A lembrança agora pode ser compartilhada |
+| **IV** — Trono do Nome Vazio | Vencer o último guardião, escutar a primeira memória e concluir o último Selo | **O Nome Vazio era Eiran.** Ele apagou a própria identidade para não sentir a perda, depois passou a devorar as demais |
 
-As falas são exibidas como legendas em português e podem ser relidas no **Diário da Fenda**, acessível pela pausa. O diário só revela os fragmentos encontrados naquela incursão. A expansão não inclui dublagem dessas falas.
+### Os quatro guardiões
 
-## Falas canônicas
+O **Guardião Rúnico Corrompido** protege a primeira prisão. O **Ferrador do Sol Partido** transformou vozes em recurso. A **Tecelã do Véu** confundiu esquecimento com cuidado. **O Nome Vazio** levou essa lógica ao extremo, acumulando outras memórias para evitar a sua.
 
-**Eco do Vigia, Santuário:**
+Os nomes e descrições de combate vêm de `BOSSES`. A interface possui um espaço próprio para nome, fase e vida do chefe; ela não determina suas transições nem seus ataques.
 
-> Guardei esta passagem até a Fenda apagar meu nome. Leve meu juramento ao selo; ainda resta uma lembrança além dele.
+## A oficina opcional
 
-**Primeiro Selo:**
+A **Oficina do Arquiteto** é um desvio com retorno à travessia principal. Seu personagem construiu as primeiras âncoras para conter a Fenda. Seu erro não foi a falta de intenção de proteger: foi tratar uma pessoa como a medida de sua ausência.
 
-> A pedra reconhece o juramento. Além da Fenda, as correntes de uma memória se agitam.
+Depois do confronto, ele admite:
 
-**Entrada da segunda área:**
+> A medida estava errada. Um nome lembrado ocupa mais espaço que a ausência. Leve esta última obra.
 
-> A Fenda devora os nomes que ligam a memória ao corpo. As âncoras desta galeria foram erguidas para impedir que alguém lembrasse.
+A visita pode conceder o Artefato do Arquiteto conforme as regras do motor. O mapa a apresenta como rota opcional, separada da contagem de onze salas principais. O encerramento da história não exige sua visita. A interface não cria uma segunda recompensa, um teleporte ou uma nova rota por conta própria.
 
-**Memória aprisionada:**
+## Encerramento canônico
 
-> Naev. Esse era meu nome. Enquanto alguém o guardar, a Fenda não terá levado tudo.
+O epílogo só deve ser apresentado quando o motor indicar a vitória final da campanha. Superar o primeiro bioma, entrar na oficina ou concluir uma onda não dispara esse encerramento.
 
-**Segundo Selo:**
+**Os nomes voltaram:**
 
-> O nome de Naev retorna à pedra. O Selo guarda a lembrança; a Fenda se abre.
+> A Fenda se fecha sem levar outra lembrança. Naev volta a vigiar a passagem. Ilyra acende um fogo que aquece; Oren planta um jardim onde cada pedra tem um nome. Eiran encontra, por fim, espaço para sua própria perda. O Andarilho parte levando o que escolheu guardar.
 
-## Magia e cenário
+**Depois da travessia:**
 
-A espada, a onda e o raio rúnico pertencem à mesma linguagem de magia: energia ciano ou azul-gelo com núcleo luminoso, bordas imperfeitas e dispersão. O raio é uma descarga concentrada com ramificação curta; a onda ocupa uma faixa mais larga. A Fenda é uma ruptura irregular, com uma escuridão interior e filamentos que se torcem nas bordas.
+> As cicatrizes da Fenda ainda podem ser revisitadas em Corrupção. Esta história chegou ao fim; os nomes permanecem.
 
-As coberturas são peças reais do cenário: interceptam golpes e projéteis, recebem dano e deixam destroços atravessáveis. A corrente frágil permite derrubar uma estrutura suspensa; o aviso da queda oferece tempo para sair de baixo. As âncoras da segunda sala tornam a história uma ação jogável: quebrá-las altera a passagem e libera uma lembrança.
+O encerramento pode mostrar o número de adversários vencidos, as regiões percorridas e as Essências que efetivamente retornaram ao Santuário. Os valores vêm do estado e do registro de conclusão fornecidos pelo jogo. O painel oferece créditos e retorno ao Santuário; uma nova incursão reabre o percurso, sem apagar as melhorias permanentes.
 
-## Continuidade a desenvolver
+## O Santuário entre incursões
 
-As próximas áreas devem responder a perguntas abertas pelo que o jogador já fez: quem ergueu as âncoras, por que o juramento resistiu ao apagamento e o que o Andarilho perde ao carregar nomes alheios. Esses pontos são direção de escrita, não conteúdo já disponível.
+O Santuário é a preparação da próxima travessia. Ele reúne seis classes, gênero masculino ou feminino, três paletas, quatro categorias de melhoria, três espaços possíveis de amuletos e os níveis de Corrupção.
 
-Uma área futura deve introduzir uma decisão ou mecanismo próprio, uma descoberta narrativa e uma mudança verificável no mundo. O aumento da duração será medido em testes do percurso, com exploração e combate, sem contar repetições obrigatórias como história nova.
+As classes são Guerreiro Rúnico, Guardião de Ferro, Arqueiro da Fenda, Mago Astral, Bruxo das Memórias e Herdeiro da Brasa. As descrições de classe, armas e poderes são lidas de `CLASSES`; a UI não mantém uma segunda tabela de balanceamento. Escolher uma classe fecha o seletor e devolve o jogador à preparação.
 
-A frase de abertura experimental **“Mavi vemi. Navo zavu.”**, traduzida no jogo como “Recorde suas origens. Escolha seu caminho.”, continua sendo apenas uma amostra de sonoridade original. Ela não representa uma língua completa, um dicionário ou um sistema de vozes. Qualquer expansão linguística deverá preservar a tradução, a pronúncia e o sentido entre falas; não é derivada de idiomas ficcionais de outras obras.
+A Forja mostra Vitalidade, Força Rúnica, Reserva de Frascos e Laços da Memória. Custos, níveis máximos e descrições são apresentados a partir de `UPGRADES`. O jogador começa com um espaço de amuleto e pode ampliar a capacidade até três. Os amuletos se revelam pelo progresso indicado em `AMULETS`; não há uma compra adicional inventada pela interface.
 
-## Limite desta entrega
+A Corrupção usa os níveis de zero a cinco. Somente os níveis autorizados pelo perfil ficam disponíveis. O primeiro encerramento é a condição de desbloqueio definida pelo jogo. O painel não promete multiplicadores de dano ou de recompensa que não estejam documentados pelo motor.
 
-São duas salas conectadas, quatro arquétipos de inimigos reutilizados em combinações diferentes e um arco narrativo curto. Não são quatro biomas completos nem uma campanha de vinte horas. Novas classes, novos personagens, animações direcionais, vozes e decisões persistentes precisam de etapas próprias de produção.
+### Partida salva e preparação
+
+Uma incursão salva conserva seu equipamento e suas regras. Alterar escolhas no Santuário prepara outra incursão. O botão **Continuar incursão** retoma a atual; **Entrar na Fenda**, quando existe uma partida salva, apresenta uma confirmação explícita antes de substituí-la.
+
+Crédito de Essências, validação de compras, limites de equipamentos, confirmação de desbloqueios e persistência pertencem ao perfil e ao motor. A UI recebe um modelo e devolve intenções por callbacks; ela não acessa `localStorage` ou modifica um `Dungeon` diretamente.
+
+## Mapa, diário e descoberta
+
+O mapa mostra os quatro biomas, as onze passagens principais e a Oficina do Arquiteto. Ele indica a posição atual e as passagens recordadas. Não oferece viagem rápida: os deslocamentos continuam acontecendo pelas Fendas dentro das salas.
+
+O diário usa o catálogo `JOURNAL` e a lista `profile.journalIds`. Uma lembrança não encontrada recebe um texto neutro e não revela o nome ou a fala que seria descoberta depois. Entradas recuperadas podem ser relidas integralmente durante a pausa ou no Santuário.
+
+A UI fecha cada superfície com `hidden` e `inert`. Os botões funcionam com mouse, Tab/Enter, direcional e confirmação do controle. Os menus têm retorno identificável para Escape/B. Não há transição narrativa por temporizador, e a preferência de movimento reduzido desativa as animações decorativas.
+
+## Direção visual e sonora
+
+A linguagem visual preserva a fantasia ilustrada aprovada: nanquim, petróleo, bronze, ciano, violeta e brasa. A Fenda é uma ruptura irregular, e as ondas da espada têm núcleo forte e bordas que se desfazem. As emendas de pedra, coberturas, correntes e selos dão função ao cenário.
+
+As bênçãos ampliadas continuam usando gravuras vetoriais originais. Título, descrição e números são recebidos do motor. Uma escolha representa um efeito real na incursão, não uma promessa escrita pela camada de apresentação.
+
+As falas desta campanha são legendadas em português. Música e efeitos são síntese procedural; não se deve apresentar esse sistema como dublagem natural. A frase experimental anterior “Mavi vemi. Navo zavu.” continua sendo uma amostra de sonoridade autoral, sem alegação de idioma completo e sem derivação de línguas ficcionais de outras obras.
+
+## Créditos e limites de produção
+
+A concepção e a direção são de **Emídio Nogueira**. Programação, interface, narrativa, arte, efeitos e integração foram desenvolvidos para o projeto com assistência de IA. Os créditos da campanha distinguem a contribuição humana, a geração de imagens e a síntese sonora.
+
+Esta primeira campanha possui um começo, desenvolvimento e encerramento definidos. As salas reutilizam a base de navegação, os sistemas de combate e arquétipos, variando objetivos, distribuição, perigos e encontros. A contagem de salas ou de inimigos não comprova duração. Vinte horas de jogo só poderão ser afirmadas depois de produção adicional, testes de percurso e medição com jogadores.
+
+A documentação descreve conteúdo e contratos. A confirmação de execução, salvamento e conclusão deve constar dos testes do motor e da revisão da versão publicada; não é substituída por este texto.

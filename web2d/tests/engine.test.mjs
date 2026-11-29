@@ -264,7 +264,8 @@ test('shadow has finite essence and healing consumes a potion only when useful',
   assert.equal(p.shadow, true);
   advance(d, .5);
   assert.equal(p.shadow, false);
-  assert.equal(p.shadowEssence, 0);
+  assert.ok(p.shadowEssence>0&&p.shadowEssence<1,'recolhida, a Sombra começa a regenerar');
+  assert.ok(p.hp>116.25,'a Sombra ativa cura 2 HP/s');
   assert.equal(d.drainEvents().filter(e => e.type === 'shadow_empty').length, 1);
 });
 
@@ -317,7 +318,7 @@ test('the sanctuary keeps its 17 foes and oath, then leads to the second room in
   walkTo(d, 1300, 445);
   assert.equal(d.state.status, 'playing');
   assert.equal(d.state.roomIndex, 1);
-  assert.equal(d.state.totalEnemies, 32);
+  assert.equal(d.state.totalEnemies, 167);
   assert.equal(d.state.wave, 1);
   assert.equal(d.state.enemies.length, 4);
   assert.equal(d.drainEvents().filter(e => e.type === 'victory').length, 0);

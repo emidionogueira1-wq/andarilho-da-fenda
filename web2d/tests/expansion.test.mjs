@@ -41,8 +41,8 @@ const valid=d=>assert.equal(validateSnapshot(d.serialize()).ok,true,validateSnap
 test('the enlarged room scales geometry and spawns while keeping actor sizes and walk speed',()=>{
   assert.equal(WORLD.width,2000);assert.equal(WORLD.height,1250);
   assert.deepEqual(WORLD.spawn,{x:712.5,y:1000,z:0});
-  assert.deepEqual(ROOMS.map(r=>r.enemyCounts),[[4,6,7],[4,5,6]]);
-  assert.equal(WORLD.totalEnemies,32);assert.equal(floorAt(1231.25,650),68.75);
+  assert.deepEqual(ROOMS.slice(0,2).map(r=>r.enemyCounts),[[4,6,7],[4,5,6]]);
+  assert.equal(WORLD.totalEnemies,167);assert.equal(floorAt(1231.25,650),68.75);
   const d=active(),p=d.state.player;
   assert.equal(p.radius,22);assert.equal(d.state.enemies[0].radius,22);
   assert.equal(d.state.enemies[0].x,365*1.25);assert.equal(d.state.enemies[0].y,640*1.25);
@@ -220,10 +220,11 @@ test('room transition preserves blessings, grants its documented capped recovery
   assert.equal(d.state.roomIndex,1);assert.equal(d.state.status,'playing');assert.equal(d.state.wave,1);
   assert.equal(d.state.enemies.length,4);assert.equal(d.state.kills,17);assert.equal(d.state.roomKills,0);
   assert.deepEqual(d.state.blessings,blessings);assert.equal(p.hp,60+p.maxHp*.2);
-  assert.equal(p.potions,2);assert.equal(p.shadowEssence,40);assert.equal(p.x,WORLD.spawn.x);
+  assert.equal(p.potions,2);assert.ok(Math.abs(p.shadowEssence-(40+6*STEP))<1e-8);assert.equal(p.x,WORLD.spawn.x);
   const entry=d.drainEvents().filter(e=>e.type==='room_enter');assert.equal(entry.length,1);
-  assert.deepEqual(entry[0].recovery,{hp:p.maxHp*.2,energy:25,shadowEssence:20,potions:1});
-  assert.deepEqual(d.state.mission,{echoRecovered:false,sealRestored:false});
+  assert.deepEqual({...entry[0].recovery,shadowEssence:20},{hp:p.maxHp*.2,energy:25,shadowEssence:20,potions:1});
+  assert.ok(Math.abs(entry[0].recovery.shadowEssence-20)<1e-8);
+  assert.deepEqual(d.state.mission,{echoRecovered:false,sealRestored:false,activated:[],runeIndex:0});
   const saved=d.serialize(),restored=new Dungeon({saved});restored.resume();tick(restored);
   assert.equal(restored.state.player.hp,p.hp);assert.equal(restored.drainEvents().some(e=>e.type==='room_enter'),false);valid(restored);
 });
@@ -246,7 +247,7 @@ test('only player attacks break story wards; their gate and memory enforce the c
   valid(d);
 });
 
-test('two complete rooms award four unique blessings, preserve three choices each time and end with 32 foes',()=>{
+test('the first two rooms preserve 32 foes and four choices before continuing into the Forjas',()=>{
   const d=secondRoom(),room=getRoomDefinition(d.state);
   breakWard(d,'ward_west');breakWard(d,'ward_east');interact(d,room.mission.targets.echo);
   for(const count of [4,5,6]){
@@ -263,9 +264,9 @@ test('two complete rooms award four unique blessings, preserve three choices eac
   assert.equal(d.state.blessings.length,4);assert.equal(new Set(d.state.blessings).size,4);
   assert.equal(getMissionView(d.state).step,'seal');assert.equal(d.state.portalActive,false);
   interact(d,room.mission.targets.seal);assert.equal(getMissionView(d.state).progress,'4/4');
-  interact(d,WORLD.portal);assert.equal(d.state.status,'won');valid(d);
-  assert.equal(d.drainEvents().filter(e=>e.type==='victory').length,1);
-  const frozen=d.serialize();advance(d,1,{attackHeld:true,lightningPressed:true});assert.deepEqual(d.serialize(),frozen);
+  interact(d,WORLD.portal);assert.equal(d.state.status,'playing');assert.equal(d.state.roomIndex,2);valid(d);
+  assert.equal(d.drainEvents().filter(e=>e.type==='victory').length,0);
+  d.pause();const frozen=d.serialize();advance(d,1,{attackHeld:true,lightningPressed:true});assert.deepEqual(d.serialize(),frozen);
   d.restart();assert.equal(d.state.roomIndex,0);assert.equal(d.state.kills,0);assert.equal(d.state.blessings.length,0);
   assert.equal(d.state.props.every(p=>p.state==='intact'),true);valid(d);
 });

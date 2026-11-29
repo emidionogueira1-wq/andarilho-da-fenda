@@ -6,11 +6,11 @@
 export const DEADZONE = 0.18;
 const KEY_ACTIONS = new Map([
   ['KeyJ','attack'],['Space','jump'],['ShiftLeft','dash'],['ShiftRight','dash'],
-  ['KeyE','special'],['KeyR','lightning'],['KeyQ','heal'],['KeyC','shadow'],['KeyF','interact'],
+  ['KeyE','special'],['KeyR','lightning'],['KeyT','ultimate'],['KeyQ','heal'],['KeyC','shadow'],['KeyF','interact'],
 ]);
 const EMPTY = Object.freeze({moveX:0,moveY:0,aimX:0,aimY:0,pointerActive:false,
   attackPressed:false,attackHeld:false,jumpPressed:false,dashPressed:false,
-  blockHeld:false,specialPressed:false,lightningPressed:false,healPressed:false,shadowPressed:false,interactPressed:false});
+  blockHeld:false,specialPressed:false,lightningPressed:false,ultimatePressed:false,healPressed:false,shadowPressed:false,interactPressed:false});
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 export function radialDeadzone(x=0,y=0,deadzone=DEADZONE) {
   const magnitude = Math.hypot(x,y);
@@ -74,7 +74,7 @@ export class InputController {
       return;
     }
     if(surface || editing(event.target))return;
-    const used=/^(Key[WASDJKCEQFR]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/.test(event.code);
+    const used=/^(Key[WASDJKCEQFRT]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/.test(event.code);
     if(!used)return;
     event.preventDefault(); this.lastDevice='keyboard';
     // J explicitly selects directional keyboard combat. An earlier mouse
@@ -138,7 +138,7 @@ export class InputController {
       this._navigateMenu(surface,down,move,pressed,now);
     }else{
       this.padMove=move;this.padAim=aim;
-      for(const [index,action] of [[0,'jump'],[1,'dash'],[2,'attack'],[3,'special'],[5,'heal'],[7,'lightning'],[12,'interact'],[13,'shadow']]){
+      for(const [index,action] of [[0,'jump'],[1,'dash'],[2,'attack'],[3,'special'],[5,'heal'],[7,'lightning'],[11,'ultimate'],[12,'interact'],[13,'shadow']]){
         if(pressed(index))this._queue(action);
       }
       if(pressed(9)){this.clear();this.onPause?.();}
@@ -218,7 +218,7 @@ export class InputController {
       attackPressed:this.edges.has('attack'),attackHeld:this.keys.has('KeyJ')||this.mouse.has(0)||(padActive&&!!this.padButtons[2]),
       jumpPressed:this.edges.has('jump'),dashPressed:this.edges.has('dash'),
       blockHeld:this.keys.has('KeyK')||this.mouse.has(2)||(padActive&&(!!this.padButtons[4]||!!this.padButtons[6])),
-      specialPressed:this.edges.has('special'),lightningPressed:this.edges.has('lightning'),healPressed:this.edges.has('heal'),
+      specialPressed:this.edges.has('special'),lightningPressed:this.edges.has('lightning'),ultimatePressed:this.edges.has('ultimate'),healPressed:this.edges.has('heal'),
       shadowPressed:this.edges.has('shadow'),interactPressed:this.edges.has('interact')};
     this.edges.clear();return result;
   }

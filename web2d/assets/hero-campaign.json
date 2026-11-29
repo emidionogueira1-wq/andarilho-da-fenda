@@ -1,0 +1,1096 @@
+{
+  "version": 1,
+  "columns": 4,
+  "rows": 5,
+  "referenceHeight": 232,
+  "targetHeight": 165,
+  "coordinates": "frame rect is in atlas pixels; anchorX,footY,bounds,handX,handY are local to the frame; portraitRect is in atlas pixels",
+  "rootPolicy": "Virtual support root; running airborne frames retain their lift. Jump roots follow pelvis/stance registration. Do not normalize each pose height.",
+  "handPolicy": "Approximate dominant hand centers identified from the rendered art; weapon rotations and grip offsets require runtime visual inspection.",
+  "atlases": {
+    "male": {
+      "file": "hero-campaign-male.webp",
+      "width": 1122,
+      "height": 1402,
+      "columns": 4,
+      "rows": 5,
+      "referenceHeight": 232,
+      "portraitRect": [
+        83,
+        582,
+        145,
+        175
+      ],
+      "portraitFrame": 8,
+      "frames": [
+        {
+          "index": 0,
+          "pose": "run_contact_right",
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "anchorX": 151,
+          "footY": 268,
+          "bounds": {
+            "x": 38,
+            "y": 59,
+            "width": 205,
+            "height": 208
+          },
+          "handX": 97,
+          "handY": 166,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 1,
+          "pose": "run_down_right",
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "anchorX": 151,
+          "footY": 268,
+          "bounds": {
+            "x": 37,
+            "y": 68,
+            "width": 169,
+            "height": 200
+          },
+          "handX": 121,
+          "handY": 185,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 2,
+          "pose": "run_pass_right",
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "anchorX": 151,
+          "footY": 268,
+          "bounds": {
+            "x": 17,
+            "y": 57,
+            "width": 186,
+            "height": 210
+          },
+          "handX": 111,
+          "handY": 169,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 3,
+          "pose": "run_up_right",
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "anchorX": 155,
+          "footY": 268,
+          "bounds": {
+            "x": 20,
+            "y": 49,
+            "width": 200,
+            "height": 215
+          },
+          "handX": 113,
+          "handY": 165,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 4,
+          "pose": "run_contact_left",
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "anchorX": 151,
+          "footY": 263,
+          "bounds": {
+            "x": 38,
+            "y": 54,
+            "width": 203,
+            "height": 209
+          },
+          "handX": 108,
+          "handY": 154,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 5,
+          "pose": "run_down_left",
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "anchorX": 153,
+          "footY": 263,
+          "bounds": {
+            "x": 44,
+            "y": 58,
+            "width": 176,
+            "height": 201
+          },
+          "handX": 120,
+          "handY": 172,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 6,
+          "pose": "run_pass_left",
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "anchorX": 155,
+          "footY": 263,
+          "bounds": {
+            "x": 30,
+            "y": 54,
+            "width": 190,
+            "height": 208
+          },
+          "handX": 127,
+          "handY": 165,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 7,
+          "pose": "run_up_left",
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "anchorX": 158,
+          "footY": 263,
+          "bounds": {
+            "x": 37,
+            "y": 40,
+            "width": 187,
+            "height": 218
+          },
+          "handX": 138,
+          "handY": 159,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 8,
+          "pose": "idle",
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "anchorX": 145,
+          "footY": 262,
+          "bounds": {
+            "x": 37,
+            "y": 29,
+            "width": 204,
+            "height": 233
+          },
+          "handX": 102,
+          "handY": 151,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 9,
+          "pose": "guard",
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "anchorX": 145,
+          "footY": 262,
+          "bounds": {
+            "x": 32,
+            "y": 32,
+            "width": 193,
+            "height": 230
+          },
+          "handX": 134,
+          "handY": 112,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 10,
+          "pose": "hurt",
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "anchorX": 147,
+          "footY": 262,
+          "bounds": {
+            "x": 31,
+            "y": 32,
+            "width": 190,
+            "height": 230
+          },
+          "handX": 105,
+          "handY": 151,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 11,
+          "pose": "dash",
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "anchorX": 154,
+          "footY": 266,
+          "bounds": {
+            "x": 14,
+            "y": 56,
+            "width": 233,
+            "height": 204
+          },
+          "handX": 100,
+          "handY": 148,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 12,
+          "pose": "attack_prepare",
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "anchorX": 145,
+          "footY": 253,
+          "bounds": {
+            "x": 41,
+            "y": 26,
+            "width": 200,
+            "height": 227
+          },
+          "handX": 86,
+          "handY": 43,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 13,
+          "pose": "attack_strike",
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "anchorX": 147,
+          "footY": 253,
+          "bounds": {
+            "x": 31,
+            "y": 30,
+            "width": 203,
+            "height": 223
+          },
+          "handX": 205,
+          "handY": 119,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 14,
+          "pose": "attack_follow",
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "anchorX": 153,
+          "footY": 253,
+          "bounds": {
+            "x": 7,
+            "y": 42,
+            "width": 239,
+            "height": 211
+          },
+          "handX": 238,
+          "handY": 101,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 15,
+          "pose": "attack_recover",
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "anchorX": 153,
+          "footY": 253,
+          "bounds": {
+            "x": 34,
+            "y": 29,
+            "width": 205,
+            "height": 224
+          },
+          "handX": 116,
+          "handY": 139,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 16,
+          "pose": "jump_impulse",
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "anchorX": 145,
+          "footY": 251,
+          "bounds": {
+            "x": 29,
+            "y": 81,
+            "width": 203,
+            "height": 170
+          },
+          "handX": 116,
+          "handY": 184,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 17,
+          "pose": "jump_apex",
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "anchorX": 146,
+          "footY": 229,
+          "bounds": {
+            "x": 17,
+            "y": 18,
+            "width": 204,
+            "height": 186
+          },
+          "handX": 122,
+          "handY": 112,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 18,
+          "pose": "jump_descent",
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "anchorX": 151,
+          "footY": 248,
+          "bounds": {
+            "x": 8,
+            "y": 35,
+            "width": 221,
+            "height": 206
+          },
+          "handX": 135,
+          "handY": 123,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 19,
+          "pose": "jump_land",
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "anchorX": 143,
+          "footY": 250,
+          "bounds": {
+            "x": 7,
+            "y": 70,
+            "width": 206,
+            "height": 180
+          },
+          "handX": 124,
+          "handY": 161,
+          "handApproximate": true,
+          "registration": "virtual"
+        }
+      ],
+      "sourcePng": "exec-95d9d3a5-f928-477d-bcce-9c4043a78a31.png",
+      "alphaPreserved": true,
+      "unarmed": true
+    },
+    "female": {
+      "file": "hero-campaign-female.webp",
+      "width": 1122,
+      "height": 1402,
+      "columns": 4,
+      "rows": 5,
+      "referenceHeight": 232,
+      "portraitRect": [
+        76,
+        573,
+        162,
+        182
+      ],
+      "portraitFrame": 8,
+      "frames": [
+        {
+          "index": 0,
+          "pose": "run_contact_right",
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "anchorX": 153,
+          "footY": 268,
+          "bounds": {
+            "x": 46,
+            "y": 32,
+            "width": 205,
+            "height": 236
+          },
+          "handX": 125,
+          "handY": 158,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 1,
+          "pose": "run_down_right",
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "anchorX": 153,
+          "footY": 268,
+          "bounds": {
+            "x": 40,
+            "y": 46,
+            "width": 191,
+            "height": 222
+          },
+          "handX": 126,
+          "handY": 170,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 2,
+          "pose": "run_pass_right",
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "anchorX": 151,
+          "footY": 268,
+          "bounds": {
+            "x": 35,
+            "y": 31,
+            "width": 183,
+            "height": 237
+          },
+          "handX": 116,
+          "handY": 163,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 3,
+          "pose": "run_up_right",
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "anchorX": 157,
+          "footY": 268,
+          "bounds": {
+            "x": 46,
+            "y": 31,
+            "width": 193,
+            "height": 225
+          },
+          "handX": 127,
+          "handY": 159,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 4,
+          "pose": "run_contact_left",
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "anchorX": 153,
+          "footY": 262,
+          "bounds": {
+            "x": 45,
+            "y": 28,
+            "width": 203,
+            "height": 232
+          },
+          "handX": 157,
+          "handY": 147,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 5,
+          "pose": "run_down_left",
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "anchorX": 155,
+          "footY": 262,
+          "bounds": {
+            "x": 51,
+            "y": 39,
+            "width": 166,
+            "height": 223
+          },
+          "handX": 157,
+          "handY": 154,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 6,
+          "pose": "run_pass_left",
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "anchorX": 151,
+          "footY": 262,
+          "bounds": {
+            "x": 35,
+            "y": 30,
+            "width": 167,
+            "height": 230
+          },
+          "handX": 164,
+          "handY": 139,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 7,
+          "pose": "run_up_left",
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "anchorX": 156,
+          "footY": 262,
+          "bounds": {
+            "x": 35,
+            "y": 24,
+            "width": 194,
+            "height": 232
+          },
+          "handX": 140,
+          "handY": 134,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 8,
+          "pose": "idle",
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "anchorX": 146,
+          "footY": 261,
+          "bounds": {
+            "x": 46,
+            "y": 16,
+            "width": 192,
+            "height": 245
+          },
+          "handX": 123,
+          "handY": 149,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 9,
+          "pose": "guard",
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "anchorX": 146,
+          "footY": 261,
+          "bounds": {
+            "x": 36,
+            "y": 21,
+            "width": 190,
+            "height": 240
+          },
+          "handX": 144,
+          "handY": 105,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 10,
+          "pose": "hurt",
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "anchorX": 145,
+          "footY": 260,
+          "bounds": {
+            "x": 23,
+            "y": 28,
+            "width": 194,
+            "height": 232
+          },
+          "handX": 109,
+          "handY": 137,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 11,
+          "pose": "dash",
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "anchorX": 154,
+          "footY": 262,
+          "bounds": {
+            "x": 26,
+            "y": 51,
+            "width": 219,
+            "height": 205
+          },
+          "handX": 113,
+          "handY": 151,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 12,
+          "pose": "attack_prepare",
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "anchorX": 145,
+          "footY": 262,
+          "bounds": {
+            "x": 33,
+            "y": 21,
+            "width": 212,
+            "height": 239
+          },
+          "handX": 94,
+          "handY": 40,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 13,
+          "pose": "attack_strike",
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "anchorX": 149,
+          "footY": 262,
+          "bounds": {
+            "x": 30,
+            "y": 22,
+            "width": 214,
+            "height": 238
+          },
+          "handX": 224,
+          "handY": 104,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 14,
+          "pose": "attack_follow",
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "anchorX": 153,
+          "footY": 262,
+          "bounds": {
+            "x": 31,
+            "y": 35,
+            "width": 231,
+            "height": 226
+          },
+          "handX": 252,
+          "handY": 107,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 15,
+          "pose": "attack_recover",
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "anchorX": 151,
+          "footY": 262,
+          "bounds": {
+            "x": 27,
+            "y": 20,
+            "width": 219,
+            "height": 242
+          },
+          "handX": 135,
+          "handY": 139,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 16,
+          "pose": "jump_impulse",
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "anchorX": 145,
+          "footY": 253,
+          "bounds": {
+            "x": 41,
+            "y": 76,
+            "width": 179,
+            "height": 177
+          },
+          "handX": 111,
+          "handY": 182,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 17,
+          "pose": "jump_apex",
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "anchorX": 147,
+          "footY": 233,
+          "bounds": {
+            "x": 35,
+            "y": 9,
+            "width": 186,
+            "height": 200
+          },
+          "handX": 122,
+          "handY": 108,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 18,
+          "pose": "jump_descent",
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "anchorX": 150,
+          "footY": 250,
+          "bounds": {
+            "x": 27,
+            "y": 33,
+            "width": 192,
+            "height": 212
+          },
+          "handX": 129,
+          "handY": 118,
+          "handApproximate": true,
+          "registration": "virtual"
+        },
+        {
+          "index": 19,
+          "pose": "jump_land",
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "anchorX": 143,
+          "footY": 254,
+          "bounds": {
+            "x": 23,
+            "y": 77,
+            "width": 199,
+            "height": 177
+          },
+          "handX": 112,
+          "handY": 172,
+          "handApproximate": true,
+          "registration": "virtual"
+        }
+      ],
+      "sourcePng": "exec-49fdab15-692a-4b19-a705-7e46442f7a16.png",
+      "alphaPreserved": true,
+      "unarmed": true
+    }
+  },
+  "clips": {
+    "hero_male_run": {
+      "atlas": "male",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 12,
+      "loop": true,
+      "stride": 176
+    },
+    "hero_male_idle": {
+      "atlas": "male",
+      "frames": [
+        8
+      ],
+      "fps": 1,
+      "loop": true,
+      "stride": 0
+    },
+    "hero_male_guard": {
+      "atlas": "male",
+      "frames": [
+        9
+      ],
+      "fps": 1,
+      "loop": true,
+      "stride": 0
+    },
+    "hero_male_hurt": {
+      "atlas": "male",
+      "frames": [
+        10
+      ],
+      "fps": 1,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_male_dash": {
+      "atlas": "male",
+      "frames": [
+        11
+      ],
+      "fps": 1,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_male_attack": {
+      "atlas": "male",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 12,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_male_jump": {
+      "atlas": "male",
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_female_run": {
+      "atlas": "female",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 12,
+      "loop": true,
+      "stride": 176
+    },
+    "hero_female_idle": {
+      "atlas": "female",
+      "frames": [
+        8
+      ],
+      "fps": 1,
+      "loop": true,
+      "stride": 0
+    },
+    "hero_female_guard": {
+      "atlas": "female",
+      "frames": [
+        9
+      ],
+      "fps": 1,
+      "loop": true,
+      "stride": 0
+    },
+    "hero_female_hurt": {
+      "atlas": "female",
+      "frames": [
+        10
+      ],
+      "fps": 1,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_female_dash": {
+      "atlas": "female",
+      "frames": [
+        11
+      ],
+      "fps": 1,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_female_attack": {
+      "atlas": "female",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 12,
+      "loop": false,
+      "stride": 0
+    },
+    "hero_female_jump": {
+      "atlas": "female",
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": false,
+      "stride": 0
+    }
+  },
+  "validation": {
+    "figures": 40,
+    "transparentBackground": true,
+    "noEmbeddedWeapon": true,
+    "boundsAlphaThreshold": 64,
+    "maxAlphaAtCellBoundary": 3,
+    "allSolidPixelsInsideCells": true,
+    "renderedInGame": false,
+    "cycleQuality": "Complete20-pose sets with visible phases; not a claim of final temporal polish. Some opposite run phases are close and pose registration is a manual initial calibration."
+  }
+}

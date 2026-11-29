@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Verificar combate, travessia, salvamento e gravação
         run: node --test web2d/tests/*.test.mjs tests/recording.test.mjs
-      - name: Empacotar sala ilustrada 2D
+      - name: Empacotar campanha ilustrada 2D
         run: python3 tools/build_web2d.py --out dist
       - uses: actions/configure-pages@v6.0.0
       - uses: actions/upload-pages-artifact@v5.0.0

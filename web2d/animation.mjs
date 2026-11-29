@@ -54,6 +54,7 @@ export class MotionAnimator {
       if (!clip?.frames?.length) return null;
       const index = frame === null ? Math.floor(phase * clip.frames.length) : frame;
       return { source: 'animation', atlas: clip.atlas,
+        clip: name, frameIndex: clamp(index, 0, clip.frames.length - 1),
         index: clip.frames[clamp(index, 0, clip.frames.length - 1)],
         scale: clip.scaleToLegacy || 1, mirror: track.mirror };
     };

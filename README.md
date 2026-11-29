@@ -1,121 +1,120 @@
 # Andarilho da Fenda
 
-Piloto de ação **2D ilustrado**, versão **0.5.0-2d**, feito em JavaScript com Canvas 2D e Web Audio. A direção atual prioriza personagens élficos legíveis, cenário pintado e combate com movimento ágil.
+Aventura de ação **2D ilustrada**, versão **1.0.0-campaign**, feita em JavaScript, Canvas 2D e Web Audio. A campanha tem prólogo, quatro regiões, progressão permanente, encontros com chefes e um desfecho para a história dos nomes roubados.
 
-**[Endereço público do projeto](https://emidionogueira1-wq.github.io/andarilho-da-fenda/)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
+**[Jogar no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.0.0)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-**Revisão de 29/11/2026, publicada e percorrida até a vitória:** a expansão 0.5.0 acrescenta uma segunda sala, cobertura destrutível, queda de estrutura, âncoras e portão, raio rúnico e um diário narrativo. Também corrige a direção durante a preparação da espada, a curva curta da esquiva e a mira com câmera em movimento. Passaram **94 testes automatizados**, build e deploy. A execução real no navegador concluiu as duas salas, os 32 adversários, as quatro bênçãos, os objetivos e o Diário, incluindo recarga e continuação na segunda sala. O pacote tem 25 arquivos de runtime com cerca de 5,7 MB. Evidências e limites estão no [registro de validação](docs/VALIDACAO_2D.md).
+O jogo roda sem conta, instalação ou serviços pagos durante a partida. O progresso fica neste navegador. Consulte o [registro de validação](docs/VALIDACAO_CAMPANHA.md) para distinguir os testes automatizados, a execução no navegador e os limites verificados desta entrega.
 
-## Escopo atual
+## A campanha
 
-A incursão percorre **duas salas ilustradas conectadas pela Fenda**: o Santuário das Marés Rúnicas e a Galeria dos Nomes Perdidos. Cada sala mede 2000 × 1250 unidades, contra 1600 × 1000 na revisão anterior. A geometria tem 25% a mais em largura e profundidade; o tamanho dos personagens e suas velocidades base não foram aumentados. A câmera acompanha a exploração.
+A Fenda devora os nomes que ligam as pessoas às suas lembranças. O Andarilho começa com o juramento de um Vigia e atravessa as ruínas para devolver as memórias aos Selos. Naev, Ilyra e Oren abrem o caminho até o primeiro nome perdido.
 
-No Santuário, três ondas de **4, 6 e 7 inimigos** acompanham a missão **O juramento do Vigia**. Após a primeira onda, escute o Eco no oeste. Vencido o Guardião, restaure o Selo da Galeria e atravesse a Fenda. A passagem agora leva à segunda sala.
+| Região | Passagens | Encontro principal |
+| --- | --- | --- |
+| Santuário das Marés Rúnicas | Santuário; Galeria dos Nomes Perdidos | Guardião Rúnico Corrompido |
+| Forjas de Obsidiana | Cisterna das Brasas; Coro das Cinzas; Bigorna do Sol Partido | Ferrador do Sol Partido |
+| Cripta dos Ecos | Limiar dos Ecos; Jardim Sem Voz; Observatório do Véu | Tecelã do Véu |
+| Trono da Fenda | Ponte dos Juramentos; Coração das Memórias; Trono do Nome Vazio | O Nome Vazio |
+| Desvio opcional | Oficina do Arquiteto | O Arquiteto da Ausência |
 
-Na Galeria, as ondas têm **4, 5 e 6 inimigos**. Duas âncoras precisam ser quebradas pelos ataques do jogador para abrir a grade e liberar uma memória. Escute o Nome, vença a resistência da sala e devolva-o ao Selo. A incursão totaliza **32 adversários, seis ondas e quatro escolhas de bênção**. O encontro final reutiliza o arquétipo do Guardião; não representa um novo chefe com arte e padrões próprios.
+São **11 salas principais**, **33 ondas** e **167 adversários** na travessia principal. A Oficina acrescenta uma sala e três adversários. Os chefes de região usam padrões de duas fases; os ataques possuem avisos. As missões envolvem escutar memórias, quebrar âncoras, libertar vozes, girar mecanismos, recolher uma chave e ativar runas na ordem indicada. Fendas conectam as passagens e a última conclui a campanha.
 
-A travessia recupera uma vez 20% da vida máxima, 25 de energia, 20 de essência e um frasco, respeitando os limites de cada recurso. A [direção narrativa](docs/LORE_2D.md) registra o cânone e os limites do arco disponível.
+As salas compartilham uma topologia de chão, escadaria e galeria elevada. A identidade de cada região vem da pintura, luz, adversários, perigos e objetivos; ainda não há uma planta exclusiva para cada sala. A câmera acompanha o jogador em um mundo de 2000 × 1250 unidades, mantendo os personagens legíveis.
 
-O piloto inclui:
+**Esta é a primeira campanha completa e rejogável. Sua duração não foi homologada como 20 horas.** A quantidade de conteúdo, o tempo para terminar uma incursão e o tempo de progressão entre tentativas são medidas diferentes. Não há promessa de 20 horas de conteúdo inédito nesta versão.
 
-- Um protagonista masculino Eclipse: elfo de cabelo prateado, armadura escura, tecido petróleo e espada rúnica ciano.
-- Sentinelas, arqueiros, veteranos com escudo e o Guardião Rúnico.
-- Oito poses de corrida do herói, fases de salto/aterrissagem e ciclos de locomoção dos quatro inimigos, sincronizados com distância percorrida.
-- Combo de espada com correção da direção antes do impacto, ondas de área e especial com energia e recarga.
-- Raio rúnico em R / RT: disparo preciso, custo de 24 de energia, recarga de 1,6 s e um encadeamento próximo quando há caminho livre.
-- Cobertura que bloqueia corpos, golpes e projéteis; pedra destruída vira destroço atravessável.
-- Corrente frágil que derruba uma estrutura após aviso de 0,8 s; a queda pode atingir jogador e inimigos.
-- Âncoras destrutíveis, portão e objetivos que alteram a segunda sala.
-- Diário da Fenda na pausa, com fragmentos narrativos desbloqueados pela exploração.
-- Pulo duplo, esquiva curta, defesa, aparo, frascos de cura e Sombra Guia.
-- Menu inicial, pausa, controles, ajustes de áudio, escolha de bênção e resultado.
-- Seis emblemas próprios nas bênçãos, efeitos e valores em destaque, foco de teclado/controle e respeito à preferência por movimento reduzido.
-- Fenda como ruptura na parede e ondas da espada com crista luminosa e bordas que se desfazem em chamas mágicas.
-- Arte própria em WebP e folhas de sprites; música e efeitos procedurais.
-- Salvamento automático local e continuação da incursão.
-- Gravador opcional de testes, com microfone, marcação de erros e salvamento local do vídeo.
+## Preparação e progressão
 
-**Esta versão é uma incursão curta de duas salas; não é uma campanha de 20 horas e não contém as seis classes nem os quatro biomas do plano original.** A ampliação de duração será medida em partidas reais e deve acompanhar a variedade de objetivos, locais e inimigos. A migração não importa o salvamento 3D.
+O Santuário permite escolher entre **Guerreiro Rúnico, Guardião de Ferro, Arqueiro da Fenda, Mago Astral, Bruxo das Memórias e Herdeiro da Brasa**. As classes alteram vida, velocidade, arma visível, ataque, poder principal e magia secundária. Há protagonistas masculino e feminino, com as paletas Eclipse, Lunar e Astral.
 
-## Executar localmente
+As Essências conquistadas ficam guardadas ao terminar ou encerrar uma incursão. Elas compram melhorias permanentes de vida, dano, frascos e espaços de amuletos. Seis amuletos são desbloqueados ao avançar; até três podem ser equipados após melhorar os encaixes. Uma partida salva mantém a preparação com que começou; alterações no Santuário valem para a próxima tentativa.
 
-Na raiz do repositório, com Python 3 e Node.js disponíveis:
+Entre ondas, escolha uma de três **Bênçãos Rúnicas**, de um conjunto de 24 efeitos. Elas incluem ricochete, esquiva explosiva, raio ao aparar, sangramento, queimadura, reserva de energia, cura e modificadores de Fúria. As bênçãos duram a incursão.
+
+A Sombra Guia recupera **2 de vida por segundo** enquanto está invocada e tem essência. Recolhê-la permite recompor a reserva. O Arquiteto guarda um artefato que fortalece movimento, vida e alcance da magia, além de reduzir o dano recebido do chefe final. Ao vencer a campanha, níveis de **Corrupção de 1 a 5** são desbloqueados progressivamente para novas tentativas.
+
+## Combate e cenário
+
+- Combo de três golpes, direção ajustável durante a preparação e ondas de espada com bordas que se desfazem em magia.
+- Pulo duplo, ataque aéreo, esquiva curta com invulnerabilidade, bloqueio e aparada.
+- Arco, cajado, grimório, martelo/escudo e garras, com projéteis e poderes diferentes.
+- Fúria acumulada no combate para ativar a Suprema.
+- Cobertura destrutível que bloqueia corpos, golpes e projéteis.
+- Estruturas suspensas que caem após um aviso, atingindo jogador ou adversários.
+- Perigos no chão com aviso visível e dano para ambos os lados.
+- Portões, âncoras e objetivos que alteram o acesso à saída.
+- Mapa da campanha, diário de memórias, prólogo, encerramento e créditos.
+- Música ambiente e de combate, espada, magia, impacto e sinais sonoros sintetizados pelo código.
+
+## Controles
+
+| Ação | Teclado e mouse | Controle com mapeamento padrão Xbox |
+| --- | --- | --- |
+| Mover | WASD ou setas | Analógico esquerdo |
+| Mirar | Mouse | Analógico direito |
+| Ataque da classe | J ou clique esquerdo | X |
+| Poder principal | E | Y |
+| Magia secundária | R | RT |
+| Suprema · exige Fúria | T | R3 |
+| Pular / pulo duplo | Espaço | A |
+| Esquivar | Shift | B |
+| Defender / aparar | K ou clique direito | LB / LT |
+| Frasco de cura | Q | RB |
+| Invocar / recolher Sombra | C | Direcional para baixo |
+| Interagir com objetivos | F | Direcional para cima |
+| Pausar | Escape, Tab ou P | Start |
+
+J seleciona a direção pelo movimento. Mover ou clicar o mouse devolve a mira ao cursor. Nos menus, Tab/Enter ou o direcional/A permitem escolher; B/Escape voltam. O menu de classes fecha após uma escolha. O ataque secundário está em RT; a Suprema está em R3 para preservar esse mapeamento solicitado nos testes.
+
+O jogo foi preparado para **teclado/mouse ou controle**. Comandos de toque não estão implementados. Um gesto do jogador libera o áudio; use **Ativar som** se o navegador o bloquear.
+
+## Salvamento e gravação dos testes
+
+O navegador guarda a incursão na chave `andarilho_fenda_2d_v1` e a progressão permanente em `andarilho_campaign_profile_v1`. O snapshot de incursão usa formato v4. Saves válidos v1/v2/v3 passam por verificação e migração antes de serem continuados. O progresso 3D antigo não é importado.
+
+A migração distingue uma vitória do piloto antigo de uma conclusão da campanha atual. A recompensa permanente é registrada uma única vez por incursão, evitando duplicação ao recarregar. Não há sincronização em nuvem: trocar de navegador ou limpar os dados do site pode remover esse progresso.
+
+O botão **Gravar teste** abre a captura opcional da aba, com microfone e áudio do jogo quando disponíveis. O navegador solicita a autorização de captura. F8 marca um instante do teste; **Parar** gera o vídeo e um arquivo de marcações para salvar. A gravação não é enviada automaticamente e não cria acompanhamento ao vivo por esta conversa.
+
+## Executar e verificar
+
+Com Python 3 e Node.js disponíveis:
 
 ```bash
+node --test web2d/tests/*.test.mjs tests/recording.test.mjs
 python3 tools/build_web2d.py --out dist
 python3 -m http.server 8000 --directory dist
 ```
 
-Abra [http://localhost:8000](http://localhost:8000) e escolha **Novo jogo**. Sirva a pasta por HTTP/HTTPS: a abertura direta por `file://` não é suportada, pois o jogo usa módulos JavaScript e carrega os metadados dos sprites.
+Abra [http://localhost:8000](http://localhost:8000). Sirva `dist/` por HTTP/HTTPS; abrir `index.html` diretamente por `file://` não suporta os módulos e metadados usados pelo jogo. O empacotador reúne `web2d/` e o gravador de `web/`, confere a sintaxe JavaScript e grava `build-manifest.json` com tamanhos e hashes. As referências a recursos recebem um identificador de conteúdo para evitar misturar revisões no cache.
 
-O empacotamento reúne o conteúdo de `web2d/` e o gravador compartilhado de `web/` em `dist/`. Sirva `dist/`; servir `web2d/` diretamente deixa os arquivos do gravador ausentes. O piloto 2D não exige Godot, Blender, WebGL ou instalação de pacotes JavaScript. Um gesto do jogador inicia o desbloqueio do áudio. Se o navegador o bloquear, use **Ativar som**.
+A publicação no GitHub Pages é feita por `.github/workflows/pages.yml`: testes, empacotamento e deploy. Não exige Godot, Blender, WebGL ou instalação de pacotes JavaScript para jogar.
 
-O suporte implementado é teclado/mouse e controle com mapeamento padrão. **Comandos de toque não estão implementados.** O uso com controle físico e a apresentação em diferentes telas ainda precisam de validação prática.
-
-## Controles
-
-| Ação | Teclado e mouse | Controle com mapeamento Xbox |
-| --- | --- | --- |
-| Mover | WASD ou setas | Analógico esquerdo |
-| Mirar | Mouse | Analógico direito |
-| Espada e onda do combo | J ou botão esquerdo | X |
-| Onda especial | E | Y |
-| Raio rúnico | R | RT |
-| Pular / pulo duplo | Espaço | A |
-| Esquivar | Shift | B |
-| Defender / aparar | K ou botão direito | LB ou LT |
-| Frasco de cura | Q | RB |
-| Sombra Guia | C | Direcional para baixo |
-| Interagir | F | Direcional para cima |
-| Pausar | Escape, Tab ou P | Start |
-
-J seleciona a direção pelo movimento; mover/clicar o mouse devolve a mira ao cursor. O analógico direito oferece mira independente. RT passou do atalho duplicado de espada ao raio rúnico.
-
-Nos menus, o controle usa o direcional/analógico para navegar, A para escolher e B para voltar. A escolha de bênção exige selecionar uma opção.
-
-## Salvamento e gravação
-
-O progresso fica no `localStorage` do navegador e da origem em uso, sob a chave `andarilho_fenda_2d_v1`. O jogo salva durante a partida e em transições relevantes. O formato v3 inclui sala, objetos e nova magia. Saves v1/v2 válidos são verificados antes da migração e passam às coordenadas ampliadas, preservando combate, bênçãos e objetivos já cumpridos. Uma passagem aberta continua disponível e agora leva à Galeria. Uma vitória, derrota ou nova partida encerra o salvamento daquela incursão. Não há sincronização de progresso em nuvem.
-
-A gravação opcional destina-se a registrar testes e comentários do jogador. Abra **Gravar teste**, escolha o microfone e inicie a captura autorizada pelo navegador. Abrir esse painel pausa o combate; F8 marca um erro. O botão **Parar** permanece acessível se você voltar ao título. O vídeo e as marcações ficam disponíveis para salvar localmente. A lógica do gravador passou por oito testes automatizados; captura, mistura de áudio e reprodução do arquivo ainda precisam de homologação no navegador nesta versão.
-
-## Estrutura e verificação
+## Estrutura
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `web2d/engine.mjs` | Simulação, combate, ondas, terreno e salvamento |
-| `web2d/game.mjs` | Canvas 2D, câmera, interface e integração |
-| `web2d/animation.mjs` | Ciclos de movimento e poses, sem modificar a simulação |
-| `web2d/blessing-ui.mjs` | Cartas, seis emblemas SVG e navegação |
-| `web2d/magic-fx.mjs` | Fenda, chamas da espada, raio e encadeamento |
-| `web2d/environment-renderer.mjs` | Objetos ilustrados, aviso de queda e portão |
-| `web2d/input.mjs` | Teclado, mouse, controle e navegação de menus |
-| `web2d/audio.mjs` | Música, efeitos e mistura para captura |
-| `web2d/index.html`, `web2d/style.css` | Menu e interface |
-| `web2d/assets/` | Sala, título, sprites e pivôs |
+| `web2d/campaign.mjs` | Regiões, classes, missões, chefes, amuletos e narrativa |
+| `web2d/engine.mjs` | Simulação, combate, perigos, objetivos e snapshot |
+| `web2d/profile.mjs` | Melhorias, preparação e recompensas permanentes |
+| `web2d/game.mjs` | Canvas, câmera, entrada, áudio e integração |
+| `web2d/campaign-ui.mjs` | Santuário, classes, forja, mapa, diário e história |
+| `web2d/campaign-renderer.mjs` | Corpos, paletas, armas, objetivos e perigos |
+| `web2d/animation.mjs` | Ciclos sincronizados com deslocamento e fases de ação |
+| `web2d/blessing-ui.mjs` | Cartas, emblemas e navegação das bênçãos |
+| `web2d/magic-fx.mjs` | Ruptura mágica, espada, raio e encadeamento |
+| `web2d/environment-renderer.mjs` | Cobertura, estruturas, âncoras e portão |
+| `web2d/input.mjs`, `web2d/audio.mjs` | Dispositivos de entrada e som |
+| `web2d/assets/` | Artes WebP, atlases e pivôs |
 | `web2d/tests/` | Testes automatizados |
-| `web/test-recorder.mjs`, `web/recorder.css` | Gravador compartilhado |
-| `tools/build_web2d.py` | Empacotamento de `web2d/` e gravador em `dist/` |
-| [Contrato de integração](web2d/CONTRACT.md) | Coordenadas e APIs entre módulos |
+| `web/test-recorder.mjs` | Gravação opcional |
+| `tools/build_web2d.py` | Pacote estático para publicação |
 
-Para executar os testes do motor, áudio e gravador com Node.js:
+O [contrato de integração](web2d/CONTRACT.md), a [direção visual](docs/DIRECAO_2D.md), a [lore](docs/LORE_2D.md) e as [notas de arte/animação](docs/ANIMACAO_ASSETS.md) documentam o projeto. A validação da versão anterior permanece em [VALIDACAO_2D.md](docs/VALIDACAO_2D.md).
 
-```bash
-node --test web2d/tests/*.test.mjs tests/recording.test.mjs
-```
+## Autoria
 
-A publicação 2D empacota `web2d/` com o gravador compartilhado em `dist/`; o workflow usa `tools/build_web2d.py`. O tamanho do pacote desta revisão é registrado junto do build em `docs/VALIDACAO_2D.md`. Não há exportação de Godot nessa entrega. O build inclui uma identificação de conteúdo nos caminhos de módulos, estilos e imagens para evitar misturar arquivos de publicações diferentes no cache do navegador.
+Concepção e direção de **Emídio Nogueira**, com desenvolvimento assistido por IA. As artes foram produzidas para o projeto a partir de sua direção visual; armas, partículas e composição são integradas por código. Hades e Celeste são referências de legibilidade e resposta, sem importação de personagens, sons ou pacotes de arte desses jogos. As falas narrativas aparecem em português; dublagem em língua fictícia não está implementada.
 
-## Direção visual e histórico 3D
-
-A [direção 2D](docs/DIRECAO_2D.md) registra a linguagem visual, as referências e os critérios de continuidade. Hades II e Celeste são influências declaradas de composição, legibilidade e resposta do movimento. O código, os personagens, os cenários e o áudio usados aqui são próprios do projeto; não foram importados desses jogos.
-
-O trabalho 3D está preservado na branch [archive/3d-v0.2](https://github.com/emidionogueira1-wq/andarilho-da-fenda/tree/archive/3d-v0.2). O [README histórico 3D](docs/LEGADO_3D.md) reúne as instruções anteriores de Godot/Blender e os limites daquela versão. Os documentos anteriores sobre classes, biomas e modelos pertencem a esse histórico.
-
-## Autoria e referências
-
-Os sprites e cenários desta etapa foram produzidos a partir da direção e das referências autorais do projeto, com geração de imagem e revisão de enquadramento; os arquivos finais usados pelo navegador são WebP. A música e os efeitos são sintetizados pelo código local. O jogo não gera imagens nem chama serviços de voz durante a partida.
-
-[Frontend Design](https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md) e [Phaser Examples](https://github.com/phaserjs/examples) foram consultados como referências de direção e implementação. Não são dependências do piloto, e nenhum código ou pacote de arte desses exemplos foi incorporado.
-
-A licença de redistribuição do código e da arte do jogo será definida pelo titular do projeto. A disponibilidade pública do repositório não substitui essa definição.
+O histórico 3D está preservado na branch [archive/3d-v0.2](https://github.com/emidionogueira1-wq/andarilho-da-fenda/tree/archive/3d-v0.2), com instruções em [LEGADO_3D.md](docs/LEGADO_3D.md). A licença de redistribuição do código e das artes será definida pelo titular do projeto.

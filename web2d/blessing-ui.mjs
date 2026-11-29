@@ -13,6 +13,24 @@ const PROFILES = Object.freeze({
   lifesteal:{tone:'crimson',school:'Dreno vital',labels:['do dano vira vida'],signs:['']},
   shadow_well:{tone:'violet',school:'Sombra Guia',labels:['capacidade','recarga da Sombra'],signs:['+'],second:'Completa'},
   keen_edge:{tone:'ivory',school:'Espada',labels:['dano próximo','custo do especial'],signs:['+'],second:'Menor'},
+  explosive_dash:{tone:'crimson',school:'Esquiva e impacto',labels:['dano da explosão','raio de impacto'],signs:['','']},
+  ricochet:{tone:'cyan',school:'Projéteis',labels:['do dano no segundo alvo'],signs:['']},
+  parry_lightning:{tone:'bronze',school:'Aparada perfeita',labels:['dano da resposta'],signs:['']},
+  shadow_bleed:{tone:'violet',school:'Sombra e sangramento',labels:['dano por segundo'],signs:['']},
+  double_cast:{tone:'violet',school:'Conjuração',labels:['força da segunda conjuração'],signs:['']},
+  fury_flow:{tone:'crimson',school:'Fúria',labels:['geração de Fúria'],signs:['+']},
+  arcane_reach:{tone:'cyan',school:'Alcance',labels:['tempo de vida dos projéteis'],signs:['+']},
+  shield_echo:{tone:'bronze',school:'Defesa',labels:['dano devolvido'],signs:['']},
+  frost_bite:{tone:'ivory',school:'Geada',labels:['lentidão aplicada'],signs:['']},
+  ember_edge:{tone:'crimson',school:'Queimadura',labels:['dano por segundo'],signs:['']},
+  resilience:{tone:'jade',school:'Resistência',labels:['dano recebido'],signs:['−']},
+  deep_reserve:{tone:'violet',school:'Energia',labels:['energia máxima','energia recuperada'],signs:['+','+']},
+  potion_master:{tone:'jade',school:'Frascos',labels:['da vida máxima por cura'],signs:['']},
+  blood_rush:{tone:'crimson',school:'Eliminações',labels:['vida por eliminação'],signs:['+']},
+  quicksilver:{tone:'ivory',school:'Recarga',labels:['recarga mais rápida'],signs:['+']},
+  chain_master:{tone:'cyan',school:'Encadeamento',labels:['dano das secundárias sem elo'],signs:['+']},
+  executioner:{tone:'bronze',school:'Golpe final',labels:['dano adicional','vida do alvo abaixo de'],signs:['+','']},
+  last_stand:{tone:'ivory',school:'Última resistência',labels:['limiar de vida','dano recebido nesse limiar'],signs:['','−']},
 });
 
 // Engraved silhouettes share the same ink, bronze frame and scratched surface.
@@ -75,6 +93,107 @@ const DRAWINGS = {
     <path d="m41 118 7-8 7 8-7 8Zm144 0 7-8 7 8-7 8Z" fill="#c1bd8f" stroke="#152c33" stroke-width="2"/>`,
 };
 
+// Campaign engravings extend the same original vocabulary. They are separate
+// drawings, not downloaded icons; a few deliberately echo the earlier relics.
+const CAMPAIGN_DRAWINGS = {
+  explosive_dash: `${DRAWINGS.fleetfoot}
+    <path d="M37 193c8-12 13-20 9-29 16 5 16 20 23 22 7-17 1-28 9-37 4 22 17 29 15 44m63-5c7-14 7-23 3-31 19 5 15 24 21 29l7-24c12 15 4 29 8 34" fill="#bd704f" stroke="#222530" stroke-width="3"/>
+    <path d="m29 199 22 3 11 13m39-13 20 10 18-9m27 2 18-5 20 8" fill="none" stroke="#f0c083" stroke-width="2.7"/>`,
+  ricochet: `
+    <path d="m37 155 35-32 20 13-32 34-23-15ZM148 69l29-24 29 13-31 26-27-15ZM136 175l23-37 30 5-24 39-29-7Z" fill="#8fbfba" stroke="#172b38" stroke-width="4"/>
+    <path d="m46 154 23-22 10 6-23 23Zm112-86 20-15 14 7-19 14Zm-9 102 14-25 13 3-15 23Z" fill="#d7e6c2"/>
+    <path d="m74 128 46-55 28-5m-17-9 19 9-12 16m32 1 5 39-17 18m12-25 5 11-17 15-1-19M58 177l-14 15m110-2-8 18" fill="none" stroke="#99d4d0" stroke-width="5"/>
+    <path d="m121 96 9 21-13 11-8-18 12-14Zm-29 67 11-6 12 8-10 14-13-16Z" fill="#b59a65" stroke="#152b37" stroke-width="3"/>
+    <path d="M60 92c-8-15 2-29 17-34m37 145c-24 5-43-1-53-12M188 101l7 8m-92-60 4-11" fill="none" stroke="#c4c89d" stroke-width="2.5"/>`,
+  parry_lightning: `
+    <path d="M119 41c-21 12-39 15-56 17l7 67c5 36 23 60 50 78 28-19 45-42 50-78l7-67c-21-2-37-7-58-17Z" fill="#414646" stroke="#152534" stroke-width="5"/>
+    <path d="M119 51 76 67l6 55c4 27 16 47 38 66 23-19 34-40 38-66l6-55-45-16Z" fill="none" stroke="#c6a76e" stroke-width="3"/>
+    <path d="m130 64-36 63 25-8-14 54 41-72-27 10 11-47Z" fill="#d9e5b7" stroke="#132839" stroke-width="3.5"/>
+    <path d="m51 83-14-12-7 19m155-6 15-15 8 21M42 124l-15 8 10 14m158-24 17 9-10 15m-36 28 13 7M59 174l-13 7" fill="none" stroke="#93d7d3" stroke-width="3"/>
+    <path d="m110 32 10-13 11 13m-11-8v18M91 194l-7 9m64-9 7 9" stroke="#b29b70" stroke-width="2.4"/>`,
+  shadow_bleed: `
+    <path d="m140 29 20 16-43 101-17-8 40-109Z" fill="#8e9aa9" stroke="#152135" stroke-width="4"/><path d="m145 39-34 96 9-12 31-79Z" fill="#d2ccdd"/>
+    <path d="m82 126 24 8 16 13 26-2-4 16-26 1-22-15-20-4 6-17Zm14 24 15 8-17 36-17 10-5-20 24-34Z" fill="#806584" stroke="#152135" stroke-width="4"/>
+    <path d="m90 160 14 10m-21 5 14 10m-15 1 8 5" stroke="#ba9a86" stroke-width="2.5"/>
+    <path d="M65 137c-23-13-20-43 2-58-12 23-4 34 9 36M150 180c23-13 30-35 15-56 22 13 28 42 10 59m-37-35c-12 16-13 25-4 29 12 3 17-10 4-29Z" fill="#8a5b8e" stroke="#1b2339" stroke-width="3"/>
+    <path d="m145 182c-14 18-7 29 2 27 10-2 8-17-2-27Z" fill="#ba6a89" stroke="#1c2636" stroke-width="3"/><path d="m53 167 8 7m103-117 9-5m-94 8-8-10" stroke="#b1a2c5" stroke-width="2.5"/>`,
+  double_cast: `
+    <path d="m76 41 24 35-24 41-24-41 24-35Zm89 36 25 36-25 41-25-41 25-36Z" fill="#796b9e" stroke="#18243a" stroke-width="4"/>
+    <path d="m76 52 12 24-12 27-12-27 12-24Zm89 36 13 25-13 27-13-27 13-25Z" fill="#c8bce0"/>
+    <path d="M68 120c-12 13-4 27 14 26l42-11c24-7 34 11 25 28-6 10-18 18-32 20m-31-4c-14 8-27 4-28-7-2-9 5-16 13-14M169 160c14 6 21 18 14 28-8 12-22 8-23-2" fill="none" stroke="#a898be" stroke-width="8"/>
+    <path d="M76 122c-6 10 1 15 12 12l32-10c31-11 55 14 42 38M121 180l-4 16-17-4" fill="none" stroke="#d9ceba" stroke-width="2.6"/>
+    <path d="m112 52 16-6 11 9m-21 10 13-1M37 98l-8 9m175 29 8 7M83 202l-8 6" stroke="#b9a16e" stroke-width="2.5"/>`,
+  fury_flow: `
+    <path d="M118 32c15 31-11 37 1 61 10-7 13-18 10-29 35 27 38 44 30 62 16-8 17-21 15-32 36 55 15 96-45 112-67-7-99-42-72-85 0 18 11 28 24 27-18-35 7-64 37-116Z" fill="#8b4357" stroke="#1e2633" stroke-width="4"/>
+    <path d="M118 104c-15 16-12 29-3 39 5-9 14-13 22-7 19 14-4 37-18 45-25-9-39-27-28-44-1 13 5 18 12 17-5-20 8-32 15-50Z" fill="#e7b17e" stroke="#3b3140" stroke-width="3"/>
+    <path d="M64 179c9 17 24 26 46 30m35-4c23-5 38-17 44-36M82 72l-10-12m88 3 10-12m-32-9 4-12" fill="none" stroke="#d2b58b" stroke-width="2.7"/>`,
+  arcane_reach: `
+    <path d="m57 167 100-88 18 15-101 89-17-16Zm101-88 18-39 24 3-8 25-17 26-17-15Z" fill="#8bacb1" stroke="#152b3a" stroke-width="4"/><path d="m69 168 98-82 11-24 9-5-14 30-98 86Z" fill="#d4e3c2"/>
+    <path d="M41 118c19-46 60-67 99-58M46 132c15-37 47-58 78-59m-22 109c35 0 68-22 82-54m-68 67c36-2 69-22 81-54" fill="none" stroke="#99c5c4" stroke-width="3"/>
+    <path d="m44 163-14 11 7 15 17 5 12-13m-27-7 15 11m73-101 10-14 13 2M199 97l13-2m-78 112 3 11" fill="none" stroke="#baa778" stroke-width="3"/>
+    <path d="m69 64-7-13m112 120 12 7M48 100l-15-2" stroke="#bccaa5" stroke-width="2"/>`,
+  shield_echo: `
+    <path d="m120 43 45 24-5 64c-4 25-17 43-40 61-23-18-36-36-40-61l-5-64 45-24Z" fill="#48535a" stroke="#172736" stroke-width="4"/>
+    <path d="m120 54 33 20-5 56c-3 19-12 35-28 49-16-14-25-30-28-49l-5-56 33-20Z" fill="none" stroke="#c4ad77" stroke-width="3"/>
+    <path d="m120 78 16 34-16 33-16-33 16-34Zm0 10v49m-11-25h22" fill="#99ac9f" stroke="#172b35" stroke-width="3"/>
+    <path d="M61 70c-17 17-25 50-10 80m-7-94c-26 24-34 70-13 106m148-92c17 17 25 50 10 80m7-94c26 24 34 70 13 106M91 196l-12 9m70-9 12 9" fill="none" stroke="#c3c69e" stroke-width="3"/>`,
+  frost_bite: `
+    <path d="m120 26 15 47-15 48-15-48 15-47Zm0 95 43-26 45 1-32 33-56-8Zm0 0 43 28 23 42-45-15-21-55Zm0 0-43 28-23 42 45-15 21-55Zm0 0L77 95l-45 1 32 33 56-8Z" fill="#779eb3" stroke="#152b3d" stroke-width="3.5"/>
+    <path d="M120 40v149m0-68 69-19m-69 19 51 54m-51-54-51 54m51-54-69-19m57-40 12 12 12-12m-12 101-10 12m10-12 10 12m29-66 8-13m-83 13-8-13" fill="none" stroke="#d6e7d9" stroke-width="2.8"/>
+    <path d="m62 53 8 8m-30 89-9 4m148-101-8 8m29 89 10 4m-90 50v12" stroke="#b7b8a0" stroke-width="2.5"/>`,
+  ember_edge: `${DRAWINGS.keen_edge}
+    <path d="M91 111c-15-17-10-29-2-38 3 12 12 17 10 29m44 9c18-19 9-34 20-48 2 19 12 28 7 43-4 11-12 18-24 20M99 52c-6-13-1-26 6-33 0 15 8 22 8 31" fill="#c57a55" stroke="#25303c" stroke-width="3"/>
+    <path d="m90 93 7 15m59-26c7 15 2 22-5 29" fill="none" stroke="#f3c78e" stroke-width="2.5"/>`,
+  resilience: `
+    <path d="m70 54 54-21 46 32 18 69-25 59-57 14-58-39-5-61 27-53Z" fill="#667365" stroke="#152b34" stroke-width="4"/>
+    <path d="m70 54 32 26 49-12 19-3m-68 15-10 51-44 37m44-37 42 31 29 31m-29-31 34-34 20 6M124 33l-22 47m-10 51 14 76" fill="none" stroke="#263b3d" stroke-width="4"/>
+    <path d="m73 70 19 14-9 43-24 23m53 35 21-12 21 12m12-100 12 46" fill="none" stroke="#b4b893" stroke-width="3"/>
+    <path d="M45 74 31 67m13 83-16 4m158-75 17-11m-13 95 17 8M99 26l-6-12m57 13 6-13" stroke="#b29a72" stroke-width="2.5"/>`,
+  deep_reserve: `
+    <path d="m95 37 50 0 2 22-7 7 5 33 22 34-7 54c-22 19-58 19-80 0l-7-54 22-34 5-33-7-7 2-22Z" fill="#555474" stroke="#172438" stroke-width="4"/>
+    <path d="m103 66 34 0 3 37 17 31-6 47c-19 11-43 11-62 0l-6-47 17-31 3-37Z" fill="#263653"/>
+    <path d="M86 134c21 12 47-10 68 0l-6 44c-19 10-37 10-56 0l-6-44Z" fill="#8e7abb"/><path d="M103 75v28l-10 20m0 22 5 26m7 8 12 2" fill="none" stroke="#c9c5d7" stroke-width="3"/>
+    <path d="M94 47h52m-49 10h46M120 26v-9m-23 9-6-9m52 9 6-9m-86 119-13 3m127-3 13 3" stroke="#bead84" stroke-width="2.5"/>`,
+  potion_master: `
+    <path d="M99 38h42v18l-8 9v31c25 22 38 38 37 58-2 55-98 55-100 0-1-20 12-36 37-58V65l-8-9V38Z" fill="#617e78" stroke="#172d36" stroke-width="4"/>
+    <path d="M80 145c28 8 50-16 80-4 15 51-79 63-80 4Z" fill="#92bfa4" stroke="#213a3b" stroke-width="3"/>
+    <path d="M109 73v26c-23 20-29 33-28 41m7 19c3 17 12 21 24 22M99 47h42m-37 10h33" fill="none" stroke="#dece9e" stroke-width="3"/>
+    <path d="M54 108c-20-5-26-23-16-36 18 3 24 17 16 36Zm130 10c21 1 31-14 25-30-19-3-29 8-25 30ZM54 108l17 18m113-8-14 13" fill="#829b77" stroke="#243837" stroke-width="3"/>
+    <path d="m120 115 8 11-8 12-8-12 8-11Zm-6 42h12m-6-6v12" fill="none" stroke="#e3dfb4" stroke-width="3"/>`,
+  blood_rush: `
+    <path d="m67 49 34 16 19-12 19 12 34-16-9 52 19 31-26 15-37 50-37-50-26-15 19-31-9-52Z" fill="#735c65" stroke="#182734" stroke-width="4"/>
+    <path d="m81 67 17 14 22-14 22 14 17-14-4 33 15 28-18 7-32 45-32-45-18-7 15-28-4-33Z" fill="#a38484"/>
+    <path d="m89 105 15 7-10 5m57-12-15 7 10 5m-26 8 10 14-10 10-10-10 10-14Zm-19 9 5 23m33-23-5 23" fill="#1d2b37" stroke="#1d2b37" stroke-width="3"/>
+    <path d="M120 187c-20 22-10 37 2 35 12-3 13-18-2-35Z" fill="#bd697e" stroke="#1b2a35" stroke-width="3"/>
+    <path d="M52 169l-15 7m151-7 15 7M95 41l-5-11m55 11 5-11" stroke="#bfa37f" stroke-width="2.5"/>`,
+  quicksilver: `
+    <path d="M76 44h88v15H76V44Zm0 139h88v15H76v-15Zm12-122h64c0 29-14 42-27 57 13 16 27 31 27 61H88c0-30 14-45 27-61-13-15-27-28-27-57Z" fill="#5c707c" stroke="#182b38" stroke-width="4"/>
+    <path d="M98 75h44c-3 16-11 25-22 37-10-12-19-21-22-37Zm0 94c3-16 12-27 22-40 11 13 19 24 22 40H98Z" fill="#bdcebc"/>
+    <path d="M60 78c-18-3-28-12-31-22 0 25 9 42 31 48m119-26c18-3 28-12 31-22 0 25-9 42-31 48M57 119l-22-7m146 7 22-7" fill="#788c91" stroke="#1a303b" stroke-width="3"/>
+    <path d="M86 52h68M86 190h68m-34-77v15M98 26l22-9 22 9" stroke="#c2b58c" stroke-width="2.5"/>`,
+  chain_master: `
+    <path d="m56 129 24-17 22 29-23 21-23-33Zm94-74 25-19 20 31-24 20-21-32Zm-1 112 23-16 24 31-24 19-23-34Z" fill="#8ea9b7" stroke="#142c3a" stroke-width="4"/>
+    <path d="m84 120 17-31 21 6 19-30m-31 67 17 5 17 29M130 107l18-15 13 26-19 17-12-28Z" fill="none" stroke="#c9c6a3" stroke-width="7"/>
+    <path d="m87 124 16-29 18 7 23-34m-33 71 15 5 14 25M68 138l9-9 12 15-9 8m82-88 11-9 10 14-10 9m-11 104 11-9 11 15-11 9" fill="none" stroke="#d1e2cd" stroke-width="2.5"/>
+    <path d="m36 110-9-4m170-4 15 2M52 188l-8 9m68 12 3 10m-9-162-7-10" stroke="#98c9cc" stroke-width="2.5"/>`,
+  executioner: `
+    <path d="m121 30 17 9-41 154-21 14-6-24 51-153Z" fill="#735c55" stroke="#192c37" stroke-width="4"/>
+    <path d="m91 58 44 7c10-11 17-20 21-32 23 25 37 51 38 85-22-10-41-10-66-3l-43-19 6-38Z" fill="#aab4a5" stroke="#172e38" stroke-width="4"/>
+    <path d="m102 67 31 8c13-9 20-18 23-27 14 20 24 37 27 54-19-5-34-5-55 1L98 89l4-22Z" fill="#566b70"/>
+    <path d="m117 54 11-7m-32 86 12 4m-16 11 12 4m-16 11 12 4m-16 11 12 4" stroke="#c8b487" stroke-width="2.8"/>
+    <path d="M58 113c-9-15-8-28 1-42m-5 68-14 8m106 8 8 11m11-32 12 5M120 216l10-13 10 13" fill="none" stroke="#c9bb91" stroke-width="2.5"/>`,
+  last_stand: `
+    <path d="M120 39 61 60l8 66 27 24-2 42 26 17 43-40 11-54-16-9 18-48-56-19Z" fill="#59686c" stroke="#162e3b" stroke-width="4"/>
+    <path d="m120 51-46 18 7 50 28 27-3 40 14 10 30-31 12-43-20-12 20-42-42-17Z" fill="none" stroke="#c0ad7f" stroke-width="3"/>
+    <path d="m120 59 8 33-13 20 14 24-11 41m-30-56 27-9m14 24 23-3" stroke="#1b303b" stroke-width="5"/>
+    <path d="M120 86c8 20-4 25 0 36 7-5 10-9 10-18 20 23 13 40-11 49-22-9-29-24-14-44 0 11 5 14 9 13-6-12 1-20 6-36Z" fill="#c4c895" stroke="#293b42" stroke-width="3"/>
+    <path d="m41 85-10-8m14 70-15 7m169-77 11-8m-14 70 15 7m-91 63v12" stroke="#d0c4a0" stroke-width="2.5"/>`,
+  unknown: `
+    <path d="m119 33 34 36-12 43 22 27-40 69-45-48 17-45-17-37 41-45Z" fill="#5e727c" stroke="#172c3b" stroke-width="4"/>
+    <path d="m118 49-22 31 15 34-17 43 28 34 26-51-23-26 11-40-18-25Z" fill="#a6bfb8"/>
+    <path d="m119 53-8 33 10 29-11 43 12 26M64 79l-20-7m15 67-18 8m134-66 19-9m-19 67 18 8M107 218l15 7 14-9" fill="none" stroke="#c2b38b" stroke-width="3"/>`,
+};
+
 let renderSequence=0;
 function emblem(id,prefix){
   return `<svg class="blessing-emblem" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -86,7 +205,7 @@ function emblem(id,prefix){
     <circle cx="120" cy="120" r="87" stroke="#756149" stroke-width=".65" opacity=".6"/>
     <path d="m120 8 4 7-4 8-4-8Zm0 209 4 8-4 7-4-7ZM8 120l7-4 8 4-8 4Zm209 0 8-4 7 4-7 4Z" fill="#ad8d58"/>
     <path d="m43 42 5 8m-6 7 10-3m143-12-5 8m6 7-10-3M42 184l9 5m-7 8 4-8m146-5-9 5m7 8-4-8" stroke="#ac956a" stroke-width="1.3" opacity=".7"/>
-    <g stroke-linejoin="round" stroke-linecap="round">${Object.hasOwn(DRAWINGS,id)?DRAWINGS[id]:DRAWINGS.cyan_surge}</g>
+    <g stroke-linejoin="round" stroke-linecap="round">${Object.hasOwn(DRAWINGS,id)?DRAWINGS[id]:Object.hasOwn(CAMPAIGN_DRAWINGS,id)?CAMPAIGN_DRAWINGS[id]:CAMPAIGN_DRAWINGS.unknown}</g>
     <circle cx="120" cy="120" r="92" fill="url(#${prefix}-hatch)" pointer-events="none"/>
   </svg>`;
 }
