@@ -54,7 +54,7 @@ export class InputController {
   }
   _surface() {
     return Array.from(document.querySelectorAll('[data-input-surface]:not([hidden])'))
-      .filter(node=>node.getClientRects().length && getComputedStyle(node).visibility!=='hidden').at(-1)||null;
+      .filter(node=>!node.closest('details:not([open])') && node.getClientRects().length && getComputedStyle(node).visibility!=='hidden').at(-1)||null;
   }
   _queue(action) {
     this.edges.add(action);
