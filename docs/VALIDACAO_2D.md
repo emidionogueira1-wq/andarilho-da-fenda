@@ -1,8 +1,8 @@
-# Validação — piloto 2D 0.3.0-2d
+# Validação — piloto 2D 0.3.1-2d
 
-Registro de 29/11/2026. Esta revisão descreve o código local do piloto em `web2d/`.
+Registro de 29/11/2026. Esta revisão descreve o piloto em `web2d/` e a versão publicada no GitHub Pages.
 
-**Situação:** passaram 39 testes Node: 22 do motor, 9 de áudio e 8 do gravador. O build estático também passou, com cerca de 1,6 MB de conteúdo. **Execução real no navegador, escuta, captura, CI e deploy 2D ainda pendentes.** Não foi confirmada uma sessão jogável publicada desta versão.
+**Situação:** publicação e teste básico da partida confirmados. Passaram **43 testes Node**: 22 do motor, 9 de áudio, 8 do gravador e 4 de entrada. O build e o deploy passaram. O pacote contém 13 arquivos de runtime, totalizando **1.606.583 bytes**, além do pequeno manifesto. A vitória completa em sessão manual, a avaliação auditiva humana, o controle físico e a captura real permanecem pendentes.
 
 ## Escopo verificado
 
@@ -14,11 +14,12 @@ O piloto tem uma sala ilustrada, um herói Eclipse masculino e três ondas de 4,
 | Sintaxe JavaScript | `node --check` nos quatro módulos principais | Não prova funcionamento das APIs do navegador |
 | Integração estática | Leitura de motor, renderer, input, áudio, HTML e CSS | Não substitui interação real |
 | Arte e pivôs | 12 quadros do herói e 16 dos inimigos; retângulos e pivôs válidos nos WebP | Continuidade visual depende do renderer e do tempo dos quadros |
-| Fluxos de UI | Correções de retorno ao menu e retomada de áudio incorporadas; áudio/controles disponíveis na pausa | Regressão no navegador pendente |
-| Música e efeitos | Nove testes automatizados aprovados; síntese, volumes e medidor de saída implementados | Audição, permissões e retomada na execução publicada pendentes |
-| Gravação | Oito testes automatizados aprovados; toolbar e gravador integrados | Captura, mistura, microfone e arquivo final ainda sem homologação 2D |
-| Build estático | Empacotamento local aprovado, cerca de 1,6 MB, incluindo gravador compartilhado | Não demonstra publicação nem funcionamento no navegador |
-| Publicação | URL/repositório preservados e workflow atualizado para o build 2D | CI e novo deploy não confirmados nesta revisão |
+| Fluxos de UI | Título, pausa, retorno ao menu, ajustes de áudio e continuação exercitados no navegador | Resultado final de vitória/derrota ainda sem sessão manual completa |
+| Música e efeitos | Nove testes aprovados; sinal real no analisador durante música e teste de efeito isolado; mute zerou a saída | Qualidade auditiva e saída física do equipamento não avaliadas por uma pessoa |
+| Gravação | Oito testes aprovados; painel abriu/fechou; controles retornaram ao jogo | Captura, mistura, microfone e arquivo final ainda sem homologação 2D |
+| Entrada | Quatro testes da regressão de foco, além de movimento, salto, ataque e pausa exercitados no navegador | Controle físico ainda não testado |
+| Build estático | Local e CI aprovados; referências de runtime versionadas por conteúdo | Desempenho não medido |
+| Publicação | Build e deploy concluídos; versão 0.3.1 carregada e partida iniciada no endereço público | A duração e o equilíbrio dependem de sessões reais |
 
 ## Resultado dos testes automatizados
 
@@ -28,7 +29,7 @@ Comando da validação integrada na raiz do projeto:
 node --test web2d/tests/*.test.mjs tests/recording.test.mjs
 ```
 
-Resultado integrado informado pela etapa de implementação: **39 testes aprovados, 0 falhas**. O comando específico `node --test web2d/tests/engine.test.mjs` também foi executado na revisão documental: **22 testes, 22 aprovados, 0 falhas, 0 ignorados**.
+Resultado integrado observado: **43 testes aprovados, 0 falhas, 0 ignorados**. O mesmo conjunto passou no GitHub Actions. O motor responde por 22 casos; áudio por 9; gravador por 8; entrada por 4.
 
 A suíte de 22 testes do motor cobre:
 
@@ -55,11 +56,37 @@ A revisão encontrou e encaminhou duas correções prioritárias:
 1. Após vitória ou derrota, o tratamento de resultado voltava a abrir o painel sobre o menu inicial. A atualização da UI agora respeita se há uma partida em exibição.
 2. Ao voltar de uma aba oculta, a reativação do áudio exigia que o contexto já estivesse executando. A retomada do estado lógico foi corrigida para permitir a reconciliação do contexto de áudio.
 
-Também foram removidos listeners duplicados do teste de áudio, unificada a chave de preferências de som e ligados os eventos de preparação de ataque e quebra de guarda. A pausa recebeu botões de áudio e controles, e o painel de áudio recebeu um medidor da saída real. Abrir o gravador pausa o combate; Parar permanece acessível ao voltar ao título durante a captura. Essas mudanças ainda precisam ser exercitadas na versão publicada.
+Também foram removidos listeners duplicados do teste de áudio, unificada a chave de preferências de som e ligados os eventos de preparação de ataque e quebra de guarda. A pausa recebeu botões de áudio e controles, e o painel de áudio recebeu um medidor da saída real. Abrir o gravador pausa o combate; Parar permanece acessível ao voltar ao título durante a captura. O painel e o retorno aos comandos foram exercitados; a captura real ainda não foi homologada.
+
+O teste publicado encontrou um caso que a revisão estática não detectara: conteúdo de um `details` fechado ainda informava retângulo e visibilidade no Chrome. O gravador oculto era tratado como menu ativo e bloqueava o teclado. A seleção da superfície agora rejeita ancestrais `details` fechados. Quatro testes de regressão cobrem o caso, e os comandos funcionaram no reteste publicado.
+
+A publicação também podia conservar um módulo anterior no cache. O empacotamento agora aplica uma identificação de conteúdo a todas as referências locais de módulos, estilos e imagens. O pacote `c576f6220169` teve 12 referências locais verificadas; a abertura e os scripts versionados foram confirmados no navegador.
 
 A inspeção do combate confirmou as proteções previstas: a onda recebe a lista de inimigos já atingidos pelo corte e cada projétil conserva seus alvos atingidos; ataques inimigos usam um estado de liberação para evitar repetição.
 
-## Roteiro pendente no navegador
+## Observações no navegador publicado
+
+Ambiente: Chrome remoto, com janela observada em **1363 × 936**, usando teclado e mouse. As ações foram executadas pelos controles da página, sem alterar o estado interno da partida.
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Abertura e sala | Título, arte do elfo, fundo ilustrado, herói, sentinelas, arqueiro, bruto, HUD e portal renderizados; versão 0.3.1 visível |
+| Movimento e salto | D/W e Espaço produziram mudanças visíveis de posição e altura |
+| Espada e onda | J e clique esquerdo produziram ataque, arco ciano e projéteis de onda |
+| Dano e eliminação | Números de dano 14 e 33 apareceram; contador da primeira onda caiu de quatro para três adversários |
+| Pausa | Escape e Tab permitiram interromper/retomar; ajustes de áudio acessíveis durante a pausa |
+| Salvamento | Após eliminar um inimigo, recarregar mostrou Continuar; retomada conservou três adversários, 125 HP e três frascos |
+| Retorno ao início | O título e as opções de navegação apareceram, com continuação disponível |
+| Gravador | Painel abriu e fechou; instruções, microfone opcional e botões visíveis; retorno ao jogo liberou comandos |
+| Console | Não foram observados erros do jogo nos logs consultados; mensagens da extensão do ambiente foram separadas |
+
+O painel de áudio leu amostras reais depois do volume principal: música ligada apresentou RMS de aproximadamente **0,047**; silenciar levou a leitura a **0**. Com música em **0%** e efeitos em **90%**, Ouvir teste produziu aproximadamente **0,090** durante o efeito de aparo. A preferência de volume persistiu após recarga, e o painel durante a pausa mostrou saída ativa.
+
+Essas leituras comprovam produção de sinal pelo navegador. **Não equivalem a uma avaliação auditiva humana** da trilha, do timbre da espada, da mixagem ou da saída física de um equipamento. A retomada após foco/visibilidade tem cobertura automatizada; uma sequência manual controlada entre abas não foi homologada nesta rodada.
+
+## Roteiro para ampliar a validação
+
+Os fluxos básicos acima foram exercitados. A tabela abaixo mantém os critérios completos a cobrir em sessões práticas; os 22 testes de simulação não substituem concluir as três ondas e atravessar o portal pela interface.
 
 | Fluxo | Resultado a confirmar |
 | --- | --- |
@@ -82,8 +109,10 @@ O build usa `python3 tools/build_web2d.py --out dist`. Ele reúne o conteúdo de
 
 - URL mantida: [emidionogueira1-wq.github.io/andarilho-da-fenda](https://emidionogueira1-wq.github.io/andarilho-da-fenda/).
 - Repositório: [emidionogueira1-wq/andarilho-da-fenda](https://github.com/emidionogueira1-wq/andarilho-da-fenda).
-- Deploy 2D: **pendente de confirmação**.
-- CI do commit da migração: **pendente de confirmação**.
-- Partida 2D publicada validada: **pendente**.
+- Commit jogável: `8f335d138eabeb29de24901a3f77a381ad313d95`.
+- [CI e deploy 46234656771](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46234656771): **concluídos com sucesso**.
+- Partida 2D publicada: **teste básico confirmado**, conforme as observações acima.
 
-Após o deploy, registrar a execução/commit publicado e os resultados efetivamente observados. A publicação e os testes do piloto 3D descritos em [LEGADO_3D.md](LEGADO_3D.md) não validam esta nova implementação.
+Ainda precisam de sessão prática: vitória completa e portal; ritmo e dificuldade; continuidade das animações; qualidade auditiva; captura real e reprodução do arquivo; controle físico; diferentes resoluções e equipamentos. Não foi medida uma taxa de quadros nesta rodada. Controles de toque não estão implementados.
+
+A publicação e os testes do piloto 3D descritos em [LEGADO_3D.md](LEGADO_3D.md) pertencem ao histórico preservado na branch `archive/3d-v0.2`.

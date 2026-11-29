@@ -1,4 +1,4 @@
-# Direção de produção — piloto 2D 0.3.0-2d
+# Direção de produção — piloto 2D 0.3.1-2d
 
 Revisão: 29/11/2026.
 
@@ -8,7 +8,7 @@ O projeto segue temporariamente em **2D ilustrado**, após a revisão do resulta
 
 O trabalho anterior permanece na branch [archive/3d-v0.2](https://github.com/emidionogueira1-wq/andarilho-da-fenda/tree/archive/3d-v0.2) e no [registro histórico 3D](LEGADO_3D.md). Uma eventual retomada do 3D dependerá de uma nova decisão de produção.
 
-A versão 0.3.0-2d contém um herói, uma sala e três ondas. A campanha de 20 horas, as seis classes, o segundo protagonista jogável e os quatro biomas não fazem parte desta entrega.
+A versão 0.3.1-2d contém um herói, uma sala e três ondas. A campanha de 20 horas, as seis classes, o segundo protagonista jogável e os quatro biomas não fazem parte desta entrega.
 
 ## Linguagem visual
 

@@ -1,4 +1,4 @@
-# Piloto 2D 0.3.0-2d — contratos de integração
+# Piloto 2D 0.3.1-2d — contratos de integração
 
 Implementação em JavaScript com Canvas 2D. Esta rodada contém uma sala ilustrada, um herói Eclipse masculino, três ondas de 4/6/7 inimigos, duas bênçãos e um portal final. A gravação é opcional. O salvamento 3D não é migrado.
 
@@ -121,6 +121,6 @@ Abrir o painel do gravador pausa o combate. O jogador escolhe a captura e o micr
 
 ## Validação e fonte de verdade
 
-Na revisão local atual, passaram 39 testes Node: 22 do motor, 9 de áudio e 8 do gravador. O empacotamento estático passou. Navegação real, escuta, CI/deploy e captura publicada permanecem pendentes; ver [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md).
+Passaram 43 testes Node: 22 do motor, 9 de áudio, 8 do gravador e 4 de entrada. O build e o deploy passaram, e a versão publicada foi exercitada no navegador. O build versiona as referências locais com uma identificação de conteúdo. Vitória completa em sessão manual, controle físico, avaliação auditiva humana e captura real permanecem pendentes; ver [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md).
 
 Alterações de geometria devem começar em `WORLD` e ser refletidas nesta documentação e na composição da sala. Alterações de APIs devem manter consumidores, testes e este contrato consistentes.

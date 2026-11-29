@@ -1,10 +1,10 @@
 # Andarilho da Fenda
 
-Piloto de ação **2D ilustrado**, versão **0.3.0-2d**, feito em JavaScript com Canvas 2D e Web Audio. A direção atual prioriza personagens élficos legíveis, cenário pintado e combate com movimento ágil.
+Piloto de ação **2D ilustrado**, versão **0.3.1-2d**, feito em JavaScript com Canvas 2D e Web Audio. A direção atual prioriza personagens élficos legíveis, cenário pintado e combate com movimento ágil.
 
 **[Endereço público do projeto](https://emidionogueira1-wq.github.io/andarilho-da-fenda/)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-**Estado desta revisão — 29/11/2026:** o piloto está implementado; passaram 39 testes Node (22 do motor, 9 de áudio e 8 do gravador) e o empacotamento estático. A execução real no navegador, a escuta, a captura, o CI e o deploy 2D ainda estão pendentes. O endereço público pode continuar exibindo a versão anterior até a publicação ser confirmada. Consulte o [registro de validação](docs/VALIDACAO_2D.md).
+**Estado desta revisão — 29/11/2026:** piloto 2D publicado e exercitado no navegador. Passaram **43 testes Node** (22 do motor, 9 de áudio, 8 do gravador e 4 de entrada), o build e o deploy. Foram conferidos a abertura, a sala, movimento, salto, ataques, dano, eliminação de inimigo, pausa, áudio e continuação após recarga. A vitória completa, o controle físico, a escuta por uma pessoa e a captura real ainda precisam de teste. Consulte o [registro de validação](docs/VALIDACAO_2D.md).
 
 ## Escopo atual
 
@@ -83,7 +83,7 @@ Para executar os testes do motor, áudio e gravador com Node.js:
 node --test web2d/tests/*.test.mjs tests/recording.test.mjs
 ```
 
-A publicação 2D empacota `web2d/` com o gravador compartilhado em `dist/`; o workflow usa `tools/build_web2d.py`. O build local passou e gerou cerca de 1,6 MB de conteúdo estático. Não há exportação de Godot nessa entrega. O deploy e seu endereço efetivo devem ser conferidos após a execução da publicação; a presença de arquivos ou de um workflow não comprova que a nova versão esteja no ar.
+A publicação 2D empacota `web2d/` com o gravador compartilhado em `dist/`; o workflow usa `tools/build_web2d.py`. O build local passou e gerou cerca de 1,6 MB de conteúdo estático. Não há exportação de Godot nessa entrega. A [publicação da versão 0.3.1](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46234656771) concluiu com sucesso. O build inclui uma identificação de conteúdo nos caminhos de módulos, estilos e imagens para evitar misturar arquivos de publicações diferentes no cache do navegador.
 
 ## Direção visual e histórico 3D
 
