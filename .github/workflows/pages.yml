@@ -19,25 +19,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Preparar ferramentas gratuitas
-        run: python3 tools/prepare_ci.py --skip-blender yes
-      - name: Verificar e extrair modelos originais
-        run: python3 tools/unpack_assets.py
-      - name: Importar recursos
-        run: .ci-tools/godot --headless --path . --editor --import --quit
-      - name: Verificar fluxo da incursão
-        run: python3 tests/run_checks.py --godot .ci-tools/godot --skip-import --suite flow
-      - name: Verificar movimento e colisões
-        run: python3 tests/run_checks.py --godot .ci-tools/godot --skip-import --suite traversal
-      - name: Verificar ciclo de vida da gravação
-        run: node --test tests/recording.test.mjs
-      - name: Reunir avisos do motor
-        run: .ci-tools/godot --headless --path . --script tools/collect_licenses.gd
-      - name: Exportar versão Web
-        run: |
-          mkdir -p dist
-          .ci-tools/godot --headless --path . --export-release Web dist/index.html
-          python3 tools/package_web.py dist
+      - name: Verificar combate, travessia, salvamento e gravação
+        run: node --test web2d/tests/*.test.mjs tests/recording.test.mjs
+      - name: Empacotar sala ilustrada 2D
+        run: python3 tools/build_web2d.py --out dist
       - uses: actions/configure-pages@v6.0.0
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

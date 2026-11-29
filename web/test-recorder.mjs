@@ -8,6 +8,7 @@ export class PlaytestRecorder {
     this.now = options.now || (() => performance.now());
     this.onChange = options.onChange || (() => {});
     this.onComplete = options.onComplete || (() => {});
+    this.gameAudio = options.gameAudio || (() => globalThis.__riftGameAudio?.());
     this.maxBytes = Number.isFinite(options.maxBytes) && options.maxBytes > 0 ? Math.floor(options.maxBytes) : 240 * 1024 * 1024;
     this.streams = [];
     this.nodes = [];
@@ -68,7 +69,16 @@ export class PlaytestRecorder {
         if (!mic.getAudioTracks().some(track => track.readyState === 'live')) throw new Error('O microfone não forneceu áudio ativo.');
       }
       if (video.some(track => track.readyState !== 'live')) throw new Error('O compartilhamento da tela foi encerrado.');
-      const gameTracks = screen.getAudioTracks().filter(track => track.readyState === 'live');
+      let gameTracks = screen.getAudioTracks().filter(track => track.readyState === 'live');
+      if (!gameTracks.length) {
+        // The 2D game's own audio mix is available even when the browser omits
+        // tab audio. Clone tracks so ending a recording never stops game audio.
+        const ownTracks = this.gameAudio?.()?.getAudioTracks?.().filter(track => track.readyState === 'live') || [];
+        if (ownTracks.length) {
+          const owned = new this.Stream(ownTracks.map(track => track.clone()));
+          this.streams.push(owned); gameTracks = owned.getAudioTracks();
+        }
+      }
       const micTracks = mic?.getAudioTracks().filter(track => track.readyState === 'live') || [];
       const audioSources = [
         ...(gameTracks.length ? [{ tracks: gameTracks, microphone: false }] : []),
@@ -178,7 +188,7 @@ export class PlaytestRecorder {
     const mimeType = this.recorder?.mimeType || this.chunks[0]?.type || 'video/webm';
     const blob = new Blob(this.limitExceeded || this.failedMessage ? [] : this.chunks, { type: mimeType });
     const report = {
-      game: 'Andarilho da Fenda', version: '0.2.0-dev', startedAt: this.startedAt,
+      game: 'Andarilho da Fenda', version: globalThis.document?.documentElement?.dataset?.gameVersion || '0.2.0-dev', startedAt: this.startedAt,
       durationSeconds: Number(duration.toFixed(2)), endReason: this.reason,
       audio: this.audioInfo, events: [...this.events], limitExceeded: this.limitExceeded,
       maxRetainedBytes: this.maxBytes, error: this.failedMessage || undefined
@@ -227,7 +237,7 @@ if (typeof document !== 'undefined' && document.querySelector('#test-tools')) {
   const status = el('record-status');
   let objectURLs = [];
   let timer;
-  const focusGame = () => el('canvas').focus();
+  const focusGame = () => (el('game') || el('canvas'))?.focus();
   const recorder = new PlaytestRecorder({
     onChange(state, audioInfo) {
       el('record-start').disabled = state !== 'idle';

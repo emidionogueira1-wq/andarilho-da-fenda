@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100f19">
+  <meta name="description" content="Andarilho da Fenda: uma aventura de ação ilustrada entre ruínas, sombras e memória.">
+  <title>Andarilho da Fenda</title>
+  <link rel="stylesheet" href="./recorder.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app" aria-label="Andarilho da Fenda">
+    <canvas id="game" width="1600" height="1000" tabindex="0" aria-label="Masmorra. Use WASD para mover, espaço para pular, J para atacar e Escape para pausar."></canvas>
+
+    <section id="title-screen" class="title-screen" data-input-surface aria-labelledby="game-title">
+      <div class="title-art" aria-hidden="true"></div>
+      <div class="title-shade" aria-hidden="true"></div>
+      <div class="title-composition">
+        <svg class="title-sigil" viewBox="0 0 74 80" fill="none" aria-hidden="true"><path d="M17 66V28a20 20 0 0 1 40 0v38M10 68h54M37 4v18M25 41l12-13 12 13-12 22-12-22Z"/><path d="M37 28v35M25 41h24"/></svg>
+        <h1 id="game-title">Andarilho<span class="title-second"><em>da</em> Fenda</span></h1>
+        <p class="title-line">A memória ainda arde nas ruínas.</p>
+        <nav class="title-menu" aria-label="Menu principal">
+          <button id="start-button" class="title-action title-action-primary" type="button" data-default-focus><span class="menu-mark" aria-hidden="true">◇</span><span>Novo jogo</span></button>
+          <button id="continue-button" class="title-action" type="button" disabled><span class="menu-mark" aria-hidden="true">◇</span><span>Continuar</span><span class="saved-note">Incursão salva</span></button>
+          <button id="controls-button" class="title-action title-action-small" type="button"><span class="menu-mark" aria-hidden="true">◇</span><span>Controles</span></button>
+          <button id="settings-button" class="title-action title-action-small" type="button"><span class="menu-mark" aria-hidden="true">◇</span><span>Áudio</span></button>
+        </nav>
+        <p id="loading-status" class="loading-status" role="status">Preparando o Santuário…</p>
+      </div>
+      <footer class="title-footer"><span>O primeiro Santuário</span><span>Versão de desenvolvimento · 2D</span></footer>
+    </section>
+
+    <section id="hud" class="hud" aria-label="Estado da incursão" hidden>
+      <div class="vitals">
+        <div class="vital-heading"><span class="hero-label">ANDARILHO</span><span id="health-text" class="health-text">100 / 100</span></div>
+        <div class="meter health-meter" aria-label="Vida"><div id="health-fill" class="meter-fill"></div></div>
+        <div class="meter energy-meter" aria-label="Energia"><div id="energy-fill" class="meter-fill"></div></div>
+        <div class="resource-line"><span class="flask-symbol" aria-hidden="true">♧</span><span>Frascos <strong id="potion-count">2</strong></span><span class="resource-separator">·</span><span class="key-hint"><kbd>Q</kbd> <span>curar</span></span></div>
+      </div>
+      <div class="journey-state"><div id="wave-text" class="wave-text">Santuário Corrompido</div><div id="objective-text" class="objective-text">Encontre uma passagem entre as ruínas.</div></div>
+      <div class="combat-legend" aria-hidden="true"><span><kbd>J</kbd> espada</span><span><kbd>E</kbd> onda</span><span><kbd>⇧</kbd> esquiva</span><span><kbd>Espaço</kbd> salto</span><span><kbd>Esc</kbd> pausa</span></div>
+    </section>
+
+    <section id="pause-panel" class="overlay pause-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="pause-content overlay-content">
+        <span class="section-rule" aria-hidden="true"></span><p class="section-kicker">Respire entre os ecos</p><h2 id="pause-title">Pausa</h2>
+        <div class="pause-actions"><button id="resume-button" class="menu-button menu-button-main" type="button" data-default-focus data-gamepad-back>Continuar incursão</button><button id="restart-button" class="menu-button" type="button">Recomeçar</button><button id="menu-button" class="menu-button" type="button">Voltar ao início</button></div>
+        <div class="pause-utilities"><button id="pause-controls" class="text-button" type="button">Controles</button><button id="pause-settings" class="text-button" type="button">Áudio</button></div>
+        <p class="quiet-note"><kbd>Esc</kbd> ou <kbd>Start</kbd> para voltar</p>
+      </div>
+    </section>
+
+    <section id="blessing-panel" class="overlay blessing-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="blessing-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="blessing-content overlay-content"><p class="section-kicker">A Fenda se lembra de você</p><h2 id="blessing-title">Escolha uma bênção</h2><p class="section-description">Um poder para acompanhar esta travessia.</p><div id="blessing-options" class="blessing-options"></div></div>
+    </section>
+
+    <section id="result-panel" class="overlay result-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="result-content overlay-content"><span class="result-sigil" aria-hidden="true">◇</span><h2 id="result-title">A memória permanece</h2><p id="result-description" class="result-description"></p><div class="result-actions"><button id="retry-button" class="solid-button" type="button" data-default-focus>Uma nova travessia</button><button id="result-menu-button" class="text-button" type="button" data-gamepad-back>Voltar ao início</button></div></div>
+    </section>
+
+    <section id="controls-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="controls-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="utility-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">Encontre seu ritmo</p><h2 id="controls-title">Controles</h2></div><button id="close-controls" class="close-button" type="button" aria-label="Fechar controles" data-gamepad-back>×</button></header>
+        <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Espada</span><span>J / clique esquerdo</span><span>X / RT</span></div><div role="row"><span>Onda mágica</span><span>E</span><span>Y</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Interagir</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
+        <p class="quiet-note">Apare no instante do golpe. Salte outra vez no ar. Nos menus, use o direcional e A para escolher; B para voltar.</p>
+      </div>
+    </section>
+
+    <section id="settings-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="overlay-veil" aria-hidden="true"></div>
+      <div class="utility-content audio-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">Ouça as ruínas</p><h2 id="settings-title">Áudio</h2></div><button id="close-settings" class="close-button" type="button" aria-label="Fechar áudio" data-gamepad-back>×</button></header>
+        <label class="volume-control" for="music-volume"><span>Música <output id="music-volume-value" for="music-volume">72%</output></span><input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.72"><small>Acordes, ecos e ritmo do Santuário.</small></label>
+        <label class="volume-control" for="sfx-volume"><span>Efeitos <output id="sfx-volume-value" for="sfx-volume">90%</output></span><input id="sfx-volume" type="range" min="0" max="1" step="0.01" value="0.9"><small>Espada, magia e sinais de combate.</small></label>
+        <label class="mute-control" for="mute-audio"><input id="mute-audio" type="checkbox"><span>Silenciar todo o áudio</span></label>
+        <div class="audio-level-row"><label for="audio-level">Saída de som</label><meter id="audio-level" min="0" max="0.25" value="0" aria-label="Saída de som"></meter><span id="audio-level-state">Silêncio</span></div>
+        <div class="audio-test-row"><button id="test-audio" class="outlined-button" type="button">Ouvir teste <span aria-hidden="true">♪</span></button><span id="audio-state" class="quiet-note" role="status">O som será ativado com seu primeiro gesto.</span></div>
+      </div>
+    </section>
+
+    <div id="subtitle" class="subtitle" role="status" aria-live="polite" hidden></div>
+    <aside id="test-tools" aria-label="Gravação do teste" hidden>
+      <details id="record-panel">
+        <summary id="record-summary">Gravar teste</summary>
+        <div class="record-content" data-input-surface>
+          <strong>Comente enquanto joga</strong>
+          <p>Escolha a aba do jogo para gravar. O vídeo fica no seu navegador até você salvá-lo.</p>
+          <label><input id="record-mic" type="checkbox" checked> Incluir meu microfone</label>
+          <button id="record-start" type="button">Iniciar gravação</button>
+          <button id="record-close" type="button" data-gamepad-back>Fechar</button>
+          <p id="record-status" role="status">Trechos de até 15 minutos. F8 marca o instante de um erro.</p>
+          <div id="record-results" hidden><a id="record-video">Salvar vídeo</a><a id="record-report">Salvar marcações</a></div>
+        </div>
+      </details>
+      <button id="record-mark" type="button" hidden>Marcar erro · F8</button>
+      <button id="record-stop" type="button" hidden>Parar</button>
+    </aside>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <button id="enable-audio" class="enable-audio" type="button" aria-label="Ativar o som"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4V9ZM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></svg><span id="audio-status">Ativar som</span></button>
+    <div id="game-loading" class="game-loading" role="status" hidden><span class="loading-rune" aria-hidden="true">◇</span><span>Atravessando a Fenda…</span></div>
+    <noscript><div class="noscript-message">Ative JavaScript para entrar no Santuário.</div></noscript>
+  </main>
+  <script type="module" src="./game.mjs"></script>
+  <script type="module" src="./test-recorder.mjs"></script>
+</body>
+</html>

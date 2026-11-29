@@ -19,3 +19,5 @@ docs/arte/*.png
 # Historical recovery instructions remain in the original project.
 GEMINI.md
 HANDOVER_PROMPT.md
+# Editable full-resolution generations are retained separately; the game uses WebP.
+web2d/assets/*.png

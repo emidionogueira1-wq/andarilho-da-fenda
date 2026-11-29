@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { PlaytestRecorder } from '../web/test-recorder.mjs';
 
 class Track {
-  constructor(kind) { this.kind = kind; this.readyState = 'live'; this.stops = 0; this.listeners = new Map(); }
+  constructor(kind) { this.kind = kind; this.readyState = 'live'; this.stops = 0; this.listeners = new Map(); this.clones = []; }
+  clone() { const cloned = new Track(this.kind); cloned.readyState = this.readyState; this.clones.push(cloned); return cloned; }
   stop() { this.stops++; this.readyState = 'ended'; }
   addEventListener(name, fn) { this.listeners.set(name, fn); }
   removeEventListener(name, fn) { if (this.listeners.get(name) === fn) this.listeners.delete(name); }
@@ -157,6 +158,78 @@ test('mixer records one combined audio track, closes every source, and reports f
   assert.equal(fallback.recorder.stream.getAudioTracks()[0], fallbackTracks[2]);
   fallback.stop();
   assert.ok(allStoppedOnce(fallbackTracks));
+});
+
+test('internal game-audio fallback records cloned tracks and stopping never stops the game source', async () => {
+  const original = new Track('audio'), ended = new Track('audio');
+  ended.stop();
+  const gameStream = new Stream([original, ended]);
+  const videos = [], microphones = [], completed = [];
+  let gameAudioCalls = 0;
+  const capture = new PlaytestRecorder({ Recorder, Stream, Audio: Mixer,
+    gameAudio: () => { gameAudioCalls++; return gameStream; },
+    onComplete: value => completed.push(value), media: {
+      getDisplayMedia: async () => { const video = new Track('video'); videos.push(video); return new Stream([video]); },
+      getUserMedia: async () => { const mic = new Track('audio'); microphones.push(mic); return new Stream([mic]); }
+    }
+  });
+  assert.equal(gameAudioCalls, 0, 'the game source is consulted only after explicit capture starts');
+  await capture.start();
+  const firstClone = original.clones[0], mixer = Mixer.instances.at(-1);
+  assert.equal(gameAudioCalls, 1);
+  assert.equal(original.clones.length, 1);
+  assert.equal(ended.clones.length, 0, 'ended source tracks are not adopted');
+  assert.notEqual(firstClone, original);
+  assert.deepEqual(mixer.nodes.filter(node => node.stream).map(node => node.stream.getAudioTracks()), [[firstClone], [microphones[0]]]);
+  assert.deepEqual(capture.recorder.stream.getAudioTracks(), [mixer.output]);
+  assert.ok(!capture.streams.some(stream => stream.getTracks().includes(original)), 'the original must never enter the recorder cleanup set');
+  capture.stop();
+  assert.ok(allStoppedOnce([videos[0], microphones[0], firstClone, mixer.output]));
+  assert.equal(original.readyState, 'live');
+  assert.equal(original.stops, 0);
+  assert.equal(ended.stops, 1);
+  assert.equal(mixer.closed, 1);
+  assert.ok(mixer.nodes.every(node => node.disconnected === 1));
+  assert.deepEqual(completed[0].report.audio, { microphone: true, gameAudio: true, gameAudioAvailable: true, mixed: true });
+
+  // A later capture must reuse the still-live game source through a new clone.
+  // Without a microphone, that clone goes directly into MediaRecorder.
+  await capture.start({ microphone: false });
+  const secondClone = original.clones[1];
+  assert.equal(gameAudioCalls, 2);
+  assert.notEqual(secondClone, firstClone);
+  assert.equal(secondClone.readyState, 'live');
+  assert.deepEqual(capture.recorder.stream.getAudioTracks(), [secondClone]);
+  capture.stop();
+  assert.ok(allStoppedOnce([videos[1], secondClone]));
+  assert.equal(microphones.length, 1);
+  assert.equal(original.stops, 0);
+  assert.equal(original.readyState, 'live');
+  assert.deepEqual(completed[1].report.audio, { microphone: false, gameAudio: true, gameAudioAvailable: true, mixed: false });
+});
+
+test('screen audio takes precedence over internal game audio without a duplicate mixer source', async () => {
+  const video = new Track('video'), screenAudio = new Track('audio'), mic = new Track('audio'), original = new Track('audio');
+  let gameAudioCalls = 0, complete;
+  const capture = new PlaytestRecorder({ Recorder, Stream, Audio: Mixer,
+    gameAudio: () => { gameAudioCalls++; return new Stream([original]); },
+    onComplete: value => { complete = value; }, media: {
+      getDisplayMedia: async () => new Stream([video, screenAudio]),
+      getUserMedia: async () => new Stream([mic])
+    }
+  });
+  await capture.start();
+  const mixer = Mixer.instances.at(-1);
+  assert.equal(gameAudioCalls, 0, 'tab audio must suppress the internal fallback entirely');
+  assert.equal(original.clones.length, 0);
+  assert.deepEqual(mixer.nodes.filter(node => node.stream).map(node => node.stream.getAudioTracks()), [[screenAudio], [mic]]);
+  assert.deepEqual(capture.recorder.stream.getAudioTracks(), [mixer.output]);
+  assert.deepEqual(mixer.nodes.filter(node => !node.stream).map(node => node.gain.value), [0.25, 0.75]);
+  capture.stop();
+  assert.ok(allStoppedOnce([video, screenAudio, mic, mixer.output]));
+  assert.equal(original.readyState, 'live');
+  assert.equal(original.stops, 0);
+  assert.deepEqual(complete.report.audio, { microphone: true, gameAudio: true, gameAudioAvailable: true, mixed: true });
 });
 
 test('memory ceiling reserves the final chunk and never offers an incomplete oversized video', async () => {
