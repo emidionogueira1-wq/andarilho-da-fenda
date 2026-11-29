@@ -6,7 +6,9 @@ Foram produzidas duas edições da arte autoral aprovada `web2d/assets/title.web
 
 O fundo não contém o protagonista, sua capa ou sua espada. O recorte transparente conserva a identidade, a pose e a grande escala da figura à direita, incluindo o corte natural do corpo no rodapé. Não é uma segmentação pixel a pixel: a edição reconstruiu pequenos traços do cabelo e da capa. Não foram produzidos novos quadros, poses, pernas ou pés.
 
-A animação prevista é uma ilustração articulada por malha: respiração curta no tronco, movimento nas pontas do cabelo e extremidades da capa, com rosto/orelhas e o conjunto antebraço–mão–espada rígidos. Não deve simular caminhada ou uma ação de combate nova. O designer integra o movimento; estes assets sozinhos são duas imagens estáticas.
+A animação integrada é uma ilustração articulada por malha: respiração curta no tronco, movimento nas pontas do cabelo e extremidades da capa, com rosto/orelhas e o conjunto antebraço–mão–espada rígidos. Não simula caminhada ou uma ação de combate nova. O módulo `title-scene.mjs` integra o movimento; estes assets sozinhos são duas imagens estáticas.
+
+A implementação final usa uma grade regular de 10×10 células e 200 triângulos. A amostragem recebe uma margem de 2 pixels para eliminar as costuras visíveis entre recortes. Essa grade substituiu faixas estreitas que esticavam a roupa durante o gesto da espada; os sete testes geométricos e de ciclo de vida passaram com os limites originais. A composição foi inspecionada no navegador em 1363×936 e em um iframe de 667×375. O registro completo está em [VALIDACAO_1_1.md](VALIDACAO_1_1.md).
 
 ## Dimensões e registro
 
@@ -20,7 +22,7 @@ Os dois novos arquivos usam o mesmo quadro completo, sem recorte adicional. O pa
 
 O alpha do protagonista foi verificado: 68,57% dos pixels têm alpha zero; o interior é praticamente opaco, com alpha típico253/255. A conversão PNG→WebP preservou exatamente o canal alpha e os valores RGB dos pixels visíveis. Não foi pintada uma textura quadriculada nem inserido fundo preto.
 
-As regiões rígidas são limites conservadores inspecionados na saída final, não máscaras anatômicas perfeitas. O rosto deve receber uma transformação única e sem deformação local. O polígono da arma protege antebraço, mão, punho, guarda e lâmina no mesmo grupo. Com essa rigidez garantida pelo módulo de integração, o gesto da arma foi aprovado com rotação máxima de **1,4°**, mantendo a translação máxima de **2 unidades**. A última faixa inferior permanece fixa, já que os pés não aparecem, exceto na região da arma: sua transformação rígida tem prioridade para que a ponta da lâmina não se dobre. As demais amplitudes do JSON permanecem inalteradas e serão conferidas na revisão do movimento integrado.
+As regiões rígidas são limites conservadores inspecionados na saída final, não máscaras anatômicas perfeitas. O rosto deve receber uma transformação única e sem deformação local. O polígono da arma protege antebraço, mão, punho, guarda e lâmina no mesmo grupo. Com essa rigidez garantida pelo módulo de integração, o gesto da arma foi aprovado com rotação máxima de **1,4°**, mantendo a translação máxima de **2 unidades**. A última faixa inferior permanece fixa, já que os pés não aparecem, exceto na região da arma: sua transformação rígida tem prioridade para que a ponta da lâmina não se dobre. As demais amplitudes do JSON permanecem inalteradas e foram conferidas na revisão do movimento integrado.
 
 A troca do título estático pelo composto deve acontecer somente após o fundo e o recorte estarem carregados. Em falha de carregamento, conservar a abertura original. Não desenhar o original e o recorte animado simultaneamente: isso duplicaria o personagem.
 

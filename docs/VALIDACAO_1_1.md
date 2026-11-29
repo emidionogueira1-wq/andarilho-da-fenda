@@ -99,4 +99,15 @@ Tela cheia e trava de orientação dependem do navegador. Quando não há suport
 
 ## Publicação
 
-A revisão usa o fluxo existente do GitHub Pages: testes, empacotamento e deploy. A confirmação da execução e o endereço público verificado serão acrescentados após o deploy.
+A revisão foi publicada em **29/11/2026** pelo fluxo existente do GitHub Pages.
+
+- Commit de runtime: `8c42ceea662989b3592924d6b8d7a3d356da2f0a`.
+- [Execução do GitHub Actions 46285957910](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46285957910): **concluída com sucesso**, incluindo build e deploy.
+- O log do build confirmou **199 testes aprovados, zero falhas** e os mesmos **44 arquivos / 11.564.380 bytes** do pacote local.
+- [Endereço público verificado](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.1.0).
+
+A página pública apresentou a versão **1.1.0**, o módulo `game.mjs?v=9cc56f3224ec` e o Canvas do protagonista visível após a troca completa das camadas. Foi continuado o save anterior de Arqueiro da Fenda: a entrada conservou vida 79/105, três frascos, Fúria 21% e a primeira onda. Pausa e Voltar ao início funcionaram. A abertura ficou disponível para o teste do usuário. Não foram observados erros da aplicação no console inspecionado; os avisos da extensão do ambiente foram separados.
+
+![Abertura da versão 1.1 no endereço público](evidencias/andarilho-110-publicado.jpg)
+
+Esta captura é um quadro do título animado. A comparação de movimento fica nos quadros A/B da prévia, e a validação de geometria e suspensão consta dos sete testes específicos. A publicação não transforma a inspeção de layout em um teste de aparelho móvel físico.
