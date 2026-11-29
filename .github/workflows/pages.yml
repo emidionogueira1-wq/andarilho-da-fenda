@@ -19,17 +19,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Reutilizar modelos gerados
-        id: models
-        uses: actions/cache@v6.1.0
-        with:
-          path: assets/models
-          key: art-blender-4.3.2-${{ hashFiles('tools/art/*.py', 'tools/build_assets.py') }}
       - name: Preparar ferramentas gratuitas
-        run: python3 tools/prepare_ci.py --skip-blender ${{ steps.models.outputs.cache-hit == 'true' && 'yes' || 'no' }}
-      - name: Gerar personagens, equipamentos, inimigos e cenário
-        if: steps.models.outputs.cache-hit != 'true'
-        run: python3 tools/build_assets.py --blender .ci-tools/blender/blender --skip-render
+        run: python3 tools/prepare_ci.py --skip-blender yes
+      - name: Verificar e extrair modelos originais
+        run: python3 tools/unpack_assets.py
       - name: Importar recursos
         run: .ci-tools/godot --headless --path . --editor --import --quit
       - name: Verificar fluxo da incursão

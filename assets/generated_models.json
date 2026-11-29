@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "archive": "generated_models.zip",
+  "sha256": "68672b37c85318ba7dd5b2bd4a76987e4e468f401bda67842c156f75359b9456",
+  "files": [
+    {
+      "path": "elfa_eclipse.glb",
+      "bytes": 1033544,
+      "sha256": "e15ff4802ac96523efd4a1797844e44e2807579e07b159bc3f4b1b2791bfb35e"
+    },
+    {
+      "path": "elfa_eclipse_animated.glb",
+      "bytes": 2059680,
+      "sha256": "3e0ba3cd0eaefcf6b7ee6ee6ec629e98cc7dd062a7a5ef183c13c77a19565de0"
+    },
+    {
+      "path": "elfa_eclipse_equipped.glb",
+      "bytes": 1423368,
+      "sha256": "bc4c05d84e21ce84d4f5e6d2a4ee6c74c6cdbf4fa2cbb9b930c7e1b6af0ab7e8"
+    },
+    {
+      "path": "elfo_eclipse.glb",
+      "bytes": 922940,
+      "sha256": "9efc85e671b730e2fedec3e68c437e953fb7bde07ad9ef4e81e0a998daffb417"
+    },
+    {
+      "path": "elfo_eclipse_animated.glb",
+      "bytes": 1924924,
+      "sha256": "19d226d9139cfd17eb4542133df66d0ee2f89f50926a7157d462913c6aaf3021"
+    },
+    {
+      "path": "elfo_eclipse_equipped.glb",
+      "bytes": 1388888,
+      "sha256": "17cb89ff0371506e6a604414d171910c40eef4285d4194d399215747c503c88e"
+    },
+    {
+      "path": "enemy_archer.glb",
+      "bytes": 994068,
+      "sha256": "4541176ddcdd493bbb030001427e5cb0262b3fb5e1a2a030fceb4451bf6fd0e4"
+    },
+    {
+      "path": "enemy_architect.glb",
+      "bytes": 1288624,
+      "sha256": "12a44332fc130c3bd2b60f4bbe7f5169b49597930779847d0e55736b9cedbaaa"
+    },
+    {
+      "path": "enemy_guardian.glb",
+      "bytes": 1359024,
+      "sha256": "65dcfe2349f45a2ead3652a71aebf4ba67af5572568840bbca63b16a40ab255f"
+    },
+    {
+      "path": "enemy_sentinel.glb",
+      "bytes": 1095368,
+      "sha256": "f4e5367c12945970be591c68ca8bfb8e0dc3846164f3b8efe3ceed839b500ade"
+    },
+    {
+      "path": "enemy_veteran.glb",
+      "bytes": 1264116,
+      "sha256": "3c8c18b20f86c3df59690218948b4ced11bc823c7b1318319eec094eb393f324"
+    },
+    {
+      "path": "environment/heal_crystal.glb",
+      "bytes": 8888,
+      "sha256": "578baa63952bda5aa4652326d6681550094c4cc56d11f8b8dd2edf9088282177"
+    },
+    {
+      "path": "environment/key_pedestal.glb",
+      "bytes": 40496,
+      "sha256": "514ec3da8c9af5902ae807278ac6bc046c56a88746144a2085a7d42826819f3c"
+    },
+    {
+      "path": "environment/portal_arch.glb",
+      "bytes": 162372,
+      "sha256": "0f02453b4ffbfaa913579f2f78de6c74d2506eb3d813cd936c786744c589cf66"
+    },
+    {
+      "path": "environment/runic_pillar.glb",
+      "bytes": 32140,
+      "sha256": "59450d1b2293cc44855bcaa30f437d3757a21404732caa36e581b9ac7a606dac"
+    },
+    {
+      "path": "environment/stone_floor.glb",
+      "bytes": 96340,
+      "sha256": "81336b1d43195204cf60961bc2cb1683ec9cfd398154d99f61efe46e492bbdec"
+    },
+    {
+      "path": "environment/stone_wall.glb",
+      "bytes": 120588,
+      "sha256": "c39865c044cad471aa84d4b9ac15c71a664ef55a2440b1dedef1adf5366f761b"
+    },
+    {
+      "path": "environment/torch_sconce.glb",
+      "bytes": 40448,
+      "sha256": "08cb8406a98c7d3da085102c899487bcec93b39823aeeeb6a316f9f6cbb58def"
+    }
+  ]
+}

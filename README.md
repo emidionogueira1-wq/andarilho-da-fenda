@@ -57,7 +57,7 @@ python tools/build_assets.py --blender blender --skip-render
 
 Para produzir também as pranchas de revisão, omita `--skip-render`. `--output-dir` ou `RIFT_ART_OUTPUT` escolhe a pasta de geração. O padrão é `generated-art/`; os arquivos `.blend` intermediários são preservados. As fontes devem ser executadas com Blender 4.3.2 para reproduzir o ambiente validado.
 
-O repositório pode ser distribuído somente com as fontes de arte; nesse caso, esse comando é necessário antes da primeira importação no Godot. A rotina de publicação gera os assets automaticamente e usa cache quando as fontes não mudaram.
+O repositório inclui os modelos prontos em `assets/generated_models.zip`, com hashes em um manifesto. `python tools/unpack_assets.py` verifica e extrai esse conjunto antes da importação. A rotina de publicação faz essa extração automaticamente e não precisa baixar Blender. Depois de alterar e reconstruir a arte, `python tools/bundle_assets.py` atualiza o conjunto versionado.
 
 ## Exportação Web
 
@@ -73,7 +73,7 @@ A exportação deve manter todos os arquivos gerados, incluindo `.wasm`, `.pck`,
 
 ## Publicação automatizada
 
-`.github/workflows/pages.yml` contém a geração de assets, importação, verificações de fluxo e travessia, exportação e deploy no GitHub Pages. A origem de Pages precisa estar configurada para **GitHub Actions**. A existência do workflow, por si só, não comprova que um deploy ocorreu; confirme a execução e a URL retornada pelo GitHub.
+`.github/workflows/pages.yml` contém a verificação dos modelos prontos, importação, verificações de fluxo, travessia e gravação, exportação e deploy no GitHub Pages. A origem de Pages precisa estar configurada para **GitHub Actions**. A existência do workflow, por si só, não comprova que um deploy ocorreu; confirme a execução e a URL retornada pelo GitHub.
 
 ## Verificação e continuidade
 
