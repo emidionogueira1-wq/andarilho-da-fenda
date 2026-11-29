@@ -290,7 +290,7 @@ test('each cleared wave offers three unique choices, grants exactly one, and res
   assert.equal(validateSnapshot(after).ok, true);
 });
 
-test('all three waves and the final warden lead to an elevated portal, not an immediate win', () => {
+test('all three waves and the final warden lead to the oath and elevated portal, not an immediate win', () => {
   const d = active(); clearWave(d);
   d.chooseBlessing(d.state.blessingChoices[0].id); clearWave(d);
   assert.equal(d.state.status, 'blessing');
@@ -301,11 +301,18 @@ test('all three waves and the final warden lead to an elevated portal, not an im
   clearWave(d);
   assert.equal(d.state.kills, 17);
   assert.equal(d.state.status, 'playing');
-  assert.equal(d.state.portalActive, true);
+  assert.equal(d.state.portalActive, false);
   assert.equal(d.drainEvents().filter(e => e.type === 'enemy_death').length, 17);
   assert.equal(validateSnapshot(d.serialize()).ok, true);
+  Object.assign(d.state.player, { x: 280, y: 600, z: 0, vz: 0, onGround: true });
+  d.tick(1 / 120, input({ interactPressed: true }));
+  assert.equal(d.state.mission.echoRecovered, true);
   Object.assign(d.state.player, { x: 920, y: 620, z: 0, vz: 0, onGround: true, attackTimer: 0 });
-  walkTo(d, 920, 580); walkTo(d, 1055, 465); walkTo(d, 1300, 445);
+  walkTo(d, 920, 580); walkTo(d, 1055, 465); walkTo(d, 1195, 450);
+  d.tick(1 / 120, input({ interactPressed: true }));
+  assert.equal(d.state.mission.sealRestored, true);
+  assert.equal(d.state.portalActive, true);
+  walkTo(d, 1300, 445);
   assert.equal(d.state.status, 'won');
   assert.equal(d.drainEvents().filter(e => e.type === 'victory').length, 1);
   assert.equal(validateSnapshot(d.serialize()).ok, true);

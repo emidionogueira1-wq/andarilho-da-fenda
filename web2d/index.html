@@ -28,7 +28,7 @@
         </nav>
         <p id="loading-status" class="loading-status" role="status">Preparando o Santuário…</p>
       </div>
-      <footer class="title-footer"><span>O primeiro Santuário</span><span>Versão de desenvolvimento · 0.3.1 · 2D</span></footer>
+      <footer class="title-footer"><span>O primeiro Santuário</span><span>Versão de desenvolvimento · 0.4.0 · 2D</span></footer>
     </section>
 
     <section id="hud" class="hud" aria-label="Estado da incursão" hidden>
@@ -38,7 +38,15 @@
         <div class="meter energy-meter" aria-label="Energia"><div id="energy-fill" class="meter-fill"></div></div>
         <div class="resource-line"><span class="flask-symbol" aria-hidden="true">♧</span><span>Frascos <strong id="potion-count">2</strong></span><span class="resource-separator">·</span><span class="key-hint"><kbd>Q</kbd> <span>curar</span></span></div>
       </div>
-      <div class="journey-state"><div id="wave-text" class="wave-text">Santuário Corrompido</div><div id="objective-text" class="objective-text">Encontre uma passagem entre as ruínas.</div></div>
+      <div class="journey-state">
+        <div class="mission-tracker" aria-label="Missão atual">
+          <svg class="mission-sigil" viewBox="0 0 30 54" fill="none" aria-hidden="true"><path d="m15 3 9 13-9 17-9-17Z M15 8v32m-7 3 7 8 7-8M9 16h12"/><path d="m2 15 3-3m23 3-3-3"/></svg>
+          <div class="mission-copy"><div id="mission-title" class="mission-title">O juramento do Vigia</div><div id="mission-progress" class="mission-progress" aria-label="Progresso da missão">0/2</div></div>
+        </div>
+        <div id="objective-text" class="objective-text">Sobreviva à primeira onda.</div>
+        <div id="wave-text" class="wave-text">Santuário Corrompido</div>
+      </div>
+      <div id="interaction-hint" class="interaction-hint" role="status" aria-live="polite" hidden></div>
       <div class="combat-legend" aria-hidden="true"><span><kbd>J</kbd> espada</span><span><kbd>E</kbd> onda</span><span><kbd>⇧</kbd> esquiva</span><span><kbd>Espaço</kbd> salto</span><span><kbd>Esc</kbd> pausa</span></div>
     </section>
 
@@ -53,8 +61,16 @@
     </section>
 
     <section id="blessing-panel" class="overlay blessing-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="blessing-title" hidden>
-      <div class="overlay-veil" aria-hidden="true"></div>
-      <div class="blessing-content overlay-content"><p class="section-kicker">A Fenda se lembra de você</p><h2 id="blessing-title">Escolha uma bênção</h2><p class="section-description">Um poder para acompanhar esta travessia.</p><div id="blessing-options" class="blessing-options"></div></div>
+      <div class="overlay-veil blessing-veil" aria-hidden="true"></div>
+      <div class="blessing-content overlay-content">
+        <header class="blessing-heading">
+          <svg class="blessing-heading-mark" viewBox="0 0 160 28" fill="none" aria-hidden="true"><path d="M0 14h53l12-5 15-8 15 8 12 5h53M0 17h43m74 0h43m-80-14 8 11-8 11-8-11Z"/><path d="M80 6v16M75 14h10"/></svg>
+          <h2 id="blessing-title">Escolha sua bênção</h2>
+          <p class="section-description">Um poder para o restante desta incursão.</p>
+        </header>
+        <div id="blessing-options" class="blessing-options" role="group" aria-label="Escolha uma das três bênçãos"></div>
+        <p class="blessing-instructions"><span>Uma escolha. Três caminhos.</span><span><kbd>Enter</kbd> ou <kbd>A</kbd> para receber</span></p>
+      </div>
     </section>
 
     <section id="result-panel" class="overlay result-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
@@ -65,7 +81,7 @@
     <section id="controls-panel" class="overlay utility-overlay" data-input-surface role="dialog" aria-modal="true" aria-labelledby="controls-title" hidden>
       <div class="overlay-veil" aria-hidden="true"></div>
       <div class="utility-content overlay-content"><header class="panel-heading"><div><p class="section-kicker">Encontre seu ritmo</p><h2 id="controls-title">Controles</h2></div><button id="close-controls" class="close-button" type="button" aria-label="Fechar controles" data-gamepad-back>×</button></header>
-        <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Espada</span><span>J / clique esquerdo</span><span>X / RT</span></div><div role="row"><span>Onda mágica</span><span>E</span><span>Y</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Interagir</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
+        <div class="controls-table" role="table" aria-label="Teclado, mouse e controle padrão"><div class="controls-table-head" role="row"><span role="columnheader">Ação</span><span role="columnheader">Teclado / mouse</span><span role="columnheader">Controle</span></div><div role="row"><span>Mover</span><span>W A S D / setas</span><span>Analógico esquerdo</span></div><div role="row"><span>Mirar</span><span>Mouse</span><span>Analógico direito</span></div><div role="row"><span>Espada</span><span>J / clique esquerdo</span><span>X / RT</span></div><div role="row"><span>Onda mágica</span><span>E</span><span>Y</span></div><div role="row"><span>Pular / salto duplo</span><span>Espaço</span><span>A</span></div><div role="row"><span>Esquivar</span><span>Shift</span><span>B</span></div><div role="row"><span>Defender / aparar</span><span>K / clique direito</span><span>LB / LT</span></div><div role="row"><span>Curar</span><span>Q</span><span>RB</span></div><div role="row"><span>Sombra Guia</span><span>C</span><span>Direcional ↓</span></div><div role="row"><span>Escutar eco / restaurar selo</span><span>F</span><span>Direcional ↑</span></div><div role="row"><span>Pausar</span><span>Escape / Tab / P</span><span>Start</span></div></div>
         <p class="quiet-note">Apare no instante do golpe. Salte outra vez no ar. Nos menus, use o direcional e A para escolher; B para voltar.</p>
       </div>
     </section>

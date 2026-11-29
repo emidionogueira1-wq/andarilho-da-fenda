@@ -1,4 +1,4 @@
-# Direção de produção — piloto 2D 0.3.1-2d
+# Direção de produção — piloto 2D 0.4.0-2d
 
 Revisão: 29/11/2026.
 
@@ -8,7 +8,9 @@ O projeto segue temporariamente em **2D ilustrado**, após a revisão do resulta
 
 O trabalho anterior permanece na branch [archive/3d-v0.2](https://github.com/emidionogueira1-wq/andarilho-da-fenda/tree/archive/3d-v0.2) e no [registro histórico 3D](LEGADO_3D.md). Uma eventual retomada do 3D dependerá de uma nova decisão de produção.
 
-A versão 0.3.1-2d contém um herói, uma sala e três ondas. A campanha de 20 horas, as seis classes, o segundo protagonista jogável e os quatro biomas não fazem parte desta entrega.
+A versão 0.4.0-2d contém um herói, uma sala, três ondas e a missão O juramento do Vigia. A campanha de 20 horas, as seis classes, o segundo protagonista jogável e os quatro biomas não fazem parte desta entrega.
+
+O usuário testou a revisão anterior e aprovou a dificuldade, a evolução dos personagens e da sala e o menu inicial. A prioridade desta rodada é melhorar movimento, recompensas e objetivos. Os números de combate e as ondas foram preservados; a composição da abertura também permanece como referência para as outras telas.
 
 ## Linguagem visual
 
@@ -41,21 +43,37 @@ Os arquivos de produção são:
 | `web2d/assets/hero-sheet.webp` | Elfo Eclipse, 12 poses em grade 4 × 3 |
 | `web2d/assets/enemies-sheet.webp` | Quatro tipos de inimigo, 16 poses em grade 4 × 4 |
 | `web2d/assets/sprites.json` | Retângulos de origem e pivôs dos pés por pose |
+| `web2d/assets/hero-move.webp` | Oito poses de corrida, quatro de salto e quatro de repouso |
+| `web2d/assets/enemy-move-a.webp` | Oito poses de locomoção de sentinela e oito de arqueiro |
+| `web2d/assets/enemy-move-b.webp` | Oito poses de locomoção de veterano e oito de guardião |
+| `web2d/assets/animation-atlases.json` | Clips, escala relativa, retângulos e raízes dos novos ciclos |
 
 As ilustrações foram geradas a partir das referências e da direção do projeto. As folhas passaram por uma correção de espaçamento para manter figuras e armas inteiras nas células. Os sprites possuem transparência; sala e título são imagens opacas. Os arquivos carregados pelo jogo são os assets reais desta produção, e não imagens de um possível resultado futuro.
 
-O herói tem poses de repouso, guarda, dano, esquiva, quatro passos de corrida e quatro fases de ataque. Cada inimigo tem repouso, preparação, ataque e dano. O motor acrescenta ondas, projéteis, sinais de perigo e partículas.
+O atlas anterior continua fornecendo guarda, dano, esquiva e quatro fases do ataque do herói, além de preparação, ataque e dano dos inimigos. Os três novos atlases fornecem os ciclos de locomoção. O motor acrescenta ondas, projéteis, sinais de perigo e partículas.
 
-Os pivôs variam entre poses e linhas; o renderer deve usar os metadados. O movimento atual usa essas poses e espelhamento horizontal. Ainda não existe um conjunto completo de animações para oito direções, nem quadros próprios para todas as transições. A continuidade visual precisa ser avaliada durante a partida.
+Os pivôs variam entre poses e linhas; o renderer deve usar os metadados. As passadas avançam com a distância realmente percorrida, e não com uma contagem fixa por frame de tela. A mira quase vertical conserva o lado anterior para evitar inversões repentinas. Subida, apogeu, queda e aterrissagem usam poses próprias. Essas mudanças são de apresentação e não acrescentam atraso aos comandos.
+
+Ainda não existe um conjunto de animações para oito direções. As imagens geradas são uma etapa intermediária: algumas fases opostas, sobretudo no guardião, têm silhuetas próximas e precisam de refinamento. Aumentar a quantidade de imagens não comprova por si só qualidade de animação. A continuidade entre locomoção e combate deve ser julgada na execução real.
+
+## Bênçãos e objetivos
+
+As seis bênçãos recebem emblemas SVG originais: onda, bota, coração enraizado, pacto, poço espectral e espada. As cartas combinam metal envelhecido, hachura e fundo petróleo; sua hierarquia mostra primeiro a identidade do poder, depois efeito e valores. As descrições são as mesmas do motor, e os números destacados são extraídos delas. As cores distinguem famílias de efeitos; não representam raridades ou bônus inexistentes.
+
+A missão O juramento do Vigia acrescenta exploração curta e uma fala de ambientação. A primeira onda revela um Eco no oeste. Ele pode ser ouvido durante o combate ou depois. Vencidas as três ondas, o jogador leva o juramento ao Selo da Galeria e atravessa o portal. Objetivo, progresso e indicação de F / direcional para cima aparecem no HUD. A missão não altera recursos de combate nem cria uma pausa entre ondas.
 
 ## Implementação e uso das referências
 
 A implementação usa JavaScript, Canvas 2D e Web Audio. A arte é carregada como arquivos estáticos. Música e efeitos são sintetizados localmente; o navegador não solicita geração de imagens ou serviços de voz para executar a partida.
 
-Duas referências públicas foram consultadas em 29/11/2026:
+Referências públicas consultadas em 29/11/2026:
 
 - [Frontend Design — Anthropic Skills](https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md): orientação para escolhas visuais específicas do projeto, hierarquia, tipografia, composição e revisão crítica. É uma referência de processo; não é uma biblioteca importada pelo jogo.
 - [Phaser Examples](https://github.com/phaserjs/examples): exemplos para estudo de jogos no navegador. Nenhum código ou pacote de arte desse repositório foi incorporado. O piloto usa Canvas 2D diretamente e não inclui Phaser como dependência.
+- [Thomas Vasseur / Motion Twin — animação de Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-): o autor descreve o trabalho de poses-chave e timing antes dos quadros adicionais. A aplicação nesta revisão é preservar os tempos de impacto e melhorar continuidade e passadas. O jogo continua 2D; não foi adotado o pipeline 3D do artigo.
+- [Supergiant — The Warsong Update](https://www.supergiantgames.com/blog/hades2-warsong-update/): a atualização descreve arte própria para o Altar/Arcana e revisão de menus. A inferência de design aqui é tratar recompensas como parte da direção de arte. Nosso layout e nossos emblemas são originais; não foram extraídos de capturas do jogo.
+- [NoelFB/Celeste](https://github.com/NoelFB/Celeste): repositório oficial com algumas classes publicadas para estudo. Foi consultado como fonte de aprendizado, sem importar código ou assets. Sua licença de código não abrange a arte comercial do jogo.
+- [MDN — requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame): referência técnica sobre progresso temporal independente da frequência do monitor. A revisão conserva o delta de tempo do motor e testa a fase da passada em amostragens de 30 e 144 Hz; isso não equivale a medir FPS no computador do jogador.
 
 A direção artística deve ser revisada a partir de imagens da execução real. Um painel conceitual pode orientar escolhas, mas não comprova fidelidade ou desempenho do jogo.
 
@@ -68,8 +86,8 @@ Antes de ampliar o conteúdo, verificar na versão publicada:
 3. As colisões acompanham o piso, a escada e a galeria desenhados.
 4. O jogador distingue preparação, golpe, dano, aparo e esquiva.
 5. Pulo duplo e esquiva curta funcionam com os controles de uso real.
-6. As três ondas, duas escolhas de bênção e o portal formam uma partida concluível.
+6. As três ondas, duas escolhas de bênção, Eco, Selo e portal formam uma partida concluível.
 7. Menu, pausa, salvamento, retomada de áudio e gravação passam por teste de navegador.
 8. A avaliação do usuário confirma que esta direção visual justifica continuar o projeto.
 
-Os [resultados e pendências de validação](VALIDACAO_2D.md) devem acompanhar essa decisão. Mais salas, protagonistas, equipamentos ou horas de jogo só entram no escopo depois desse marco.
+Os [resultados e pendências de validação](VALIDACAO_2D.md) devem acompanhar essa decisão. A próxima expansão de conteúdo deve ter rotas e objetivos diferentes, inimigos combinados em situações novas e progressão entre salas, sem alongar artificialmente a sala atual para sugerir uma campanha completa.

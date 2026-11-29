@@ -6,11 +6,19 @@
  * Events (drainEvents): start, wave_start, attack, sword_hit, wave, special,
  * jump, land, dash, block, parry, guard_break, hurt, enemy_hurt, enemy_death,
  * telegraph, bolt, heal, shadow, shadow_empty, blessing, blessing_chosen,
- * portal_open, victory, death, denied, save_invalid. Positions belong to the
+ * portal_open, victory, death, denied, save_invalid, mission_update,
+ * echo_recovered, seal_restored. Mission events include text for captions.
+ * Positions belong to the
  * event, not a live actor. Events/visual effects are bounded and never persisted
  * outside serialize(); no DOM, storage, network, audio or wall-clock access.
  *
  * Additional state: waveEnemyTotal, waveKills, portalActive, waveCleared.
+ * mission = {echoRecovered:boolean, sealRestored:boolean}. The mission changes
+ * exploration and the final portal only; it grants no combat resources.
+ * getMissionView(state) returns {title,objective,progress,step,target,
+ * canInteract,optional}. progress is '0/2'|'1/2'|'2/2'; step is
+ * 'combat'|'echo'|'seal'|'portal'|'complete'. target is a fresh object or null.
+ * Only echo/seal targets accept interactPressed, <=70 XY units and <=35 Z.
  * blessingChoices = [{id,name,description}], blessings = unique ID strings.
  * Player extras retain exact action/air state for saves: radius, jumpsUsed,
  * coyote, jumpBuffer, dashDirection, attackFacing, attackElapsed,
@@ -24,6 +32,8 @@
  * A valid playing save is restored PAUSED. start()/resume() resumes it. Saves
  * at a blessing screen keep that screen and those exact choices. Invalid
  * saves create a ready game with loadError and restored=false.
+ * Snapshot v2 migrates valid v1 saves without resetting their combat state.
+ * A v1 save with an open portal receives both completed mission flags.
  */
 
 const freezeDeep = value => {
@@ -53,6 +63,16 @@ export const WORLD = freezeDeep({
   spawn: { x: 570, y: 800, z: 0 },
 });
 
+export const MISSION = freezeDeep({
+  id: 'watcher_oath', title: 'O juramento do Vigia',
+  interactionRadius: 70, heightTolerance: 35,
+  targets: {
+    echo: { id: 'echo', name: 'Eco do Vigia', x: 280, y: 600, z: 0, action: 'Escutar' },
+    seal: { id: 'seal', name: 'Selo da Galeria', x: 1195, y: 450, z: 110, action: 'Restaurar' },
+    portal: { id: 'portal', name: 'Fenda', x: WORLD.portal.x, y: WORLD.portal.y, z: WORLD.portal.z, action: 'Atravessar' },
+  },
+});
+
 export const BLESSINGS = freezeDeep({
   cyan_surge: { id: 'cyan_surge', name: 'Maré Rúnica', description: 'Ondas ciano 25% mais fortes e 25% mais largas.' },
   fleetfoot: { id: 'fleetfoot', name: 'Passo da Andarilha', description: 'Esquiva recarrega mais depressa e movimento ganha 10% de velocidade.' },
@@ -66,7 +86,7 @@ const STATUS = new Set(['ready', 'playing', 'paused', 'blessing', 'won', 'dead']
 const TYPES = new Set(['sentinel', 'archer', 'brute', 'warden']);
 const ENEMY_STATES = new Set(['approach', 'flank', 'guard', 'windup', 'attack', 'recover', 'stunned', 'dead']);
 const PLAYER_ANIMS = new Set(['idle', 'run', 'jump', 'attack', 'cast', 'dash', 'guard', 'hurt', 'dead']);
-const SNAPSHOT_VERSION = 1;
+const SNAPSHOT_VERSION = 2;
 const GRAVITY = 2000;
 const STEP_HEIGHT = 15;
 const EPS = 1e-7;
@@ -80,6 +100,39 @@ const direction = (x, y, fallback = { x: 0, y: -1 }) => {
 };
 const inRect = (x, y, r) => x >= r.x - EPS && x <= r.x + r.width + EPS && y >= r.y - EPS && y <= r.y + r.height + EPS;
 const copy = value => JSON.parse(JSON.stringify(value));
+
+const echoAvailable = state => state.wave >= 2 || (state.wave === 1 && state.waveCleared);
+const allWavesCleared = state => state.wave === 3 && state.waveCleared;
+
+/** Pure presentation contract; it never mutates state or exposes target refs. */
+export function getMissionView(state) {
+  const s = state ?? {}, p = s.player;
+  const echo = s.mission?.echoRecovered === true, seal = s.mission?.sealRestored === true;
+  let step = 'combat', target = null, optional = null;
+  let objective = 'Vença a primeira onda para revelar o Eco do Vigia.';
+  if (s.status === 'won') {
+    step = 'complete'; objective = 'O juramento foi cumprido. A passagem está livre.';
+  } else if (seal) {
+    step = 'portal'; target = { ...MISSION.targets.portal };
+    objective = 'Atravesse a Fenda na galeria.';
+  } else if (!echo && echoAvailable(s)) {
+    step = 'echo'; target = { ...MISSION.targets.echo };
+    objective = 'Recupere o Eco do Vigia junto à parede oeste.';
+    optional = allWavesCleared(s) ? 'As três ondas terminaram. Leve o juramento à galeria.'
+      : 'Uma lembrança espera entre as ruínas do oeste.';
+  } else if (echo && allWavesCleared(s)) {
+    step = 'seal'; target = { ...MISSION.targets.seal };
+    objective = 'Suba a escadaria e restaure o Selo da Galeria.';
+  } else if (echo) {
+    objective = 'Vença as três ondas para despertar o Selo da Galeria.';
+    optional = 'O juramento do Vigia está com você.';
+  }
+  const canInteract = Boolean(s.status === 'playing' && p?.hp > 0 &&
+    (step === 'echo' || step === 'seal') &&
+    dist(p, target) <= MISSION.interactionRadius && Math.abs(p.z - target.z) <= MISSION.heightTolerance);
+  return { title: MISSION.title, objective, progress: `${Number(echo) + Number(seal)}/2`,
+    step, target, canInteract, optional };
+}
 
 /** null means a visible wall/non-walkable footprint, rather than floor z=0. */
 export function floorAt(x, y) {
@@ -173,8 +226,9 @@ function newState() {
   return { status: 'ready', time: 0, roomName: 'Santuário das Marés Rúnicas',
     wave: 0, kills: 0, totalEnemies: 17, waveEnemyTotal: 0, waveKills: 0,
     waveCleared: false, portalActive: false, player: newPlayer(), enemies: [],
+    mission: { echoRecovered: false, sealRestored: false },
     projectiles: [], effects: [], blessingChoices: [], blessings: [],
-    message: 'Atravesse três ondas e alcance o portal na galeria.' };
+    message: 'Cumpra o juramento do Vigia e atravesse a Fenda na galeria.' };
 }
 
 function safeJson(value, seen = new Set(), budget = { n: 0 }) {
@@ -201,13 +255,13 @@ export function validateSnapshot(value) {
       value = JSON.parse(value);
     }
     if (!safeJson(value)) throw new Error('dados não serializáveis');
-    const s = value?.state, p = s?.player;
+    const s = value?.state, p = s?.player, legacy = value?.version === 1;
     const number = (v, min, max) => finite(v) && v >= min && v <= max;
     const integer = (v, min, max) => Number.isInteger(v) && number(v, min, max);
     const vector = v => v && number(v.x, -1.001, 1.001) && number(v.y, -1.001, 1.001) && Math.hypot(v.x, v.y) > .9 && Math.hypot(v.x, v.y) < 1.01;
     const position = a => a && number(a.x, 95, 1515) && number(a.y, 425, 940) && number(a.z, -2, 650);
     const bools = (a, keys) => keys.every(k => typeof a[k] === 'boolean');
-    if (value?.version !== SNAPSHOT_VERSION || !integer(value.seed, 0, 0xffffffff) || !integer(value.rng, 1, 0xffffffff) || !integer(value.nextId, 1, 100000000)) throw new Error('versão ou cabeçalho inválido');
+    if ((!legacy && value?.version !== SNAPSHOT_VERSION) || !integer(value.seed, 0, 0xffffffff) || !integer(value.rng, 1, 0xffffffff) || !integer(value.nextId, 1, 100000000)) throw new Error('versão ou cabeçalho inválido');
     if (!s || !STATUS.has(s.status) || !number(s.time, 0, 864000) || typeof s.roomName !== 'string' || typeof s.message !== 'string') throw new Error('estado inválido');
     if (!integer(s.wave, 0, 3) || s.totalEnemies !== 17 || !integer(s.kills, 0, 17) || !integer(s.waveKills, 0, 7) || !integer(s.waveEnemyTotal, 0, 7) || !bools(s, ['portalActive', 'waveCleared'])) throw new Error('progresso inválido');
     if (!Array.isArray(s.blessings) || s.blessings.length > 2 || new Set(s.blessings).size !== s.blessings.length || s.blessings.some(id => !Object.hasOwn(BLESSINGS, id))) throw new Error('bênçãos inválidas');
@@ -238,10 +292,22 @@ export function validateSnapshot(value) {
     if (s.blessings.length !== Math.max(0,s.wave-1)) throw new Error('progressão de bênçãos inválida');
     if (s.status === 'blessing' && (s.wave < 1 || s.wave > 2 || s.blessingChoices.length !== 3 || !s.waveCleared)) throw new Error('recompensa incompleta');
     if (s.status !== 'blessing' && s.blessingChoices.length !== 0) throw new Error('escolhas fora da recompensa');
-    if (s.waveCleared !== (s.wave > 0 && s.waveKills === s.waveEnemyTotal) || s.portalActive !== (s.wave === 3 && s.waveCleared)) throw new Error('portal inconsistente');
+    if (s.waveCleared !== (s.wave > 0 && s.waveKills === s.waveEnemyTotal)) throw new Error('ondas inconsistentes');
+    if (legacy) {
+      // Validate the original v1 invariant BEFORE granting migration flags.
+      if (s.portalActive !== allWavesCleared(s)) throw new Error('portal antigo inconsistente');
+    } else {
+      if (!s.mission || Array.isArray(s.mission) || !bools(s.mission, ['echoRecovered','sealRestored'])) throw new Error('missão inválida');
+      if ((s.mission.echoRecovered && !echoAvailable(s)) ||
+        (s.mission.sealRestored && (!s.mission.echoRecovered || !allWavesCleared(s)))) throw new Error('ordem da missão inválida');
+      if (s.portalActive !== Boolean(allWavesCleared(s) && s.mission.sealRestored)) throw new Error('portal inconsistente');
+    }
     if (s.status === 'won' && !s.portalActive) throw new Error('vitória sem portal');
     if (s.enemies.filter(e=>!e.dead).length !== s.waveEnemyTotal-s.waveKills) throw new Error('inimigos inconsistentes');
-    return { ok: true, snapshot: copy(value) };
+    const snapshot = copy(value);
+    snapshot.version = SNAPSHOT_VERSION;
+    if (legacy) snapshot.state.mission = { echoRecovered: s.portalActive, sealRestored: s.portalActive };
+    return { ok: true, snapshot };
   } catch (error) {
     return { ok: false, error: `Salvamento 2D inválido: ${error.message}.` };
   }
@@ -397,12 +463,32 @@ export class Dungeon {
     this._updateProjectiles(dt);
     if (s.status !== 'playing') return;
     this._checkWave();
+    if (input.interactPressed) this._tryMissionInteraction();
     if (s.status === 'playing' && s.portalActive && Math.abs(s.player.z-WORLD.portal.z) < 30 &&
-      dist(s.player,WORLD.portal) < (input.interactPressed ? 85 : 35)) {
+      dist(s.player,WORLD.portal) < 35) {
       s.status = 'won'; this._cancelActions();
       s.message = 'A passagem está livre. Você atravessou o Santuário.';
       this._emit('victory',WORLD.portal); this._effect('portal',WORLD.portal,120,1.5);
     }
+  }
+
+  _tryMissionInteraction() {
+    const s = this.state, view = getMissionView(s);
+    if (!view.canInteract) return false;
+    const at = view.target;
+    if (view.step === 'echo') {
+      s.mission.echoRecovered = true;
+      this._emit('echo_recovered', at, { text: '“Guardei esta passagem. Leve meu juramento ao selo da galeria.”' });
+    } else if (view.step === 'seal') {
+      s.mission.sealRestored = true;
+      s.portalActive = true;
+      this._emit('seal_restored', at, { text: 'O selo reconhece o juramento do Vigia. A Fenda volta a se abrir.' });
+      this._emit('portal_open', WORLD.portal);
+    }
+    const updated = getMissionView(s);
+    s.message = updated.objective;
+    this._emit('mission_update', at, { text: updated.objective, step: updated.step, progress: updated.progress });
+    return true;
   }
 
   _setAnim(name) {
@@ -790,7 +876,7 @@ export class Dungeon {
     if(p.hp<=0){
       this.state.status='dead';p.shadow=false;this._cancelActions();
       this.state.waveCleared=this.state.wave>0 && this.state.waveKills===this.state.waveEnemyTotal;
-      this.state.portalActive=this.state.wave===3 && this.state.waveCleared;
+      this.state.portalActive=this.state.wave===3 && this.state.waveCleared && this.state.mission.sealRestored;
       this.state.message='A Fenda espera por sua próxima tentativa.';this._emit('death');
     }
     return actual;
@@ -801,8 +887,10 @@ export class Dungeon {
     if(s.waveCleared || s.wave===0 || s.enemies.some(e=>!e.dead))return;
     s.waveCleared=true;
     if(s.wave===3){
-      s.portalActive=true;s.message='O portal está livre. Suba a escadaria e atravesse a galeria.';
-      this._emit('portal_open',WORLD.portal);this._effect('portal',WORLD.portal,110,1.5);return;
+      const mission = getMissionView(s);
+      s.message=mission.objective;
+      this._emit('mission_update',mission.target ?? WORLD.portal,{text:mission.objective,step:mission.step,progress:mission.progress});
+      return;
     }
     const remaining=Object.keys(BLESSINGS).filter(id=>!s.blessings.includes(id));
     for(let i=remaining.length-1;i>0;i--){const j=Math.floor(this._random()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]];}
@@ -810,5 +898,6 @@ export class Dungeon {
     this._cancelActions();s.player.shadow=false;
     s.status='blessing';s.message='Escolha uma bênção para enfrentar a próxima onda.';
     this._emit('blessing',s.player,{choices:s.blessingChoices});
+    if(s.wave===1)this._emit('mission_update',MISSION.targets.echo,{text:'O Eco do Vigia despertou junto à parede oeste.',step:'echo',progress:'0/2'});
   }
 }

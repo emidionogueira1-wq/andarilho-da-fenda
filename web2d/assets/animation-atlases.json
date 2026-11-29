@@ -1,0 +1,1185 @@
+{
+  "version": 1,
+  "rootPolicy": "Virtual ground/root registration; never recalculate from alpha bottom. Run frames 3/7 preserve airborne feet. Jump apex root is anatomical and does not include scene jump height.",
+  "scalePolicy": "One anatomical scaleToLegacy per character, shared across its clips; no per-frame size normalization.",
+  "motionValidatedInBrowser": false,
+  "atlases": {
+    "heroMove": {
+      "file": "hero-move.webp",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 276,
+          "root": {
+            "x": 182,
+            "y": 276
+          },
+          "bounds": {
+            "x": 49,
+            "y": 69,
+            "width": 223,
+            "height": 207
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 276,
+          "root": {
+            "x": 182,
+            "y": 276
+          },
+          "bounds": {
+            "x": 50,
+            "y": 73,
+            "width": 210,
+            "height": 202
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 276,
+          "root": {
+            "x": 182,
+            "y": 276
+          },
+          "bounds": {
+            "x": 39,
+            "y": 67,
+            "width": 209,
+            "height": 208
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 276,
+          "root": {
+            "x": 182,
+            "y": 276
+          },
+          "bounds": {
+            "x": 42,
+            "y": 61,
+            "width": 210,
+            "height": 206
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 54,
+            "y": 69,
+            "width": 207,
+            "height": 210
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 51,
+            "y": 70,
+            "width": 200,
+            "height": 206
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 43,
+            "y": 66,
+            "width": 208,
+            "height": 211
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 42,
+            "y": 56,
+            "width": 211,
+            "height": 212
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 45,
+            "y": 108,
+            "width": 213,
+            "height": 169
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 244,
+          "root": {
+            "x": 182,
+            "y": 244
+          },
+          "bounds": {
+            "x": 41,
+            "y": 32,
+            "width": 208,
+            "height": 177
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 257,
+          "root": {
+            "x": 182,
+            "y": 257
+          },
+          "bounds": {
+            "x": 36,
+            "y": 44,
+            "width": 203,
+            "height": 211
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 182,
+          "footY": 277,
+          "root": {
+            "x": 182,
+            "y": 277
+          },
+          "bounds": {
+            "x": 27,
+            "y": 91,
+            "width": 216,
+            "height": 186
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 270,
+          "root": {
+            "x": 182,
+            "y": 270
+          },
+          "bounds": {
+            "x": 50,
+            "y": 53,
+            "width": 221,
+            "height": 218
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 270,
+          "root": {
+            "x": 182,
+            "y": 270
+          },
+          "bounds": {
+            "x": 44,
+            "y": 50,
+            "width": 226,
+            "height": 221
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 270,
+          "root": {
+            "x": 182,
+            "y": 270
+          },
+          "bounds": {
+            "x": 41,
+            "y": 45,
+            "width": 230,
+            "height": 226
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 182,
+          "footY": 270,
+          "root": {
+            "x": 182,
+            "y": 270
+          },
+          "bounds": {
+            "x": 49,
+            "y": 56,
+            "width": 222,
+            "height": 215
+          },
+          "registration": "virtual"
+        }
+      ],
+      "sourcePng": "exec-f1e16271-90c5-4b0d-99a4-e3a6fed95706.png",
+      "sha256": "36662b3f32025dbf19e079c4b4c968649b41c4db7af49f5ca301c6d657750879",
+      "alphaPreserved": true,
+      "boundsAlphaThreshold": 64,
+      "allFiguresInsideCells": true
+    },
+    "enemyMoveA": {
+      "file": "enemy-move-a.webp",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 91,
+            "y": 67,
+            "width": 161,
+            "height": 200
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 84,
+            "y": 66,
+            "width": 144,
+            "height": 199
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 94,
+            "y": 62,
+            "width": 128,
+            "height": 204
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 74,
+            "y": 63,
+            "width": 164,
+            "height": 200
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 79,
+            "y": 59,
+            "width": 176,
+            "height": 209
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 78,
+            "y": 60,
+            "width": 149,
+            "height": 207
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 80,
+            "y": 61,
+            "width": 135,
+            "height": 207
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 267,
+          "root": {
+            "x": 172,
+            "y": 267
+          },
+          "bounds": {
+            "x": 75,
+            "y": 65,
+            "width": 161,
+            "height": 205
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 83,
+            "y": 62,
+            "width": 173,
+            "height": 203
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 80,
+            "y": 63,
+            "width": 173,
+            "height": 201
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 77,
+            "y": 55,
+            "width": 175,
+            "height": 211
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 74,
+            "y": 53,
+            "width": 174,
+            "height": 209
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 77,
+            "y": 55,
+            "width": 179,
+            "height": 213
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 68,
+            "y": 61,
+            "width": 182,
+            "height": 207
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 77,
+            "y": 60,
+            "width": 164,
+            "height": 207
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 174,
+          "footY": 267,
+          "root": {
+            "x": 174,
+            "y": 267
+          },
+          "bounds": {
+            "x": 70,
+            "y": 64,
+            "width": 174,
+            "height": 202
+          },
+          "registration": "virtual"
+        }
+      ],
+      "sourcePng": "exec-87afd3a9-b296-40f8-83cb-6a79654fbb96.png",
+      "sha256": "1e8d3efb758de1bc42cb7c34c577f4f58d402fabbb0fa26735d69963f9233693",
+      "alphaPreserved": true,
+      "boundsAlphaThreshold": 64,
+      "allFiguresInsideCells": true
+    },
+    "enemyMoveB": {
+      "file": "enemy-move-b.webp",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 77,
+            "y": 76,
+            "width": 186,
+            "height": 195
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 79,
+            "y": 78,
+            "width": 182,
+            "height": 193
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 77,
+            "y": 76,
+            "width": 169,
+            "height": 194
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 77,
+            "y": 73,
+            "width": 163,
+            "height": 194
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 83,
+            "y": 72,
+            "width": 170,
+            "height": 200
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 85,
+            "y": 80,
+            "width": 167,
+            "height": 189
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 82,
+            "y": 79,
+            "width": 163,
+            "height": 189
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "anchorX": 169,
+          "footY": 271,
+          "root": {
+            "x": 169,
+            "y": 271
+          },
+          "bounds": {
+            "x": 62,
+            "y": 78,
+            "width": 183,
+            "height": 194
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 59,
+            "y": 39,
+            "width": 209,
+            "height": 227
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 59,
+            "y": 38,
+            "width": 208,
+            "height": 228
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 63,
+            "y": 36,
+            "width": 203,
+            "height": 229
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 60,
+            "y": 36,
+            "width": 212,
+            "height": 225
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 60,
+            "y": 37,
+            "width": 214,
+            "height": 228
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 59,
+            "y": 38,
+            "width": 202,
+            "height": 227
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 63,
+            "y": 36,
+            "width": 188,
+            "height": 230
+          },
+          "registration": "virtual"
+        },
+        {
+          "rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "anchorX": 172,
+          "footY": 266,
+          "root": {
+            "x": 172,
+            "y": 266
+          },
+          "bounds": {
+            "x": 59,
+            "y": 36,
+            "width": 204,
+            "height": 229
+          },
+          "registration": "virtual"
+        }
+      ],
+      "sourcePng": "exec-000a155e-1a5e-43bf-8850-6033f2a87e82.png",
+      "sha256": "e7376da29b266a3de80f3c0467f7ce5dd8f2bd9fa181a95660e1e32d5a5c1cac",
+      "alphaPreserved": true,
+      "boundsAlphaThreshold": 64,
+      "allFiguresInsideCells": true
+    }
+  },
+  "clips": {
+    "hero_run": {
+      "atlas": "heroMove",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 12,
+      "stride": 176,
+      "loop": true,
+      "scaleToLegacy": 1.14285714,
+      "sourceBodyHeight": 217,
+      "legacyBodyHeight": 248
+    },
+    "hero_jump": {
+      "atlas": "heroMove",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 8,
+      "stride": 0,
+      "loop": false,
+      "scaleToLegacy": 1.14285714,
+      "sourceBodyHeight": 217,
+      "legacyBodyHeight": 248
+    },
+    "hero_idle": {
+      "atlas": "heroMove",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 2.5,
+      "stride": 0,
+      "loop": true,
+      "scaleToLegacy": 1.14285714,
+      "sourceBodyHeight": 217,
+      "legacyBodyHeight": 248
+    },
+    "sentinel_run": {
+      "atlas": "enemyMoveA",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 9,
+      "stride": 120,
+      "loop": true,
+      "scaleToLegacy": 0.88,
+      "sourceBodyHeight": 200,
+      "legacyBodyHeight": 176
+    },
+    "archer_run": {
+      "atlas": "enemyMoveA",
+      "frames": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 8,
+      "stride": 112,
+      "loop": true,
+      "scaleToLegacy": 0.87745098,
+      "sourceBodyHeight": 204,
+      "legacyBodyHeight": 179
+    },
+    "brute_run": {
+      "atlas": "enemyMoveB",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 7,
+      "stride": 100,
+      "loop": true,
+      "scaleToLegacy": 0.8,
+      "sourceBodyHeight": 195,
+      "legacyBodyHeight": 156
+    },
+    "warden_run": {
+      "atlas": "enemyMoveB",
+      "frames": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 7,
+      "stride": 140,
+      "loop": true,
+      "scaleToLegacy": 0.81140351,
+      "sourceBodyHeight": 228,
+      "legacyBodyHeight": 185
+    }
+  }
+}

@@ -1,4 +1,23 @@
-# Validação — piloto 2D 0.3.1-2d
+# Validação — piloto 2D 0.4.0-2d
+
+## Revisão 0.4.0 — 29/11/2026
+
+A revisão responde ao teste do usuário: dificuldade e abertura aprovadas; prioridade para fluidez, bênçãos, missão e magia orgânica. O balanceamento não foi recalibrado. Foram acrescentados três atlas de movimento, seleção de poses por deslocamento, cartas ilustradas, O juramento do Vigia e efeitos de Fenda/espada.
+
+**Verificação local concluída:** 60 testes aprovados, zero falhas/ignorados; sintaxe dos sete módulos principais válida; empacotamento de 21 arquivos de runtime com **4.523.802 bytes**, além do manifesto. A publicação e a inspeção no navegador serão registradas abaixo após execução.
+
+| Área nova | Evidência local | Limite |
+| --- | --- | --- |
+| Dificuldade preservada | STATS e WAVES comparados byte a byte; métodos de dano, movimento, IA e recompensa mantidos | Percepção e equilíbrio precisam da sessão do jogador |
+| Animação | 5 testes: distância a 30/144 Hz, bloqueio, direção, salto, prioridade de combate, imutabilidade e reinício | Não é medição de FPS; poses do Guardião ainda precisam de refinamento |
+| Missão e salvamento | 12 testes: ordem Eco/Selo, distância/altura, interação única, pausa, portal e migração v1/v2 | A simulação não confirma o enquadramento da UI |
+| Bênçãos | Seis SVGs válidos; nomes/descrições do motor preservados; foco e callback revisados | Aparência completa depende do navegador |
+| Magia | Funções determinísticas, objetos de jogo não modificados, Canvas restaurado e movimento reduzido respeitado | Não demonstra a aparência em movimento ou desempenho do equipamento |
+| Fundo da Fenda | Imagem editada inspecionada; somente região lógica `(1105,0,390,335)` é composta sobre o cenário original | A geração alterou texturas fora da região; por isso o restante da imagem nova não é usado |
+
+Uma revisão de integração também corrigiu a geração de rastros durante pausa e a instrução da Sombra, que descrevia uma cura/recarga passiva inexistente no motor. Essas correções não mudam atributos ou recursos.
+
+## Histórico da revisão 0.3.1-2d
 
 Registro de 29/11/2026. Esta revisão descreve o piloto em `web2d/` e a versão publicada no GitHub Pages.
 

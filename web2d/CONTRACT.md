@@ -1,6 +1,6 @@
-# Piloto 2D 0.3.1-2d — contratos de integração
+# Piloto 2D 0.4.0-2d — contratos de integração
 
-Implementação em JavaScript com Canvas 2D. Esta rodada contém uma sala ilustrada, um herói Eclipse masculino, três ondas de 4/6/7 inimigos, duas bênçãos e um portal final. A gravação é opcional. O salvamento 3D não é migrado.
+Implementação em JavaScript com Canvas 2D. Esta rodada contém uma sala ilustrada, um herói Eclipse masculino, três ondas de 4/6/7 inimigos, duas bênçãos e a missão O juramento do Vigia, que abre o portal final. A gravação é opcional. O salvamento 3D não é migrado; saves do piloto 2D anterior são migrados.
 
 ## Arquivos e distribuição
 
@@ -11,6 +11,8 @@ Implementação em JavaScript com Canvas 2D. Esta rodada contém uma sala ilustr
 | `audio.mjs`, `tests/audio.test.mjs` | Música/SFX procedurais, volumes, retomada e captura da mistura |
 | `index.html`, `style.css` | Menu, HUD, pausa, controles, áudio, bênção e resultado |
 | `game.mjs` | Integração, câmera e renderização Canvas 2D |
+| `animation.mjs` | Passadas por distância, fases do salto e seleção de poses, sem alterar a simulação |
+| `blessing-ui.mjs` | Cartas de recompensa, emblemas SVG originais e navegação por teclado |
 | `assets/` | WebP e metadados dos sprites |
 | `../web/test-recorder.mjs`, `../web/recorder.css` | Gravador compartilhado, copiado pelo empacotamento |
 | `../tools/build_web2d.py` | Verificação de sintaxe e preparação da distribuição estática |
@@ -38,11 +40,11 @@ O polígono da escada no plano dos pés é `[(860,580),(980,580),(1110,460),(990
 
 `floorAt(x,y)` devolve a altura transitável ou `null` para parede/área sem piso. Os limites gerais não tornam todo o retângulo caminhável. O deslocamento considera o raio do ator, a altura do piso e uma tolerância de degrau de 15 unidades. As faces da galeria e as quedas são tratadas pelo motor; não acrescentar colisões invisíveis para objetos apenas pintados.
 
-O portal só fica ativo depois da terceira onda. A vitória exige diferença de altura menor que 30 e distância plana menor que 35; com interação pressionada, o alcance é 85. O centro pintado do portal é uma posição de desenho, distinta da coordenada de apoio em `WORLD.portal`.
+O portal só fica ativo depois da terceira onda, com o Eco recuperado e o Selo restaurado. A vitória exige diferença de altura menor que 30 e distância plana menor que 35. F interage com os alvos da missão e não amplia o alcance da travessia. O centro pintado do portal é uma posição de desenho, distinta da coordenada de apoio em `WORLD.portal`.
 
 ## Motor e estado
 
-Exports: `WORLD`, `BLESSINGS`, `Dungeon`, `floorAt`, `groundHeightAt`, `segmentCylinderHit` e `validateSnapshot`.
+Exports: `WORLD`, `MISSION`, `getMissionView`, `BLESSINGS`, `Dungeon`, `floorAt`, `groundHeightAt`, `segmentCylinderHit` e `validateSnapshot`.
 
 Construção: `new Dungeon({seed=1,saved=null})`.
 
@@ -53,6 +55,7 @@ Métodos públicos: `start()`, `pause()`, `resume()`, `tick(dt,input)`, `chooseB
 - `status`: `ready`, `playing`, `paused`, `blessing`, `won` ou `dead`.
 - `time, roomName, wave, kills, totalEnemies, waveEnemyTotal, waveKills, waveCleared, portalActive`.
 - `player, enemies, projectiles, effects, blessingChoices, blessings, message`.
+- `mission: {echoRecovered:boolean, sealRestored:boolean}`.
 
 `player` contém posição/altura, velocidade vertical, recursos, colisão, direção, animação e temporizadores. Os campos consumidos pelo renderer incluem `facing, anim, animTime, attackTimer, attackElapsed, attackDuration, attackKind, attackFacing, dashTimer, hurtTimer, shadow, shadowEssence, cooldowns`.
 
@@ -61,6 +64,12 @@ Inimigos usam `type` em `sentinel|archer|brute|warden`; estados em `approach|fla
 Projéteis usam `type=wave|bolt` e `owner=player|enemy`; carregam `x,y,z,vx,vy,vz,ttl,damage,radius,heightRadius,hitIds,special,combo,sourceId`. A onda do corte recebe os IDs já atingidos no corpo a corpo. Um projétil não reaplica dano a um ID já registrado.
 
 `tick()` só avança em `playing` e subdivide o tempo em passos de no máximo 1/120 s. O motor não depende de DOM, Canvas, armazenamento, rede ou áudio.
+
+## Missão
+
+`MISSION` define o Eco em `(280,600,0)`, o Selo em `(1195,450,110)` e o portal existente. O Eco fica disponível depois da primeira onda; a próxima onda continua começando imediatamente após a bênção. F / direcional para cima interage a distância plana `<=70` e diferença de altura `<=35`, somente durante `playing`. O Eco pode ser recuperado durante ou após o combate. O Selo exige o Eco e as três ondas concluídas. Nenhuma interação concede atributos ou recursos.
+
+`getMissionView(state)` é puro e retorna `{title,objective,progress,step,target,canInteract,optional}`. `progress` é texto `0/2`, `1/2` ou `2/2`; `step` é `combat|echo|seal|portal|complete`; `target` é uma cópia dos metadados ou `null`. Não modificar o estado a partir do renderer.
 
 ## Input
 
@@ -78,13 +87,15 @@ Input por frame:
 
 ## Eventos e salvamento
 
-`drainEvents()` devolve e esvazia eventos com `type,x,y,z` e campos adicionais conforme a ação. Nomes: `start,wave_start,attack,sword_hit,wave,special,jump,land,dash,block,parry,guard_break,hurt,enemy_hurt,enemy_death,telegraph,bolt,heal,shadow,shadow_empty,blessing,blessing_chosen,portal_open,victory,death,denied,save_invalid`.
+`drainEvents()` devolve e esvazia eventos com `type,x,y,z` e campos adicionais conforme a ação. Nomes: `start,wave_start,attack,sword_hit,wave,special,jump,land,dash,block,parry,guard_break,hurt,enemy_hurt,enemy_death,telegraph,bolt,heal,shadow,shadow_empty,blessing,blessing_chosen,portal_open,victory,death,denied,save_invalid,mission_update,echo_recovered,seal_restored`.
 
 A integração consome esses eventos para áudio, efeitos e interface. Efeitos visuais não devem aplicar dano novamente.
 
 `serialize()` produz snapshot versionado com estado, semente, RNG e próximo ID. `validateSnapshot()` valida o conteúdo; restauração inválida retorna uma partida pronta com `restored=false` e `loadError`.
 
 Um snapshot de combate é restaurado em pausa e retomado por `start()/resume()`. Um snapshot de bênção conserva o painel e suas opções. A integração usa `localStorage` com a chave `andarilho_fenda_2d_v1`; o motor permanece independente do armazenamento.
+
+O formato atual é v2. A chave de armazenamento permanece igual para encontrar saves v1; a validação verifica primeiro as regras antigas e migra os dados sem reiniciar o combate. Um portal antigo já aberto recebe ambas as flags da missão concluídas. Saves v2 rejeitam selo restaurado antes do Eco ou portal aberto antes da conclusão das ondas.
 
 ## Arte e renderização
 
@@ -101,11 +112,17 @@ Herói: linha 0 = idle/guard/hurt/dash; linha 1 = quatro poses de corrida; linha
 
 O renderer usa Canvas 2D, espelhamento horizontal e ordenação dos atores pela posição projetada. Ondas, projéteis, sinais de perigo e partículas são desenhados pelo código.
 
+`animation-atlases.json` descreve os novos `hero-move.webp`, `enemy-move-a.webp` e `enemy-move-b.webp`. Cada atlas fornece `frames` com retângulo e pivô; cada clip fornece `atlas`, `frames`, `scaleToLegacy` e, quando aplicável, `stride`/`fps`. `scaleToLegacy` multiplica a escala visual anterior, sem modificar colisões.
+
+`MotionAnimator.update(state,dt)` registra a distância realmente percorrida. Corrida/locomoção avança por distância dividida pelo comprimento da passada; não avança com o ator bloqueado. A pose de combate tem prioridade; o salto distingue subida, apogeu, queda e aterrissagem. A troca esquerda/direita tem uma zona estável perto da mira vertical. O módulo nunca modifica o estado do motor e é reiniciado ao começar/continuar uma partida.
+
 ## UI e áudio
 
 Os painéis `title-screen,pause-panel,controls-panel,settings-panel,blessing-panel,result-panel` são superfícies de input. O atributo `hidden` precisa prevalecer no CSS. A UI de partida só deve alterar seus painéis enquanto `inGame` estiver ativo.
 
 Pausa: `resume-button,restart-button,menu-button,pause-controls,pause-settings`. Áudio: `music-volume,sfx-volume,mute-audio,test-audio,enable-audio,audio-state,audio-level`. Bênção: `blessing-options`. Resultado: `retry-button,result-menu-button`.
+
+HUD de missão: `mission-title,mission-progress,objective-text,interaction-hint`; `wave-text` conserva onda e adversários restantes. `renderBlessingChoices(target,choices,onChoose,{owned=[]})` gera botões nativos; `onChoose(id,choice)` pode devolver `false` para rejeitar a seleção. A integração fecha o painel somente após `game.chooseBlessing()` confirmar, salva e devolve foco ao Canvas. Os valores exibidos nas cartas vêm das descrições do motor.
 
 `RiftAudio` oferece `unlock(),setVolumes(),play(),setActive(),setIntensity(),getCaptureStream(),getLevel(),destroy()`, além de `settings` e `state`. A chave de preferências é `andarilho.2d.audio.v1`.
 
@@ -121,6 +138,6 @@ Abrir o painel do gravador pausa o combate. O jogador escolhe a captura e o micr
 
 ## Validação e fonte de verdade
 
-Passaram 43 testes Node: 22 do motor, 9 de áudio, 8 do gravador e 4 de entrada. O build e o deploy passaram, e a versão publicada foi exercitada no navegador. O build versiona as referências locais com uma identificação de conteúdo. Vitória completa em sessão manual, controle físico, avaliação auditiva humana e captura real permanecem pendentes; ver [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md).
+O conjunto atual tem 60 testes Node: 22 do motor, 12 da missão/migração, 5 da animação, 9 de áudio, 8 do gravador e 4 de entrada. O build versiona as referências locais com uma identificação de conteúdo. A validação visual da publicação e seus limites são registrados separadamente em [VALIDACAO_2D.md](../docs/VALIDACAO_2D.md).
 
 Alterações de geometria devem começar em `WORLD` e ser refletidas nesta documentação e na composição da sala. Alterações de APIs devem manter consumidores, testes e este contrato consistentes.

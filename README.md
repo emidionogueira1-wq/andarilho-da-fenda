@@ -1,22 +1,27 @@
 # Andarilho da Fenda
 
-Piloto de ação **2D ilustrado**, versão **0.3.1-2d**, feito em JavaScript com Canvas 2D e Web Audio. A direção atual prioriza personagens élficos legíveis, cenário pintado e combate com movimento ágil.
+Piloto de ação **2D ilustrado**, versão **0.4.0-2d**, feito em JavaScript com Canvas 2D e Web Audio. A direção atual prioriza personagens élficos legíveis, cenário pintado e combate com movimento ágil.
 
 **[Endereço público do projeto](https://emidionogueira1-wq.github.io/andarilho-da-fenda/)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-**Estado desta revisão — 29/11/2026:** piloto 2D publicado e exercitado no navegador. Passaram **43 testes Node** (22 do motor, 9 de áudio, 8 do gravador e 4 de entrada), o build e o deploy. Foram conferidos a abertura, a sala, movimento, salto, ataques, dano, eliminação de inimigo, pausa, áudio e continuação após recarga. A vitória completa, o controle físico, a escuta por uma pessoa e a captura real ainda precisam de teste. Consulte o [registro de validação](docs/VALIDACAO_2D.md).
+**Revisão de 29/11/2026:** a versão 0.4.0 melhora animações, cartas de bênção, magia e objetivos, preservando os números do combate aprovado pelo usuário. Passaram **60 testes Node** (22 do motor, 12 de missão/migração, 5 de animação, 9 de áudio, 8 do gravador e 4 de entrada) e o empacotamento local. Os resultados da publicação e da inspeção real estão separados no [registro de validação](docs/VALIDACAO_2D.md).
 
 ## Escopo atual
 
-A partida percorre uma sala ilustrada com piso inferior, escadaria diagonal, galeria e portal. O jogador enfrenta três ondas de **4, 6 e 7 inimigos**, totalizando 17 adversários. O Guardião aparece na última onda. Entre as ondas, escolhe uma bênção entre três opções; recebe **duas bênçãos por partida**. Após vencer os inimigos, precisa alcançar o portal na galeria.
+A partida percorre uma sala ilustrada com piso inferior, escadaria diagonal, galeria e uma Fenda irregular. O jogador enfrenta três ondas de **4, 6 e 7 inimigos**, totalizando 17 adversários. O Guardião aparece na última onda. Entre as ondas, escolhe uma bênção entre três opções; recebe **duas bênçãos por partida**.
+
+A missão **O juramento do Vigia** começa com a revelação de um Eco após a primeira onda. O jogador pode ouvi-lo junto à parede oeste durante o combate ou depois. Vencidas as três ondas, restaura o Selo da Galeria e atravessa a Fenda. A interação usa **F / direcional para cima**. Essa missão acrescenta exploração e ambientação sem conceder recursos ou modificar a dificuldade do combate.
 
 O piloto inclui:
 
 - Um protagonista masculino Eclipse: elfo de cabelo prateado, armadura escura, tecido petróleo e espada rúnica ciano.
 - Sentinelas, arqueiros, veteranos com escudo e o Guardião Rúnico.
+- Oito poses de corrida do herói, fases de salto/aterrissagem e ciclos de locomoção dos quatro inimigos, sincronizados com distância percorrida.
 - Combo de espada, ondas que atingem vários alvos, especial com energia e recarga.
 - Pulo duplo, esquiva curta, defesa, aparo, frascos de cura e Sombra Guia.
 - Menu inicial, pausa, controles, ajustes de áudio, escolha de bênção e resultado.
+- Seis emblemas próprios nas bênçãos, efeitos e valores em destaque, foco de teclado/controle e respeito à preferência por movimento reduzido.
+- Fenda como ruptura na parede e ondas da espada com crista luminosa e bordas que se desfazem em chamas mágicas.
 - Arte própria em WebP e folhas de sprites; música e efeitos procedurais.
 - Salvamento automático local e continuação da incursão.
 - Gravador opcional de testes, com microfone, marcação de erros e salvamento local do vídeo.
@@ -58,7 +63,7 @@ Nos menus, o controle usa o direcional/analógico para navegar, A para escolher 
 
 ## Salvamento e gravação
 
-O progresso fica no `localStorage` do navegador e da origem em uso, sob a chave `andarilho_fenda_2d_v1`. O jogo salva durante a partida e em transições relevantes. A continuação preserva o combate e também a escolha de bênção. Uma vitória, derrota ou nova partida encerra o salvamento daquela incursão. Não há sincronização de progresso em nuvem.
+O progresso fica no `localStorage` do navegador e da origem em uso, sob a chave `andarilho_fenda_2d_v1`. O jogo salva durante a partida e em transições relevantes. O formato v2 inclui os objetivos da missão e migra saves v1 válidos sem reiniciar combate ou recompensas. Uma passagem já aberta em um save antigo permanece acessível. Uma vitória, derrota ou nova partida encerra o salvamento daquela incursão. Não há sincronização de progresso em nuvem.
 
 A gravação opcional destina-se a registrar testes e comentários do jogador. Abra **Gravar teste**, escolha o microfone e inicie a captura autorizada pelo navegador. Abrir esse painel pausa o combate; F8 marca um erro. O botão **Parar** permanece acessível se você voltar ao título. O vídeo e as marcações ficam disponíveis para salvar localmente. A lógica do gravador passou por oito testes automatizados; captura, mistura de áudio e reprodução do arquivo ainda precisam de homologação no navegador nesta versão.
 
@@ -68,6 +73,9 @@ A gravação opcional destina-se a registrar testes e comentários do jogador. A
 | --- | --- |
 | `web2d/engine.mjs` | Simulação, combate, ondas, terreno e salvamento |
 | `web2d/game.mjs` | Canvas 2D, câmera, interface e integração |
+| `web2d/animation.mjs` | Ciclos de movimento e poses, sem modificar a simulação |
+| `web2d/blessing-ui.mjs` | Cartas, seis emblemas SVG e navegação |
+| `web2d/magic-fx.mjs` | Fenda, chamas das ondas e do corte da espada |
 | `web2d/input.mjs` | Teclado, mouse, controle e navegação de menus |
 | `web2d/audio.mjs` | Música, efeitos e mistura para captura |
 | `web2d/index.html`, `web2d/style.css` | Menu e interface |
@@ -83,7 +91,7 @@ Para executar os testes do motor, áudio e gravador com Node.js:
 node --test web2d/tests/*.test.mjs tests/recording.test.mjs
 ```
 
-A publicação 2D empacota `web2d/` com o gravador compartilhado em `dist/`; o workflow usa `tools/build_web2d.py`. O build local passou e gerou cerca de 1,6 MB de conteúdo estático. Não há exportação de Godot nessa entrega. A [publicação da versão 0.3.1](https://github.com/emidionogueira1-wq/andarilho-da-fenda/actions/runs/46234656771) concluiu com sucesso. O build inclui uma identificação de conteúdo nos caminhos de módulos, estilos e imagens para evitar misturar arquivos de publicações diferentes no cache do navegador.
+A publicação 2D empacota `web2d/` com o gravador compartilhado em `dist/`; o workflow usa `tools/build_web2d.py`. O pacote da revisão tem cerca de **4,5 MB** de conteúdo estático. Não há exportação de Godot nessa entrega. O build inclui uma identificação de conteúdo nos caminhos de módulos, estilos e imagens para evitar misturar arquivos de publicações diferentes no cache do navegador.
 
 ## Direção visual e histórico 3D
 
