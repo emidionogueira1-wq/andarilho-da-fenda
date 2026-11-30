@@ -1,10 +1,10 @@
 # Andarilho da Fenda
 
-Aventura de ação **2D ilustrada**, versão **1.1.0**, feita em JavaScript, Canvas 2D e Web Audio. A campanha tem prólogo, quatro regiões, progressão permanente, encontros com chefes e um desfecho para a história dos nomes roubados. Esta revisão acrescenta controles de toque, coreografia sincronizada com os poderes, papéis inimigos, bênçãos ligadas aos Selos e o protagonista animado na abertura.
+Aventura de ação **2D ilustrada**, versão **1.1.1**, feita em JavaScript, Canvas 2D e Web Audio. A campanha tem prólogo, quatro regiões, progressão permanente, encontros com chefes e um desfecho para a história dos nomes roubados. Esta correção ajusta a empunhadura da espada e articula o braço do Guerreiro para executar golpes contínuos. Os controles de toque, poderes, papéis inimigos, bênçãos dos Selos e abertura animada continuam disponíveis.
 
-**[Jogar no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.1.0)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
+**[Jogar no navegador](https://emidionogueira1-wq.github.io/andarilho-da-fenda/?v=1.1.1)** · **[Repositório](https://github.com/emidionogueira1-wq/andarilho-da-fenda)**
 
-O jogo roda sem conta, instalação ou serviços pagos durante a partida. O progresso fica neste navegador. Consulte o [registro da revisão 1.1](docs/VALIDACAO_1_1.md) para distinguir os testes automatizados, a execução no navegador e os limites verificados desta entrega. A validação da campanha anterior permanece em [VALIDACAO_CAMPANHA.md](docs/VALIDACAO_CAMPANHA.md).
+O jogo roda sem conta, instalação ou serviços pagos durante a partida. O progresso fica neste navegador. Consulte a [validação da empunhadura e do braço, 1.1.1](docs/VALIDACAO_1_1_1.md), o [registro da revisão 1.1](docs/VALIDACAO_1_1.md) e a [validação da campanha anterior](docs/VALIDACAO_CAMPANHA.md) para conhecer os testes e os limites de cada entrega.
 
 ## Abertura animada
 
@@ -42,6 +42,7 @@ A Sombra Guia recupera **2 de vida por segundo** enquanto está invocada e tem e
 
 ## Combate e cenário
 
+- Espada presa à mão, com os dedos desenhados à frente do cabo. O braço do Guerreiro usa duas articulações sobre a arte existente, com trajetórias contínuas para os três golpes e os poderes; o momento de dano continua determinado pelo motor.
 - Combo de três golpes, direção ajustável durante a preparação e ondas de espada com bordas que se desfazem em magia.
 - Pulo duplo, ataque aéreo, esquiva curta com invulnerabilidade, bloqueio e aparada.
 - Arco, cajado, grimório, martelo/escudo e garras, com projéteis e poderes diferentes.

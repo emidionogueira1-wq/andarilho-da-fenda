@@ -148,3 +148,96 @@ test('role postures telegraph intent without inventing movement or losing atlas 
     const pose=rig.pose(actor);assert.equal(pose.index,1);assert.equal(pose.presentation.role,role);
   }
 });
+
+const swordAction = (combo, elapsed, overrides={}) => action({
+  anim:'attack',attackKind:'sword',combo,attackDuration:[0,.32,.36,.45][combo],
+  attackReleaseAt:[0,.09,.11,.15][combo],attackElapsed:elapsed,attackTimer:Math.max(.000001,[0,.32,.36,.45][combo]-elapsed),
+  attackReleased:elapsed>=[0,.09,.11,.15][combo],...overrides,
+});
+const poseWeights = sampled => Array.from({length:20},(_,index)=>
+  sampled.poseLayers.reduce((weight,layer)=>weight+(layer.campaignIndex===index?layer.weight:0),0));
+
+test('sword assemblies start ready, reach contact at release and return ready for the next combo',()=>{
+  const contacts=[13,14,13],prepared=[12,9,9],follow=[14,13,14],recovered=[15,15,8];
+  for(const combo of [1,2,3]){
+    const actor=swordAction(combo,0),duration=actor.attackDuration,release=actor.attackReleaseAt;
+    for(const [elapsed,index]of [[0,8],[release*.4,prepared[combo-1]],[release,contacts[combo-1]],
+      [release+.06,follow[combo-1]],[duration-.055,recovered[combo-1]],[duration,8]]){
+      const sampled=sampleHeroAction(swordAction(combo,elapsed));
+      assert.deepEqual(sampled.poseLayers,[{campaignIndex:index,weight:1}],`combo ${combo} at ${elapsed}`);
+    }
+    const end=sampleHeroAction(swordAction(combo,duration));
+    const next=sampleHeroAction(swordAction(combo%3+1,0));
+    assert.deepEqual(end.poseLayers,next.poseLayers);
+    assert.equal(end.weapon.rotation,next.weapon.rotation);
+    const before=sampleHeroAction(swordAction(combo,release-.000001));
+    assert.equal(before.phase,'anticipation');assert.equal(before.released,false);assert.equal(before.aura.pulse,0);
+    assert.equal(sampleHeroAction(swordAction(combo,release)).phase,'release');
+  }
+});
+
+test('pose weights and authored weapon paths remain continuous through every phase',()=>{
+  const timings=[['sword',1,.09,.32],['sword',2,.11,.36],['sword',3,.15,.45],
+    ['special',1,.16,.44],['lightning',1,.1,.32],['ultimate',1,.24,.52]];
+  for(const classId of classes)for(const [attackKind,combo,releaseAt,duration]of timings){
+    const sample=elapsed=>sampleHeroAction(action({classId,attackKind,combo,attackElapsed:elapsed,
+      attackDuration:duration,attackReleaseAt:releaseAt,attackTimer:.000001,attackReleased:elapsed>=releaseAt}));
+    // Include exact contact/return boundaries, not only a regular frame grid.
+    const samples=[...Array.from({length:401},(_,i)=>duration*i/400),
+      releaseAt*.4,releaseAt,releaseAt+.06,duration-.055,duration];
+    for(const elapsed of samples){
+      const current=sample(elapsed);
+      assert.ok(current.poseLayers.length>=1&&current.poseLayers.length<=2);
+      assert.ok(Math.abs(current.poseLayers.reduce((sum,layer)=>sum+layer.weight,0)-1)<1e-12);
+      for(const layer of current.poseLayers){
+        assert.ok(Number.isInteger(layer.campaignIndex)&&layer.campaignIndex>=0&&layer.campaignIndex<20);
+        assert.ok(layer.weight>0&&layer.weight<=1);
+      }
+      const before=sample(Math.max(0,elapsed-1e-7)),after=sample(Math.min(duration,elapsed+1e-7));
+      const a=poseWeights(before),b=poseWeights(after);
+      assert.ok(a.reduce((difference,value,index)=>difference+Math.abs(value-b[index]),0)<.0001,
+        `${classId} ${attackKind} ${combo}: pose discontinuity at ${elapsed}`);
+      assert.ok(Math.abs(before.weapon.rotation-after.weapon.rotation)<.0001,
+        `${classId} ${attackKind} ${combo}: weapon discontinuity at ${elapsed}`);
+    }
+  }
+  const first=[.0585,.065,.075,.085,.09].map(t=>sampleHeroAction(swordAction(1,t)).weapon.rotation);
+  const reverse=[.075,.085,.095,.105,.11].map(t=>sampleHeroAction(swordAction(2,t)).weapon.rotation);
+  assert.ok(first.every((value,index)=>index===0||value>=first[index-1]),'first strike swings forward');
+  assert.ok(reverse.every((value,index)=>index===0||value<=reverse[index-1]),'second strike swings back');
+});
+
+test('real engine samples at 30, 60 and 144 Hz choose the same blended pose at shared action times',()=>{
+  const targets=[.02,.065,.09,.135,.24,.30],runs=[];
+  for(const hz of [30,60,144]){
+    const game=new Dungeon({seed:51,classId:'warrior'});game.start();game._startAttack();
+    let elapsed=0;const samples=[];
+    for(const target of targets){
+      while(target-elapsed>1e-12){const dt=Math.min(1/hz,target-elapsed);game.tick(dt,{});elapsed+=dt;}
+      const before=JSON.stringify(game.state.player);
+      samples.push(sampleHeroAction(game.state.player));
+      assert.equal(JSON.stringify(game.state.player),before,'presentation leaves the engine untouched');
+    }
+    runs.push(samples);
+  }
+  for(let run=1;run<runs.length;run++)for(let i=0;i<targets.length;i++){
+    const a=runs[0][i],b=runs[run][i];
+    assert.equal(a.phase,b.phase);assert.equal(a.released,b.released);
+    assert.ok(Math.abs(a.weapon.rotation-b.weapon.rotation)<1e-9);
+    const aw=poseWeights(a),bw=poseWeights(b);
+    assert.ok(aw.every((weight,index)=>Math.abs(weight-bw[index])<1e-9));
+  }
+});
+
+test('pose blending is deterministic for saved actions and does not invent a windup for legacy releases',()=>{
+  const actor=swordAction(2,.095),saved=JSON.stringify(actor);
+  Object.freeze(actor.attackFacing);Object.freeze(actor);
+  const expected=sampleHeroAction(actor);
+  for(let i=0;i<30;i++)sampleHeroAction(swordAction(1,i/100));
+  assert.deepEqual(sampleHeroAction(actor),expected);
+  assert.deepEqual(sampleHeroAction(JSON.parse(saved)),expected);
+  assert.equal(JSON.stringify(actor),saved);
+  const legacy=sampleHeroAction(action({attackReleaseAt:undefined,attackElapsed:0,attackReleased:true}));
+  assert.equal(legacy.phase,'release');assert.equal(legacy.released,true);
+  assert.deepEqual(legacy.poseLayers,[{campaignIndex:13,weight:1}]);
+});

@@ -2,11 +2,33 @@
 // Illustrated bodies are raster atlases; equipment is attached vector artwork.
 import {getClassDefinition, getPaletteDefinition} from './campaign.mjs';
 import {sampleHeroAction} from './animation.mjs';
+import {sampleSwordArm} from './sword-rig.mjs';
 
 const TAU=Math.PI*2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const alpha=(color,a)=>`${color}${Math.round(clamp(a)*255).toString(16).padStart(2,'0')}`;
+const heroSurfaces=new WeakMap();
+// One hero-sized pair, reused across frames. Blend complete opaque assemblies
+// so translucent transitions cannot expose a hilt through the foreground hand.
+const HERO_SURFACE={width:384,height:384,x:192,y:280};
+
+function heroBlendSurface(c){
+  if(!c.canvas)return null;
+  const create=typeof OffscreenCanvas==='function'?(w,h)=>new OffscreenCanvas(w,h):
+    typeof document!=='undefined'?(w,h)=>{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;}:null;
+  if(!create)return null;
+  const transform=c.getTransform?.(),zoom=transform?Math.hypot(transform.a,transform.b):1;
+  const resolution=clamp(Math.ceil(zoom*2)/2,1,2);
+  let surfaces=heroSurfaces.get(c.canvas);
+  if(!surfaces||surfaces.resolution!==resolution){
+    const {width,height}=HERO_SURFACE;
+    const layer=create(width*resolution,height*resolution),blend=create(width*resolution,height*resolution);
+    surfaces={resolution,layer,blend,layerContext:layer.getContext('2d'),blendContext:blend.getContext('2d')};
+    heroSurfaces.set(c.canvas,surfaces);
+  }
+  return surfaces;
+}
 
 export function createHeroPaletteCache(image,palettes){
   const cache=new Map([['eclipse',image]]);
@@ -60,6 +82,9 @@ export function drawClassWeapon(c,weapon,palette,{attacking=false,guarding=false
   c.save();c.lineCap='round';c.lineJoin='round';
   if(weapon==='sword'){
     c.rotate(gesture?.rotation??(attacking?-.95+progress*1.8:1.95));
+    // The socket is the centre of the grasp, not the pommel. The handle must
+    // fit the illustrated palm; its former full-size silhouette hid the hand.
+    c.scale(.78,.78);c.translate(0,5);
     polygon(c,[[-5,8],[5,8],[4,-17],[0,-21],[-4,-17]],'#3b303b');
     polygon(c,[[-4,-18],[-6,-79],[0,-101],[7,-79],[4,-18]],'#a7bbc7');
     polygon(c,[[0,-96],[0,-21],[4,-24],[5,-78]],'#527a87',null);
@@ -164,16 +189,96 @@ export function drawCampaignHero(c,actor,pose,state,{manifest,images,time=0,alph
   const action=preview?null:sampleHeroAction(actor,{classId:state.classId,reducedMotion});
   const index=preview?8:action?.campaignIndex??campaignFrameIndex(pose),frame=atlas.frames?.[index];
   if(!frame||!image)return false;
-  const [sx,sy,sw,sh]=frame.rect;
   const idle=atlas.frames[8],bounds=idle?.bounds;
-  const reference=atlas.referenceHeight||manifest.referenceHeight||(Array.isArray(bounds)?bounds[3]:(bounds?.height))||sh*.85;
+  const reference=atlas.referenceHeight||manifest.referenceHeight||(Array.isArray(bounds)?bounds[3]:(bounds?.height))||frame.rect[3]*.85;
   const factor=165/reference;
-  const handX=(frame.handX??frame.anchorX+reference*.15)-frame.anchorX;
-  const handY=(frame.handY??frame.footY-reference*.47)-frame.footY;
   const clock=preview?time:Number.isFinite(state.time)?state.time:time;
   const classDefinition=getClassDefinition(state.classId),mirror=pose.mirror||1;
   const body=action?.body||{offsetX:0,offsetY:0,rotation:0,scaleX:1,scaleY:1};
-  const blit=()=>c.drawImage(image,sx,sy,sw,sh,-frame.anchorX*factor,-frame.footY*factor,sw*factor,sh*factor);
+  const attacking=!preview&&actor.attackTimer>0,progress=clamp((actor.attackElapsed||0)/(actor.attackDuration||1));
+  const swordRig=classDefinition.weapon==='sword'&&action?atlas.swordArmRig:null;
+  const arm=swordRig?sampleSwordArm(action,swordRig,{combo:actor.combo}):null;
+  const layers=arm?[{campaignIndex:swordRig.sourceFrame,weight:1}]:action?.poseLayers||[{campaignIndex:index,weight:1}];
+  const blit=(target,artFrame)=>{
+    const [sx,sy,sw,sh]=artFrame.rect;
+    target.drawImage(image,sx,sy,sw,sh,-artFrame.anchorX*factor,-artFrame.footY*factor,sw*factor,sh*factor);
+  };
+  const tracePolygon=(target,points,artFrame)=>{
+    points.forEach(([x,y],i)=>{
+      const px=(x-artFrame.anchorX)*factor,py=(y-artFrame.footY)*factor;
+      if(i)target.lineTo(px,py);else target.moveTo(px,py);
+    });target.closePath();
+  };
+  const restoreHand=(target,artFrame)=>{
+    const handX=artFrame.handX??artFrame.anchorX+reference*.15,handY=artFrame.handY??artFrame.footY-reference*.47;
+    target.save();target.beginPath();
+    const mask=artFrame.gripMask;
+    if(Array.isArray(mask)&&mask.length>=3)tracePolygon(target,mask,artFrame);
+    else target.ellipse((handX-artFrame.anchorX)*factor,(handY-artFrame.footY)*factor,5*factor,6*factor,0,0,TAU);
+    target.clip();blit(target,artFrame);target.restore();
+  };
+  const articulatedSword=(target,artFrame)=>{
+    const local=point=>[(point[0]-artFrame.anchorX)*factor,(point[1]-artFrame.footY)*factor];
+    // Keep the torso, head and feet as one illustration. Only the near arm is
+    // cut into two rigid pieces; the source arm is removed before either moves.
+    target.save();target.beginPath();
+    const [x,y]=local([0,0]),w=artFrame.rect[2]*factor,h=artFrame.rect[3]*factor;
+    target.moveTo(x,y);target.lineTo(x+w,y);target.lineTo(x+w,y+h);target.lineTo(x,y+h);target.closePath();
+    tracePolygon(target,swordRig.removeArm,artFrame);target.clip('evenodd');blit(target,artFrame);target.restore();
+    // A small sample of the existing cape supplies the cloth hidden by the
+    // resting arm, avoiding either a second arm or a transparent body hole.
+    target.save();target.beginPath();tracePolygon(target,swordRig.removeArm,artFrame);target.clip();
+    const xs=swordRig.removeArm.map(p=>p[0]),ys=swordRig.removeArm.map(p=>p[1]);
+    const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
+    const [px,py,pw,ph]=swordRig.capePatch,[dx,dy]=local([left,top]);
+    target.fillStyle=palette.cloth;target.fillRect(dx,dy,(right-left)*factor,(bottom-top)*factor);
+    target.drawImage(image,artFrame.rect[0]+px,artFrame.rect[1]+py,pw,ph,dx,dy,(right-left)*factor,(bottom-top)*factor);target.restore();
+    const segment=(source,destination,rotation,draw)=>{
+      const [sx,sy]=local(source),[tx,ty]=local(destination);
+      target.save();target.translate(tx,ty);target.rotate(rotation);target.translate(-sx,-sy);draw();target.restore();
+    };
+    segment(swordRig.shoulder,arm.shoulder,arm.upperRotation,()=>{
+      target.beginPath();tracePolygon(target,swordRig.upperArm,artFrame);target.clip();blit(target,artFrame);
+    });
+    segment(swordRig.elbow,arm.elbow,arm.forearmRotation,()=>{
+      target.beginPath();tracePolygon(target,swordRig.forearmHand,artFrame);target.clip();blit(target,artFrame);
+    });
+    const [hx,hy]=local(arm.hand);target.save();target.translate(hx,hy);
+    drawClassWeapon(target,'sword',palette,{attacking,time:clock,progress,action,reducedMotion});target.restore();
+    // Forearm, original fingers and grip share the same solved hand position.
+    segment(swordRig.elbow,arm.elbow,arm.forearmRotation,()=>restoreHand(target,artFrame));
+  };
+  const assembly=(target,artFrame)=>{
+    if(arm&&action.elapsed>0&&action.elapsed<action.duration){articulatedSword(target,artFrame);return;}
+    const handX=artFrame.handX??artFrame.anchorX+reference*.15,handY=artFrame.handY??artFrame.footY-reference*.47;
+    blit(target,artFrame);
+    target.save();target.translate((handX-artFrame.anchorX)*factor,(handY-artFrame.footY)*factor);
+    drawClassWeapon(target,classDefinition.weapon,palette,{attacking,guarding:actor.anim==='guard',time:clock,progress,action,reducedMotion});
+    target.restore();
+    if(classDefinition.weapon==='sword'){
+      // Restore only the original fingers/palm in front of the grip. The
+      // blade and guard stay outside this mask; no generic drawn fist is used.
+      restoreHand(target,artFrame);
+    }
+  };
+  const drawPose=target=>{
+    if(layers.length===1&&target.globalAlpha>=1){assembly(target,atlas.frames[layers[0].campaignIndex]||frame);return;}
+    const surfaces=heroBlendSurface(target);
+    if(!surfaces){
+      // Non-browser recording contexts can still inspect the same geometry.
+      for(const layer of layers){target.save();target.globalAlpha*=layer.weight;assembly(target,atlas.frames[layer.campaignIndex]||frame);target.restore();}
+      return;
+    }
+    const {layer:layerCanvas,blend,layerContext:lc,blendContext:bc,resolution}=surfaces;
+    bc.setTransform(1,0,0,1,0,0);bc.globalAlpha=1;bc.globalCompositeOperation='source-over';bc.clearRect(0,0,blend.width,blend.height);
+    for(const layer of layers){
+      lc.setTransform(1,0,0,1,0,0);lc.globalAlpha=1;lc.clearRect(0,0,layerCanvas.width,layerCanvas.height);
+      lc.setTransform(resolution,0,0,resolution,HERO_SURFACE.x*resolution,HERO_SURFACE.y*resolution);
+      assembly(lc,atlas.frames[layer.campaignIndex]||frame);
+      bc.globalAlpha=layer.weight;bc.globalCompositeOperation='lighter';bc.drawImage(layerCanvas,0,0);
+    }
+    target.drawImage(blend,-HERO_SURFACE.x,-HERO_SURFACE.y,HERO_SURFACE.width,HERO_SURFACE.height);
+  };
   c.save();c.translate(actor.x,actor.y-(actor.z||0));c.globalAlpha=opacity;
   if(ghost){c.globalAlpha*=.23;c.shadowColor=palette.rune;c.shadowBlur=8;}
   if(!ghost&&!preview){
@@ -186,13 +291,11 @@ export function drawCampaignHero(c,actor,pose,state,{manifest,images,time=0,alph
   }
   if(!ghost)for(const trail of action?.afterimages||[]){
     c.save();c.globalAlpha*=trail.alpha;c.translate(body.offsetX+trail.offsetX,body.offsetY+trail.offsetY);
-    c.scale(mirror,1);c.rotate(body.rotation);c.scale(body.scaleX,body.scaleY);blit();c.restore();
+    c.scale(mirror,1);c.rotate(body.rotation);c.scale(body.scaleX,body.scaleY);drawPose(c);c.restore();
   }
   c.translate(body.offsetX,body.offsetY);c.scale(mirror,1);c.rotate(body.rotation);c.scale(body.scaleX,body.scaleY);
   if(!preview&&actor.hurtTimer>0)c.globalAlpha*=reducedMotion?.85:Math.floor(clock*35)%2===0?.6:1;
-  blit();c.translate(handX*factor,handY*factor);
-  const attacking=!preview&&actor.attackTimer>0,progress=clamp((actor.attackElapsed||0)/(actor.attackDuration||1));
-  drawClassWeapon(c,classDefinition.weapon,palette,{attacking,guarding:actor.anim==='guard',time:clock,progress,action,reducedMotion});
+  drawPose(c);
   c.restore();return true;
 }
 

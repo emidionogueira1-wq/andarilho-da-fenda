@@ -12,7 +12,7 @@ import { renderBlessingChoices } from './blessing-ui.mjs';
 import { drawFissure, drawMagicWave, drawMagicSlash, drawRunicLightning, drawRunicChain } from './magic-fx.mjs';
 import { drawEnvironmentProp, drawEnvironmentGround } from './environment-renderer.mjs';
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const ROOM_SCALE = WORLD.width / 1600;
 const SAVE_KEY = 'andarilho_fenda_2d_v1';
 const AUDIO_KEY = 'andarilho.2d.audio.v1';

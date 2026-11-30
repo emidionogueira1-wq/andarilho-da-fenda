@@ -17,7 +17,7 @@ if destination in (root, root / 'web2d'):
     raise SystemExit('A saída deve ser uma pasta de distribuição separada.')
 destination.mkdir(parents=True, exist_ok=True)
 source = root / 'web2d'
-modules = ['campaign.mjs','blessings.mjs','engine.mjs','profile.mjs','input.mjs','touch-controls.mjs','title-scene.mjs','audio.mjs','animation.mjs','blessing-ui.mjs','magic-fx.mjs','environment-renderer.mjs','campaign-renderer.mjs','campaign-ui.mjs','game.mjs']
+modules = ['campaign.mjs','blessings.mjs','engine.mjs','profile.mjs','input.mjs','touch-controls.mjs','title-scene.mjs','audio.mjs','animation.mjs','sword-rig.mjs','blessing-ui.mjs','magic-fx.mjs','environment-renderer.mjs','campaign-renderer.mjs','campaign-ui.mjs','game.mjs']
 for name in modules:
     subprocess.run(['node', '--check', str(source / name)], check=True)
 files = [(source / name, name) for name in ['index.html','style.css',*modules]]
@@ -36,7 +36,7 @@ for path, relative in files:
     fingerprint.update(relative.encode())
     fingerprint.update(path.read_bytes())
 build_id = fingerprint.hexdigest()[:12]
-manifest = {'version':'1.1.0','buildId':build_id,'renderer':'Canvas 2D','files':[]}
+manifest = {'version':'1.1.1','buildId':build_id,'renderer':'Canvas 2D','files':[]}
 # A normal reload can keep a fresh module from a preceding Pages deployment.
 # Version every local runtime reference together so code and art remain aligned.
 references = re.compile(r'''(["'])\./([^"'\s?]+\.(?:mjs|css|webp|json))\1''')

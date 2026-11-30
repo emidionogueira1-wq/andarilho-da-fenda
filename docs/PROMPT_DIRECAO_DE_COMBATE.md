@@ -2,6 +2,18 @@
 
 ## Objetivo e estado desta revisão
 
+### Correção 1.1.1 — empunhadura e braço contínuo
+
+O relato do usuário sobre a espada cobrindo a mão revelou dois problemas: o equipamento era desenhado inteiro sobre os dedos, e as trocas de poses deslocavam a empunhadura de uma vez. Os pontos de mão dos dois corpos foram conferidos visualmente; a recuperação feminina, por exemplo, apontava para o cinto.
+
+Na versão 1.1.1, o cabo da espada usa um pivô central e escala compatível com a palma, com os pixels originais dos dedos restaurados em primeiro plano. Nos ataques e poderes do Guerreiro, a ilustração de espera fornece torso e dois segmentos do braço. `sword-rig.mjs` calcula ombro, cotovelo, pulso e mão a cada instante do relógio da ação, preservando os comprimentos e o sentido da dobra do cotovelo. A espada acompanha a mão resolvida; o braço original é removido do torso antes do desenho. A cabeça, os pés e o torso não são dissolvidos entre duas imagens.
+
+Os três golpes mantêm trajetórias distintas e voltam à mesma postura neutra. O contato coincide com `attackReleaseAt`; dano, alcance, consumo de recursos, fila de combo e salvamento continuam sob as regras existentes. As outras classes e os atlas sem rig usam transições curtas entre conjuntos completos de corpo e equipamento. A opacidade final é aplicada depois da composição, inclusive durante ferimento e rastros.
+
+Uma tentativa intermediária de dissolver também o Guerreiro foi rejeitada na inspeção porque duplicava rosto e espada. O braço articulado reutiliza recortes da arte existente: não são desenhos intermediários novos nem um esqueleto completo de corpo inteiro. Ver [VALIDACAO_1_1_1.md](VALIDACAO_1_1_1.md).
+
+### Base da revisão 1.1
+
 Transformar a intenção do usuário — ataques com corpo, peso e identidade, especiais reconhecíveis e uma Suprema visível — em ações concretas para o jogo ilustrado em Canvas2D. A comparação com Hades, Summoners War: Sky Arena e Silksong orienta a conversa; os personagens, nomes, desenhos e a coreografia deste projeto são próprios.
 
 Esta revisão reutiliza os dois atlas autorais de vinte poses. Acrescenta cronologia por classe, transformação moderada do corpo, movimento independente dos equipamentos e efeitos locais. Não produziu desenhos intermediários, rig esquelético ou animação integral nova para cada poder. Os testes automatizados descritos ao final verificam o contrato e as chamadas Canvas; a qualidade percebida depende da revisão visual no jogo.

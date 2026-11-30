@@ -3,7 +3,46 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ROW = { sentinel: 0, archer: 1, brute: 2, warden: 3 };
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
 const smooth = value => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
-const angleMix = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+
+// Complete body/equipment assemblies share these weights. Interpolating only
+// the weapon's socket would detach it from the authored hand. Every new action
+// starts and ends on the same ready pose, including the held-attack combo seam.
+function sampleActionPose(frames, angles, releaseAt, duration, elapsed) {
+  const tail = duration - releaseAt;
+  const preparedAt = releaseAt * .4;
+  const swingAt = releaseAt - Math.min(.035, releaseAt * .35);
+  const followAt = releaseAt + Math.min(.06, tail * .3);
+  const recoverAt = releaseAt + Math.max(tail * .65, tail - .055);
+  const returnAt = recoverAt - Math.min(.035, (recoverAt - followAt) * .5);
+  const readyAt = duration - Math.min(.035, (duration - recoverAt) * .8);
+  const keys = [
+    [0, 8, angles[3]],
+    [preparedAt, frames[0], angles[0]],
+    [swingAt, frames[0], angles[0]],
+    [releaseAt, frames[1], angles[1]],
+    [releaseAt + Math.min(.02, (followAt - releaseAt) * .4), frames[1], angles[1]],
+    [followAt, frames[2], angles[2]],
+    [returnAt, frames[2], angles[2]],
+    [recoverAt, frames[3], angles[3]],
+    [readyAt, frames[3], angles[3]],
+    [duration, 8, angles[3]],
+  ];
+  for (let i = 1; i < keys.length; i++) {
+    const [at, campaignIndex, angle] = keys[i];
+    if (elapsed >= at) continue;
+    const [previousAt, previousIndex, previousAngle] = keys[i - 1];
+    const weight = smooth((elapsed - previousAt) / (at - previousAt));
+    // These are authored signed paths, not independent shortest-arc choices.
+    // In particular combo 2 must keep its reverse swing through the impact.
+    const rotation = previousAngle + (angle - previousAngle) * weight;
+    const poseLayers = previousIndex === campaignIndex || weight === 0
+      ? [{ campaignIndex: previousIndex, weight: 1 }]
+      : weight === 1 ? [{ campaignIndex, weight: 1 }]
+        : [{ campaignIndex: previousIndex, weight: 1 - weight }, { campaignIndex, weight }];
+    return { poseLayers, rotation };
+  }
+  return { poseLayers: [{ campaignIndex: 8, weight: 1 }], rotation: angles[3] };
+}
 
 // Existing illustrations supply the anatomy. These bounded, class-specific
 // gestures add weight and equipment timing; they never move a collision body.
@@ -41,8 +80,9 @@ const GESTURES = {
 };
 
 /** Pure presentation sampled from the engine's action clock, in seconds.
- * A release pose/flare is never shown before attackReleaseAt. Older snapshots
- * with already-released casts use releaseAt=0, rather than inventing a windup.
+ * The body approaches contact before attackReleaseAt; release metadata and
+ * flares wait for that exact instant. Older snapshots with already-released
+ * casts use releaseAt=0, rather than inventing a windup.
  */
 export function sampleHeroAction(actor, { classId = actor?.classId, reducedMotion = false } = {}) {
   if (!actor || !(finite(actor.attackTimer) > 0) || finite(actor.dashTimer) > 0 || actor.anim === 'dead') return null;
@@ -74,8 +114,7 @@ export function sampleHeroAction(actor, { classId = actor?.classId, reducedMotio
   } else if (kind === 'sword' && combo === 3 && classId === 'warrior') {
     frames = [9,13,14,8]; angles = [1.05,1.52,1.7,1.95];
   }
-  const weaponRotation = before ? preparation < .66 ? angleMix(angles[3],angles[0],smooth(preparation/.66)) : angleMix(angles[0],angles[1],smooth((preparation-.66)/.34)) :
-    after < .48 ? angleMix(angles[1],angles[2],smooth(after/.48)) : angleMix(angles[2],angles[3],smooth((after-.48)/.52));
+  const sampledPose = sampleActionPose(frames, angles, releaseAt, duration, elapsed);
   const facing = actor.attackFacing || actor.facing || {x:1,y:0};
   const length = Math.hypot(finite(facing.x),finite(facing.y)) || 1;
   const direction = {x:finite(facing.x,1)/length,y:finite(facing.y)/length};
@@ -87,10 +126,11 @@ export function sampleHeroAction(actor, { classId = actor?.classId, reducedMotio
     serial: Math.max(0,Math.trunc(finite(actor.attackSerial))), duration, elapsed, releaseAt,
     progress: elapsed/duration, phase, stage, phaseProgress: before ? preparation : after,
     campaignIndex: frames[stage], legacyIndex: 8+stage, released: !before,
+    poseLayers: sampledPose.poseLayers,
     body: {offsetX:direction.x*travel,offsetY:clamp(direction.y*travel-lift+sink,-12,12),
       rotation:clamp((wind*profile.lean[0]+reach*profile.lean[1])*strength*motion,-.12,.12),
       scaleX:1+reach*profile.stretch*motion,scaleY:1+(wind*(classId==='tank'?-.025:.008)-reach*.012)*motion},
-    weapon: {rotation:weaponRotation,pull:before?preparation:Math.max(0,1-after*7),
+    weapon: {rotation:sampledPose.rotation,pull:before?preparation:Math.max(0,1-after*7),
       charge:before?preparation:0,pulse:before?0:Math.max(0,1-after*3),
       loaded:before,shieldReach:classId==='tank'&&kind!=='sword'?reach*12:0,
       openness:classId==='warlock'?(wind*.5+reach):0},
